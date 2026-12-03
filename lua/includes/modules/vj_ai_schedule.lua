@@ -94,8 +94,7 @@ function Schedule:GetTask(num)
 end
 
 function New(Name)
-	local newSchedule = {}
-	setmetatable(newSchedule, Schedule)
+	local newSchedule = setmetatable({}, Schedule)
 	newSchedule:Init(Name)
 	return newSchedule
 end

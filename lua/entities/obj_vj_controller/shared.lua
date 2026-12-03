@@ -98,10 +98,7 @@ function ENT:CalcView(ply, origin, angles, fov)
 		ply.VJC_FP_ShrinkBone = self:GetCameraFP_ShrinkBone()
 		ply.VJC_FP_CameraBoneAng = self:GetCameraFP_BoneAng()
 		ply.VJC_FP_CameraBoneAng_Offset = self:GetCameraFP_BoneAngOffset()
-		local oldFunc = npc:Controller_CalcView(ply, origin, angles, fov, camera, cameraMode)
-		if oldFunc then
-			customData = oldFunc
-		end
+		customData = npc:Controller_CalcView(ply, origin, angles, fov, camera, cameraMode) or customData
 	end
 	--
 	local lerpSpeed = ply:GetInfoNum("vj_npc_cont_cam_speed", 6)

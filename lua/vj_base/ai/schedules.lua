@@ -381,10 +381,9 @@ function ENT:StartSchedule(schedule)
 		local faceType = schedTurnData.Type
 		if faceType then
 			self:ResetTurnTarget()
-			local turnTarget = schedTurnData.Target
 			local selfTurnData = selfData.TurnData
 			selfTurnData.Type = faceType
-			selfTurnData.Target = turnTarget
+			selfTurnData.Target = schedTurnData.Target
 			selfTurnData.IsSchedule = true
 			selfTurnData.LastYaw = 1 -- So it doesn't face movement direction between move schedules, but should it be kept??
 		end
@@ -472,13 +471,12 @@ function ENT:SetTask(task)
 	selfData.CurrentTask = task
 	selfData.CurrentTaskComplete = false
 	selfData.TaskStartTime = CurTime()
-	self:StartTask(selfData.CurrentTask)
+	self:StartTask(task)
 end
 
 function ENT:NextTask(schedule)
 	//VJ.DEBUG_Print(self, "NextTask", schedule)
-	local taskID = self.CurrentTaskID
-	taskID = taskID + 1
+	local taskID = self.CurrentTaskID + 1
 	if taskID > schedule:NumTasks() then -- If this was the last task then finish up
 		self:ScheduleFinished(schedule)
 		return

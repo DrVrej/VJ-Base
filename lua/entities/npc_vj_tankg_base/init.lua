@@ -161,16 +161,13 @@ function ENT:OnThinkActive()
 		selfData.VJ_NPC_Class = parent.VJ_NPC_Class
 		selfData.AlliedWithPlayerAllies = parent.AlliedWithPlayerAllies
 	end
-	local turning = false
 	local ene = parent:GetEnemy()
 	self:SetEnemy(ene)
 	local fOnThinkActive = selfData.Tank_OnThinkActive; if fOnThinkActive then fOnThinkActive(self) end
 	self:SelectSchedule()
 	selfData.Tank_FacingTarget = false
-	
 	if selfData.Tank_Status == 0 then
 		if IsValid(ene) then
-			turning = false
 			local myPos = self:GetPos()
 			local enePos = ene:GetPos()
 			local angEne = (enePos - myPos):Angle()
@@ -187,16 +184,16 @@ function ENT:OnThinkActive()
 				local ang = self:GetLocalAngles()
 				ang.y = ang.y + math.Clamp(angYaw, -selfData.Tank_TurningSpeed, selfData.Tank_TurningSpeed)
 				self:SetLocalAngles(ang)
-				turning = true
 				selfData.Tank_FacingTarget = false
+				selfData.Tank_PlaySoundSystem(self, "Movement")
+				return
 			end
 		else
 			selfData.Tank_Status = 1
-			turning = false
 		end
 	end
 	
-	if turning then selfData.Tank_PlaySoundSystem(self, "Movement") else VJ.STOPSOUND(selfData.CurrentTankMovingSound) end
+	VJ.STOPSOUND(selfData.CurrentTankMovingSound)
 end
 
 function ENT:SelectSchedule()
@@ -237,7 +234,7 @@ function ENT:Tank_PrepareShell()
 		selfData.Tank_PlaySoundSystem(self, "ShellReload")
 		selfData.Tank_Shell_Status = TANK_SHELL_STATUS_RELOADING
 		local ene = self:GetEnemy()
-		if IsValid(ene) and (!ene:IsNPC() or (ene:IsNPC() and ene:GetEnemy() == self:GetParent())) then -- Don't run away when you don't even know that the tank exists!
+		if IsValid(ene) and (!ene:IsNPC() or ene:GetEnemy() == self:GetParent()) then -- Don't run away when you don't even know that the tank exists!
 			sound.EmitHint(SOUND_DANGER, ene:GetPos() + ene:OBBCenter(), 80, selfData.Tank_Shell_TimeUntilFire, self)
 		end
 		timer.Create("timer_shell_attack" .. self:EntIndex(), selfData.Tank_Shell_TimeUntilFire, 1, function()

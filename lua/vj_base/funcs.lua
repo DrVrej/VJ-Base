@@ -427,9 +427,7 @@ function VJ.SequenceToActivity(ent, anim)
 		return anim
 	elseif objType == "string" then -- Sequence
 		local result = ent:GetSequenceActivity(ent:LookupSequence(anim))
-		if !result or result == -1 then
-			return false
-		else
+		if result and result != -1 then
 			return result
 		end
 	end
@@ -581,12 +579,9 @@ function VJ.CalculateTrajectory(self, target, algorithmType, startPos, targetPos
 		end
 		
 		-- How high should the projectile travel to reach the apex
-		local distance1 = midPoint.z - startPos.z
-		local distance2 = midPoint.z - targetPos.z
-
-		-- How long will it take for the projectile to travel this distance
-		local time1 = math.sqrt(distance1 / (0.5 * gravity))
-		local time2 = math.sqrt(distance2 / (0.5 * gravity))
+		-- THEN calculate how long will it take for the projectile to travel this distance
+		local time1 = math.sqrt((midPoint.z - startPos.z) / (0.5 * gravity))
+		local time2 = math.sqrt((midPoint.z - targetPos.z) / (0.5 * gravity))
 		
 		result = (targetPos - startPos) / (time1 + time2) -- How hard to throw sideways to get there in time
 		result.z = gravity * time1 -- How hard upwards to reach the apex at the right time
@@ -614,11 +609,7 @@ function VJ.CalculateTrajectory(self, target, algorithmType, startPos, targetPos
 		local grav = physenv.GetGravity():Length()
 		local sqrtcalc1 = (strength * strength * strength * strength)
 		local sqrtcalc2 = grav * ((grav * (pos_x * pos_x)) + (2 * pos_y * (strength * strength)))
-		local calcsum = sqrtcalc1 - sqrtcalc2 -- Yergou tevere aveltsour
-		if calcsum < 0 then -- Yete teve nevas e, ooremen sharnage
-			calcsum = math.abs(calcsum)
-		end
-		local angsqrt =  math.sqrt(calcsum)
+		local angsqrt = math.sqrt(math.abs(sqrtcalc1 - sqrtcalc2))
 		local angpos = math.atan(((strength * strength) + angsqrt) / (grav * pos_x))
 		local angneg = math.atan(((strength * strength) - angsqrt) / (grav * pos_x))
 		local pitch = 1
@@ -725,7 +716,7 @@ function VJ.ApplyRadiusDamage(attacker, inflictor, startPos, dmgRadius, dmgMax, 
 	dmgMax = dmgMax or 15
 	extra = extra or {}
 		local baseForce = extra.Force or false
-		local forceUp = extra.UpForce or false
+		local forceUp = extra.UpForce
 	local hitEnts = {}
 	for _, ent in ipairs((isnumber(extra.UseConeDegree) and ents.FindInCone(startPos, extra.UseConeDirection or attacker:GetForward(), dmgRadius, math_cos(math_rad(extra.UseConeDegree)))) or ents.FindInSphere(startPos, dmgRadius)) do
 		if (ent.IsVJBaseBullseye and ent.VJ_Controlled) or ent.VJ_Controlling then continue end -- Don't damage bulleyes used by the NPC controller OR entities that are controlling others (Usually players)
@@ -760,11 +751,11 @@ function VJ.ApplyRadiusDamage(attacker, inflictor, startPos, dmgRadius, dmgMax, 
 						local phys = ent:GetPhysicsObject()
 						if IsValid(phys) then
 							if entClass == "prop_ragdoll" then force = force * 1.5 end
-							phys:ApplyForceCenter(((ent:GetPos() + ent:OBBCenter() + ent:GetUp() * (forceUp == false and force / 9.4 or forceUp)) - startPos) * force)
+							phys:ApplyForceCenter(((ent:GetPos() + ent:OBBCenter() + ent:GetUp() * (forceUp or force / 9.4)) - startPos) * force)
 						end
 					else
 						force = force * 1.2
-						dmgInfo:SetDamageForce(((ent:GetPos() + ent:OBBCenter() + ent:GetUp() * (forceUp == false and force or forceUp)) - startPos) * force)
+						dmgInfo:SetDamageForce(((ent:GetPos() + ent:OBBCenter() + ent:GetUp() * (forceUp or force)) - startPos) * force)
 					end
 				end
 				VJ.DamageSpecialEnts(attacker, ent, dmgInfo)
@@ -816,8 +807,7 @@ end
 		6. If all above fails and useClassFallback is true, return the entity's class
 -----------------------------------------------------------]]
 function VJ.GetName(ent, useClassFallback)
-	local getNameFunc = ent.GetName
-	if getNameFunc then
+	if ent.GetName then
 		local targetName = ent:GetName()
 		if targetName != "" then
 			return CLIENT and language.GetPhrase(targetName) or targetName

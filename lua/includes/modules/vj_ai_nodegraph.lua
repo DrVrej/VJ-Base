@@ -49,8 +49,8 @@ function Nodegraph:ReadNodegraph()
 			local pos = Vector(FILE:ReadFloat(), FILE:ReadFloat(), FILE:ReadFloat()) -- 3 floats (x, y, z)
 			local yaw = FILE:ReadFloat()
 			local flOffsets = {}
-			for _ = 1, NUM_HULLS do
-				table.insert(flOffsets, FILE:ReadFloat())
+			for hull = 1, NUM_HULLS do
+				flOffsets[hull] = FILE:ReadFloat()
 			end
 			local nodeType = FILE:ReadByte()
 			local nodeInfo = FILE:ReadUShort()
@@ -144,8 +144,8 @@ function Nodegraph:ReadNodegraph()
 			local srcId = FILE:ReadShort()
 			local distId = FILE:ReadShort()
 			local moves = {}
-			for _ = 1, NUM_HULLS do
-				table.insert(moves, FILE:ReadByte())
+			for hull = 1, NUM_HULLS do
+				moves[hull] = FILE:ReadByte()
 			end
 			nodegraphData.Links[i] = {
 				srcNodeID = srcId,			-- The node that 'owns' this link
@@ -242,8 +242,7 @@ end
 		- Nodegraph object
 -----------------------------------------------------------]]
 function New()
-	local newNodegraph = {}
-	setmetatable(newNodegraph, Nodegraph)
+	local newNodegraph = setmetatable({}, Nodegraph)
 	newNodegraph:Init()
 	return newNodegraph
 end

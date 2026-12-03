@@ -347,10 +347,7 @@ if SERVER then
 				points[#points + 1] = sPoint
 			end
 		end
-		local result = VJ.PICK(points)
-		if result then
-			return result
-		end
+		return VJ.PICK(points) or nil
 	end)
 end
 

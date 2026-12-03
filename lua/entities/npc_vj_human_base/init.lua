@@ -730,7 +730,8 @@ Called when melee attack is triggered
 function ENT:OnMeleeAttack(status, enemy) end
 
 function ENT:MeleeAttackTraceOrigin()
-	return (IsValid(self:GetEnemy()) and VJ.GetNearestPositions(self, self:GetEnemy(), true)) or self:GetPos() + self:GetForward()
+	local ene = self:GetEnemy()
+	return (IsValid(ene) and VJ.GetNearestPositions(self, ene, true)) or self:GetPos() + self:GetForward()
 end
 
 -- "self.MeleeAttackDamageAngleRadius" uses this to determine the direction of the attack and if something is within the angle radius
@@ -929,9 +930,7 @@ end
 local PICK = VJ.PICK
 --
 function ENT:SetAnimationTranslations(wepHoldType)
-	--------------------------------------------------------------------------------
-	------ Combine --------------------------------------------------------------------------------
-	--------------------------------------------------------------------------------
+	--------------------------------------=[ Combine ]=--------------------------------------
 	if self.AnimModelSet == VJ.ANIM_SET_COMBINE then
 		if !self.Weapon_AimTurnDiff then self.Weapon_AimTurnDiff_Def = 0.71120220422745 end
 		self.AnimationTranslations[ACT_RANGE_ATTACK2] 				= VJ.SequenceToActivity(self, "shootAR2alt")
@@ -1013,9 +1012,7 @@ function ENT:SetAnimationTranslations(wepHoldType)
 			self.AnimationTranslations[ACT_WALK] 						= VJ.SequenceToActivity(self, "walkunarmed_all")
 			//self.AnimationTranslations[ACT_WALK_AGITATED] 			= ACT_WALK_AIM_SHOTGUN -- No need uses same as ACT_WALK
 		end
-	--------------------------------------------------------------------------------
-	------ Metrocop --------------------------------------------------------------------------------
-	--------------------------------------------------------------------------------
+	--------------------------------------=[ Metrocop ]=--------------------------------------
 	elseif self.AnimModelSet == VJ.ANIM_SET_METROCOP then
 		if !self.Weapon_AimTurnDiff then self.Weapon_AimTurnDiff_Def = 0.71120220422745 end
 		
@@ -1090,9 +1087,7 @@ function ENT:SetAnimationTranslations(wepHoldType)
 			//self.AnimationTranslations[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
 			//self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 			= ACT_RUN_CROUCH_AIM_RIFLE -- Not used for melee
 		end
-	--------------------------------------------------------------------------------
-	------ Rebel / Citizen --------------------------------------------------------------------------------
-	--------------------------------------------------------------------------------
+	--------------------------------------=[ Rebel / Citizen ]=--------------------------------------
 	elseif self.AnimModelSet == VJ.ANIM_SET_REBEL then
 		local isFemale = VJ.AnimExists(self, ACT_IDLE_ANGRY_PISTOL)
 		if !self.Weapon_AimTurnDiff then self.Weapon_AimTurnDiff_Def = 0.78187280893326 end
@@ -1109,17 +1104,17 @@ function ENT:SetAnimationTranslations(wepHoldType)
 			self.AnimationTranslations[ACT_RELOAD] 						= VJ.SequenceToActivity(self, "reload_ar2")
 			self.AnimationTranslations[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= PICK({VJ.SequenceToActivity(self, "idle_relaxed_ar2_1"), VJ.SequenceToActivity(self, "idle_alert_ar2_1"), VJ.SequenceToActivity(self, "idle_angry_ar2")})
+			self.AnimationTranslations[ACT_IDLE] 						= VJ.SequenceToActivity(self, PICK({"idle_relaxed_ar2_1", "idle_alert_ar2_1", "idle_angry_ar2"}))
 			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= VJ.SequenceToActivity(self, "idle_ar2_aim")
 			
-			self.AnimationTranslations[ACT_WALK] 						= PICK({VJ.SequenceToActivity(self, "walk_ar2_relaxed_all"), VJ.SequenceToActivity(self, "walkalerthold_ar2_all1"), VJ.SequenceToActivity(self, "walkholdall1_ar2")})
+			self.AnimationTranslations[ACT_WALK] 						= VJ.SequenceToActivity(self, PICK({"walk_ar2_relaxed_all", "walkalerthold_ar2_all1", "walkholdall1_ar2"}))
 			self.AnimationTranslations[ACT_WALK_AGITATED] 				= VJ.SequenceToActivity(self, "walkalerthold_ar2_all1")
-			self.AnimationTranslations[ACT_WALK_AIM] 					= PICK({VJ.SequenceToActivity(self, "walkaimall1_ar2"), VJ.SequenceToActivity(self, "walkalertaim_ar2_all1")})
+			self.AnimationTranslations[ACT_WALK_AIM] 					= VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
 			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RPG
 			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN] 						= PICK({VJ.SequenceToActivity(self, "run_alert_holding_ar2_all"), VJ.SequenceToActivity(self, "run_ar2_relaxed_all"), VJ.SequenceToActivity(self, "run_holding_ar2_all")})
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= PICK({VJ.SequenceToActivity(self, "run_alert_holding_ar2_all"), VJ.SequenceToActivity(self, "run_holding_ar2_all")})
+			self.AnimationTranslations[ACT_RUN] 						= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_ar2_relaxed_all", "run_holding_ar2_all"}))
+			self.AnimationTranslations[ACT_RUN_AGITATED] 				= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_holding_ar2_all"}))
 			self.AnimationTranslations[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")})
 			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RPG
 			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
@@ -1154,14 +1149,14 @@ function ENT:SetAnimationTranslations(wepHoldType)
 			self.AnimationTranslations[ACT_IDLE] 						= PICK({ACT_IDLE_SHOTGUN_RELAXED, ACT_IDLE_SHOTGUN_STIMULATED})
 			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= VJ.SequenceToActivity(self, "idle_ar2_aim")
 			
-			self.AnimationTranslations[ACT_WALK] 						= PICK({VJ.SequenceToActivity(self, "walk_ar2_relaxed_all"), VJ.SequenceToActivity(self, "walkalerthold_ar2_all1"), VJ.SequenceToActivity(self, "walkholdall1_ar2")})
+			self.AnimationTranslations[ACT_WALK] 						= VJ.SequenceToActivity(self, PICK({"walk_ar2_relaxed_all", "walkalerthold_ar2_all1", "walkholdall1_ar2"}))
 			self.AnimationTranslations[ACT_WALK_AGITATED] 				= VJ.SequenceToActivity(self, "walkalerthold_ar2_all1")
-			self.AnimationTranslations[ACT_WALK_AIM] 					= PICK({VJ.SequenceToActivity(self, "walkaimall1_ar2"), VJ.SequenceToActivity(self, "walkalertaim_ar2_all1")})
+			self.AnimationTranslations[ACT_WALK_AIM] 					= VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
 			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RPG
 			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN] 						= PICK({VJ.SequenceToActivity(self, "run_alert_holding_ar2_all"), VJ.SequenceToActivity(self, "run_ar2_relaxed_all"), VJ.SequenceToActivity(self, "run_holding_ar2_all")})
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= PICK({VJ.SequenceToActivity(self, "run_alert_holding_ar2_all"), VJ.SequenceToActivity(self, "run_holding_ar2_all")})
+			self.AnimationTranslations[ACT_RUN] 						= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_ar2_relaxed_all", "run_holding_ar2_all"}))
+			self.AnimationTranslations[ACT_RUN_AGITATED] 				= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_holding_ar2_all"}))
 			self.AnimationTranslations[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")})
 			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RPG
 			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
@@ -1177,7 +1172,7 @@ function ENT:SetAnimationTranslations(wepHoldType)
 			
 			self.AnimationTranslations[ACT_WALK] 						= PICK({ACT_WALK_RPG, ACT_WALK_RPG_RELAXED})
 			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_WALK_RPG
-			self.AnimationTranslations[ACT_WALK_AIM] 					= PICK({VJ.SequenceToActivity(self, "walkaimall1_ar2"), VJ.SequenceToActivity(self, "walkalertaim_ar2_all1")})
+			self.AnimationTranslations[ACT_WALK_AIM] 					= VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
 			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RPG
 			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
@@ -1199,7 +1194,7 @@ function ENT:SetAnimationTranslations(wepHoldType)
 			
 			//self.AnimationTranslations[ACT_WALK] 						= ACT_WALK -- No need to translate
 			//self.AnimationTranslations[ACT_WALK_AGITATED] 			= ACT_WALK -- No need, same as ACT_WALK
-			self.AnimationTranslations[ACT_WALK_AIM] 					= isFemale and ACT_WALK_AIM_PISTOL or PICK({VJ.SequenceToActivity(self, "walkaimall1_ar2"), VJ.SequenceToActivity(self, "walkalertaim_ar2_all1")})
+			self.AnimationTranslations[ACT_WALK_AIM] 					= isFemale and ACT_WALK_AIM_PISTOL or VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
 			//self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE -- No need to translate
 			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
@@ -1233,9 +1228,7 @@ function ENT:SetAnimationTranslations(wepHoldType)
 			//self.AnimationTranslations[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
 			//self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 			= ACT_RUN_CROUCH_AIM_RIFLE -- Not used for melee
 		end
-	--------------------------------------------------------------------------------
-	------ Player --------------------------------------------------------------------------------
-	--------------------------------------------------------------------------------
+	--------------------------------------=[ Player ]=--------------------------------------
 	elseif self.AnimModelSet == VJ.ANIM_SET_PLAYER then
 		if !self.Weapon_AimTurnDiff then self.Weapon_AimTurnDiff_Def = 0.61155587434769 end
 		self.AnimationTranslations[ACT_COWER] 							= ACT_HL2MP_IDLE_COWER
@@ -2845,7 +2838,7 @@ function ENT:ExecuteGrenadeAttack(customEnt, disableOwner, landDir)
 	
 	-- Handle NPC turning and grenade landing position
 	-- Do NOT set it to actually turn & face because it's pointless at this point since the grenade is already being released!
-	local landingPos = fGetPos(self) + self:GetForward() * 200
+	local landingPos;
 	if landDir == "Enemy" then -- Use enemy's position
 		landingPos = self:GetEnemyLastKnownPos()
 		//if self.GrenadeAttackAnimationFaceEnemy then self:SetTurnTarget("Enemy") end
@@ -2856,11 +2849,8 @@ function ENT:ExecuteGrenadeAttack(customEnt, disableOwner, landDir)
 	elseif isvector(landDir) then -- Use given vector's position
 		landingPos = landDir
 	else -- Find a best random position | Includes "FindBest"
-		local bestPos = PICK(VJ.TraceDirections(self, "Quick", 200, true, false, 8))
-		if bestPos then
-			landingPos = bestPos
-			//self:SetTurnTarget(bestPos, self.AttackAnimDuration - self.GrenadeAttackThrowTime)
-		end
+		landingPos = PICK(VJ.TraceDirections(self, "Quick", 200, true, false, 8)) or (fGetPos(self) + self:GetForward() * 200)
+		//self:SetTurnTarget(bestPos, self.AttackAnimDuration - self.GrenadeAttackThrowTime)
 	end
 	
 	-- If its a live entity then clean it up and set it as the grenade...
@@ -2966,13 +2956,13 @@ local sdBitMortar = bit.bor(SOUND_DANGER, SOUND_CONTEXT_MORTAR) ---> Combine mor
 function ENT:CheckForDangers()
 	local selfData = fGetTable(self)
 	if !selfData.CanDetectDangers or selfData.AttackType == VJ.ATTACK_TYPE_GRENADE or selfData.NextDangerDetectionT > CurTime() then return end
-	local regDangerDetected = false -- A regular non-grenade danger has been found (This is done to make sure grenades take priority over other dangers!)
+	local regDangerDetected; -- A regular non-grenade danger has been found (This is done to make sure grenades take priority over other dangers!)
 	for _, ent in ipairs(ents.FindInSphere(fGetPos(self), selfData.DangerDetectionDistance)) do
 		if (ent.VJ_ID_Danger or ent.VJ_ID_Grenade) and self:Visible(ent) then
 			local owner = ent:GetOwner()
 			if !(IsValid(owner) and owner.IsVJBaseSNPC and ((fGetClass(self) == fGetClass(owner)) or (self:Disposition(owner) == D_LI))) then
 				if ent.VJ_ID_Danger then regDangerDetected = ent continue end -- If it's a regular danger then just skip it for now
-				local funcCustom = self.OnDangerDetected; if funcCustom and funcCustom(self, VJ.DANGER_TYPE_GRENADE, ent) then continue end
+				local funcCustom = selfData.OnDangerDetected; if funcCustom and funcCustom(self, VJ.DANGER_TYPE_GRENADE, ent) then continue end
 				local curTime = CurTime()
 				self:PlaySoundSystem("GrenadeSight")
 				selfData.NextDangerDetectionT = curTime + 4
@@ -2992,14 +2982,7 @@ function ENT:CheckForDangers()
 		end
 	end
 	if regDangerDetected or fHasCondition(self, COND_HEAR_DANGER) or fHasCondition(self, COND_HEAR_PHYSICS_DANGER) or fHasCondition(self, COND_HEAR_MOVE_AWAY) then
-		local funcCustom = self.OnDangerDetected
-		if funcCustom then
-			if regDangerDetected then
-				if funcCustom(self, VJ.DANGER_TYPE_ENTITY, regDangerDetected) then return end
-			else
-				if funcCustom(self, VJ.DANGER_TYPE_HINT, nil) then return end
-			end
-		end
+		local funcCustom = selfData.OnDangerDetected; if funcCustom and funcCustom(self, regDangerDetected and VJ.DANGER_TYPE_ENTITY or VJ.DANGER_TYPE_HINT, regDangerDetected) then return end
 		self:PlaySoundSystem("DangerSight")
 		local curTime = CurTime()
 		selfData.NextDangerDetectionT = curTime + 4
@@ -3275,10 +3258,8 @@ function ENT:SelectSchedule()
 							local wepDif = selfData.Weapon_AimTurnDiff or selfData.Weapon_AimTurnDiff_Def
 							local los = fGetPos(ene) - myPos
 							los.z = 0
-							local facingDir = self:GetAngles():Forward() -- Do NOT use sight dir bec some NPCs use their eyes as the dir, it will trick the system to think the NPC is facing the enemy
-							facingDir.z = 0
-							local coneCalc = facingDir:Dot((los):GetNormalized())
-							if coneCalc < wepDif then
+							los:Normalize()
+							if self:GetForward():Dot(los) < wepDif then -- Do NOT use sight dir bec some NPCs use their eyes as the dir, it will trick the system to think the NPC is facing the enemy
 								self:SetTurnTarget("Enemy")
 								self:UpdatePoseParamTracking(true) -- Reset pose parameters to help with turning snaps
 							end

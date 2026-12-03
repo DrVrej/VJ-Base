@@ -173,14 +173,13 @@ function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 		end
 	end
 	trHitPos = tr.HitPos
-	local trDistStart = startPos:Distance(trHitPos)
 	if debug then
 		util.ParticleTracerEx("Weapon_Combine_Ion_Cannon_Beam", tr.StartPos, trHitPos, false, self:EntIndex(), 0) //vortigaunt_beam
 		debugoverlay.Box(trHitPos, Vector(-2, -2, -2), Vector(2, 2, 2), 5, Color(212, 0, 255))
 	end
 	
 	local finalPos = trHitPos
-	if trDistStart <= 16 and tr.HitWorld then
+	if tr.HitWorld and startPos:Distance(trHitPos) <= 16 then
 		if debug then VJ.DEBUG_Print(self, "AA_MoveTo", "Forward Blocked!") end
 		finalPos = endPos
 		-- Make sure the trace actually went somewhere...
@@ -190,10 +189,11 @@ function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 	end
 	if destVec then
 		finalPos = finalPos + addPos
-	-- If the enemy is a bit above water, try to go for its GetPos, which is usually at its feet
-	elseif selfData.MovementType == VJ_MOVETYPE_AQUATIC and dest:WaterLevel() < 3 then
-		finalPos = dest:GetPos() + dest:GetForward() * addPos.x + dest:GetRight() * addPos.y + dest:GetUp() * addPos.z
 	else
+		-- If the enemy is a bit above water, try to go for its GetPos, which is usually at its feet
+		if selfData.MovementType == VJ_MOVETYPE_AQUATIC and dest:WaterLevel() < 3 then
+			finalPos = dest:GetPos()
+		end
 		finalPos = finalPos + dest:GetForward() * addPos.x + dest:GetRight() * addPos.y + dest:GetUp() * addPos.z
 	end
 	if debug then ParticleEffect("vj_impact_dirty", finalPos, defAng, self) end
@@ -217,7 +217,7 @@ function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 	if selfData.AA_MoveAccelerate > 0 then moveSpeed = Lerp(FrameTime() * selfData.AA_MoveAccelerate, currentSpeed, moveSpeed) end
 	
 	-- Set the velocity
-	local velPos = finalPos - startPos //+ self:GetUp()*velUp + self:GetForward()
+	local velPos = finalPos - startPos //+ self:GetUp() * velUp + self:GetForward()
 		velPos:Normalize()
 		velPos:Mul(moveSpeed)
 	local velTime = math.sqrt((finalPos.x - startPos.x)^2 + (finalPos.y - startPos.y)^2) / math.max((currentSpeed + selfData.AA_CurrentMoveMaxSpeed) * 0.5, 1) -- Use 2D distance for timing
@@ -292,8 +292,8 @@ function ENT:AA_IdleWander(playAnim, moveType, extra)
 	if moveDown then
 		tr_endpos = myPos + self:GetUp() * -(myMaxs + math.random(100, 150))
 	else
-		local minDist = math.random(selfData.AA_MinWanderDist, selfData.AA_MinWanderDist + 150)
-		tr_endpos = myPos + self:GetForward() * ((myMaxs + minDist) * (math.random(1, 2) == 1 and -1 or 1)) + self:GetRight() * ((myMaxs + minDist) * (math.random(1, 2) == 1 and -1 or 1)) + self:GetUp() * ((myMaxs + minDist) * (math.random(1, 2) == 1 and -1 or 1))
+		local dist = myMaxs + math.random(selfData.AA_MinWanderDist, selfData.AA_MinWanderDist + 150)
+		tr_endpos = myPos + self:GetForward() * (math.random(1, 2) == 1 and -dist or dist) + self:GetRight() * (math.random(1, 2) == 1 and -dist or dist) + self:GetUp() * (math.random(1, 2) == 1 and -dist or dist)
 	end
 	local trFilter = {self, "phys_bone_follower"}
 	local tr = util.TraceLine({start = myPos, endpos = tr_endpos, filter = trFilter})

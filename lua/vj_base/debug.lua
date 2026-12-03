@@ -16,21 +16,14 @@ local colorEnt = Color(255, 255, 255, 150)
 			-> "error" | "warn"
 -----------------------------------------------------------]]
 function VJ.DEBUG_Print(ent, callName, type, ...)
-	-- Check if a type was given
 	local colorType = CLIENT and VJ.COLOR_CLIENT or VJ.COLOR_SERVER
-	local typeGiven = false -- Was a valid type given?
-	if type == "error" then
-		typeGiven = true
-		colorType = VJ.COLOR_RED
-	elseif type == "warn" then
-		typeGiven = true
-		colorType = VJ.COLOR_ORANGE
-	end
-	
-	-- Unpack the arguments
 	local args = {...}
 	local printTbl = {}
-	if !typeGiven then
+	if type == "error" then
+		colorType = VJ.COLOR_RED
+	elseif type == "warn" then
+		colorType = VJ.COLOR_ORANGE
+	else
 		table.insert(args, 1, type)
 	end
 	for _, arg in ipairs(args) do

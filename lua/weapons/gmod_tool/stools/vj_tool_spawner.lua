@@ -195,7 +195,7 @@ if CLIENT then
 			end
 		panel:AddItem(spawnList)
 		for k, v in pairs(VJ_TOOL_SPAWNER_LIST) do
-			if v.Ent == "" or v.Ent == "none" or v.Ent == {} then
+			if v.Ent == "" or v.Ent == "none" then
 				table.remove(VJ_TOOL_SPAWNER_LIST, k)
 			else
 				npcName = list.GetEntry("NPC", v.Ent)

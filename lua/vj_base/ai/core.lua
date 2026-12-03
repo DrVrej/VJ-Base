@@ -667,13 +667,10 @@ function ENT:PlayAnim(animation, lockAnim, lockAnimTime, faceEnemy, delay, extra
 	::recheck::
 	-- Handle tags
 	if isString then
-		local stripString, stripSequence, stripGesture = VJ.StripAnimTags(animation)
-		if !stripString then
+		animation, isSequence, isGesture = VJ.StripAnimTags(animation)
+		if !animation then
 			return ACT_INVALID, 0, ANIM_TYPE_NONE
 		end
-		animation = stripString
-		isSequence = stripSequence
-		isGesture = stripGesture
 		-- If animation is -1 then it's probably an activity, so turn it into a number to be checked later
 		-- EX: "vjges_" .. ACT_MELEE_ATTACK1
 		if isGesture and !isSequence and self:LookupSequence(animation) == -1 then
@@ -2179,10 +2176,7 @@ function ENT:MaintainRelationships()
 					self:SetRelationshipMemory(ent, MEM_CACHE_DISPOSITION, calculatedDisp or nil) -- nil = clear cache if no value is set
 				else
 					-- Class cache found! Check if we also have a disposition cache
-					local entCachedDisposition = entMemory[MEM_CACHE_DISPOSITION]
-					if entCachedDisposition then
-						calculatedDisp = entCachedDisposition
-					end
+					calculatedDisp = entMemory[MEM_CACHE_DISPOSITION] or false
 				end
 			end
 			
@@ -2468,7 +2462,7 @@ function ENT:Allies_Bring(formType, dist, entsTbl, limit, onlyVis)
 						ent:SetLastPosition(myPos + self:GetRight() * math.random(-50, -20))
 					elseif randPos == 3 then
 						ent:SetLastPosition(myPos + self:GetForward() * math.random(20, 50))
-					elseif randPos == 4 then
+					else
 						ent:SetLastPosition(myPos + self:GetForward() * math.random(-50, -20))
 					end
 				elseif formType == "Diamond" then
@@ -3436,7 +3430,7 @@ function ENT:OnTakeDamage(dmginfo)
 							canMove = false
 						end
 					end
-					if canMove and !self:IsMoving() and (!IsValid(wep) or (IsValid(wep) and !wep.IsMeleeWeapon)) then -- Run away if not moving AND has a non-melee weapon
+					if canMove and !self:IsMoving() and (!IsValid(wep) or !wep.IsMeleeWeapon) then -- Run away if not moving AND has a non-melee weapon
 						self:SCHEDULE_COVER_ENEMY("TASK_RUN_PATH", function(x) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
 						selfData.NextCombatDamageResponseT = curTime + math.Rand(selfData.CombatDamageResponse_Cooldown.a, selfData.CombatDamageResponse_Cooldown.b)
 					end
@@ -3758,9 +3752,7 @@ function ENT:CreateDeathCorpse(dmginfo, hitgroup)
 	end
 	
 	if self.HasDeathCorpse and self.HasDeathRagdoll != false then
-		local corpseMdl = self:GetModel()
-		local corpseMdlCustom = PICK(self.DeathCorpseModel)
-		if corpseMdlCustom then corpseMdl = corpseMdlCustom end
+		local corpseMdl = PICK(self.DeathCorpseModel) or self:GetModel()
 		local corpseClass = "prop_physics"
 		if self.DeathCorpseEntityClass then
 			corpseClass = self.DeathCorpseEntityClass
@@ -4288,6 +4280,7 @@ function ENT:ApplyBackwardsCompatibility()
 		for _, v in ipairs(self.GibOnDeathDamagesTable) do
 			if v == "All" then
 				self.GibOnDeathFilter = false
+				break
 			end
 		end
 	end

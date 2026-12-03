@@ -731,7 +731,8 @@ Called when melee attack is triggered
 function ENT:OnMeleeAttack(status, enemy) end
 
 function ENT:MeleeAttackTraceOrigin()
-	return (IsValid(self:GetEnemy()) and VJ.GetNearestPositions(self, self:GetEnemy(), true)) or self:GetPos() + self:GetForward()
+	local ene = self:GetEnemy()
+	return (IsValid(ene) and VJ.GetNearestPositions(self, ene, true)) or self:GetPos() + self:GetForward()
 end
 
 -- "self.MeleeAttackDamageAngleRadius" uses this to determine the direction of the attack and if something is within the angle radius
@@ -1456,7 +1457,7 @@ function ENT:Think()
 								followData.StopAct = true
 							end
 							if moveTypeAA then
-								self:AA_MoveTo(self:GetTarget(), true, (distToPly < (followData.MinDist * 1.5) and "Calm") or "Alert", {FaceDestTarget = true})
+								self:AA_MoveTo(followEnt, true, (distToPly < (followData.MinDist * 1.5) and "Calm") or "Alert", {FaceDestTarget = true})
 							elseif !self:IsMoving() or self:GetCurGoalType() != 1 then
 								//self:NavSetGoalTarget(followEnt) // local goalTarget = -- No longer works, a recent GMod commit broke it
 								-- Do NOT check for validity! Let it be sent to "OnTaskFailed" so an NPC can capture it! (Ex: HL1 scientist complaining to the player)
@@ -1541,9 +1542,9 @@ function ENT:Think()
 			if selfData.CanEat then
 				local eatingData = selfData.EatingData
 				if !eatingData then -- Eating data has NOT been initialized, so initialize it!
-					self.EatingData = {Target = NULL, NextCheck = 0, AnimStatus = "None", OrgIdle = nil}
+					eatingData = {Target = NULL, NextCheck = 0, AnimStatus = "None"}
 						-- AnimStatus: "None" = Not prepared (Probably moving to food location) | "Prepared" = Prepared (Ex: Played crouch down anim) | "Eating" = Prepared and is actively eating
-					eatingData = self.EatingData
+					self.EatingData = eatingData
 				end
 				if eneValid or selfData.Alerted then
 					if selfData.VJ_ST_Eating then
@@ -1976,7 +1977,6 @@ function ENT:ExecuteMeleeAttack(isPropAttack)
 					if propBehavior then
 						if (propBehavior == true or propBehavior == "OnlyDamage") and (ent:Health() > 0 or ent:GetInternalVariable("m_takedamage") == 2) then
 							hitRegistered = true
-							applyDmg = true
 						elseif propBehavior == "OnlyPush" then
 							applyDmg = false
 						end

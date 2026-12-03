@@ -72,10 +72,9 @@ function ENT:Tank_OnThink() end -- Return true to disable the default base code
 function ENT:Tank_OnRunOver(ent) end
 
 function ENT:GetNearDeathSparkPositions()
-	local randPos = math.random(1, 2)
-	if randPos == 1 then
+	if math.random(1, 2) == 1 then
 		self.Spark1:SetLocalPos(self:GetPos() + self:GetForward() * 100 + self:GetUp() * 60)
-	elseif randPos == 2 then
+	else
 		self.Spark1:SetLocalPos(self:GetPos() + self:GetForward() * -100 + self:GetUp() * 60)
 	end
 end

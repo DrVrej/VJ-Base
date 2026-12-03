@@ -284,7 +284,7 @@ function ENT:StartTouch(ent)
 	trace.PhysObject = myPhys
 	trace.HitEntity = ent
 	trace.HitObject = entPhys
-	trace.HitSpeed = (myVel - entVel):Length()
+	trace.HitSpeed = myVel:Distance(entVel)
 	trace.Speed = myVel:Length()
 	trace.DeltaTime = 1
 	trace.OurSurfaceProps = trace.SurfaceProps

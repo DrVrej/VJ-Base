@@ -963,15 +963,8 @@ function SWEP:TranslateActivity(act)
 			end
 			return translation
 		end
-	else
-		local selfData = fGetTable(self)
-		-- Non-VJ NPCs
-		if owner:IsNPC() and selfData.ActivityTranslateAI[act] then
-			return selfData.ActivityTranslateAI[act]
-		-- Players
-		elseif selfData.ActivityTranslate[act] then
-			return selfData.ActivityTranslate[act]
-		end
+	else -- Non-VJ NPCs and Players
+		return (owner:IsNPC() and self.ActivityTranslateAI[act]) or self.ActivityTranslate[act] or -1
 	end
 	return -1
 end
@@ -1052,12 +1045,11 @@ end
 
 function SWEP:GetWorldModelOffset(data, owner)
 	local boneName = data.Bone
-	local boneID = data.Cache_BoneID
 	if boneName != data.Cache_Bone then
-		boneID = fLookupBone(owner, data.Bone)
+		data.Cache_BoneID = fLookupBone(owner, boneName)
 		data.Cache_Bone = boneName
-		data.Cache_BoneID = boneID
 	end
+	local boneID = data.Cache_BoneID
 	if !boneID then return false end
 	return LocalToWorld(data.Pos, data.Ang, fGetBonePosition(owner, boneID))
 end

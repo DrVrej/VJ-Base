@@ -237,9 +237,9 @@ function ENT:StartControlling()
 	ply:SetMoveType(MOVETYPE_OBSERVER)
 	ply:DrawViewModel(false)
 	ply:DrawWorldModel(false)
-	local weps = {}
-	for _, v in ipairs(ply:GetWeapons()) do
-		weps[#weps + 1] = v:GetClass()
+	local weps = ply:GetWeapons()
+	for i = 1, #weps do
+		weps[i] = weps[i]:GetClass()
 	end
 	self.VJC_SavedVars_PLY = {
 		health = ply:Health(),
@@ -383,7 +383,7 @@ function ENT:Think()
 	self:OnThink()
 
 	local canTurn = true
-	if npc.Flinching or (((npc.CurrentSchedule and !npc.CurrentSchedule.IsPlayAnim) or !npc.CurrentSchedule) and npc:GetNavType() == NAV_JUMP) then return end
+	if npc.Flinching or ((!npc.CurrentSchedule or !npc.CurrentSchedule.IsPlayAnim) and npc:GetNavType() == NAV_JUMP) then return end
 
 	-- NPC Weapon attack
 	if npc.IsVJBaseSNPC_Human then
@@ -432,7 +432,7 @@ function ENT:Think()
 				end
 			end
 			//self.TestLerp = npc:GetAngles().y
-			//npc:SetAngles(Angle(0, Lerp(100*FrameTime(), self.TestLerp, ply:GetAimVector():Angle().y), 0))
+			//npc:SetAngles(Angle(0, Lerp(100 * FrameTime(), self.TestLerp, ply:GetAimVector():Angle().y), 0))
 		end
 		
 		-- NPC Movement
