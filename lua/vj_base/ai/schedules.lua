@@ -132,7 +132,6 @@ function ENT:TASK_VJ_PLAY_ACTIVITY(taskStatus, data)
 			//VJ.DEBUG_Print(self, "TASK_VJ_PLAY_ACTIVITY", "Stop")
 			if data.playbackRate then self:SetPlaybackRate(self.AnimPlaybackRate, true) end
 			self:TaskComplete()
-			return
 		else
 			//VJ.DEBUG_Print(self, "TASK_VJ_PLAY_ACTIVITY", "Run")
 			if data.playbackRate then self:SetPlaybackRate(data.playbackRate, true) end
@@ -155,7 +154,6 @@ function ENT:TASK_VJ_PLAY_SEQUENCE(taskStatus, data)
 			//VJ.DEBUG_Print(self, "TASK_VJ_PLAY_SEQUENCE", "Stop")
 			if data.playbackRate then self:SetPlaybackRate(self.AnimPlaybackRate, true) end
 			self:TaskComplete()
-			return
 		else
 			//VJ.DEBUG_Print(self, "TASK_VJ_PLAY_SEQUENCE", "Run")
 			if data.playbackRate then self:SetPlaybackRate(data.playbackRate, true) end

@@ -4130,7 +4130,6 @@ function ENT:VJ_CheckAllFourSides(checkDist, returnPos, sides)
 	checkDist = checkDist or 200
 	sides = sides or "1111"
 	local result = returnPos == true and {} or {Forward = false, Backward = false, Right = false, Left = false}
-	local i = 0
 	local myPos = fGetPos(self)
 	local myPosCentered = myPos + self:OBBCenter()
 	local myForward = self:GetForward()
@@ -4141,8 +4140,7 @@ function ENT:VJ_CheckAllFourSides(checkDist, returnPos, sides)
 		string.sub(sides, 3, 3) == "1" and myRight or 0,
 		string.sub(sides, 4, 4) == "1" and -myRight or 0
 	}
-	for _, v in ipairs(positions) do
-		i = i + 1
+	for i, v in ipairs(positions) do
 		if v == 0 then continue end -- If 0 then we have the tag to skip this!
 		local tr = util.TraceLine({
 			start = myPosCentered,
