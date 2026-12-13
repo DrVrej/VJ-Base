@@ -2358,18 +2358,11 @@ function ENT:Think()
 							curWep = selfData.WeaponEntity
 						end
 					end
-					if self:GetWeaponState() != VJ.WEP_STATE_RELOADING then
-						-- Reset weapon status from melee to primary
-						if selfData.WeaponInventoryStatus == VJ.WEP_INVENTORY_MELEE and (!eneValid or (eneValid and eneData.Distance >= 300)) then
-							selfData.WeaponInventoryStatus = VJ.WEP_INVENTORY_PRIMARY
-							self:DoChangeWeapon(selfData.WeaponInventory.Primary, true)
-							curWep = selfData.WeaponEntity
-						-- Reset weapon status from anti-armor to primary
-						elseif selfData.WeaponInventoryStatus == VJ.WEP_INVENTORY_ANTI_ARMOR and (!eneValid or (eneValid and !ene.IsVJBaseSNPC_Tank and !ene.VJ_ID_Boss)) then
-							selfData.WeaponInventoryStatus = VJ.WEP_INVENTORY_PRIMARY
-							self:DoChangeWeapon(selfData.WeaponInventory.Primary, true)
-							curWep = selfData.WeaponEntity
-						end
+					-- Reset weapon status from melee or anti-armor to primary
+					if self:GetWeaponState() != VJ.WEP_STATE_RELOADING and ((selfData.WeaponInventoryStatus == VJ.WEP_INVENTORY_MELEE and (!eneValid or eneData.Distance >= 300)) or (selfData.WeaponInventoryStatus == VJ.WEP_INVENTORY_ANTI_ARMOR and (!eneValid or (!ene.IsVJBaseSNPC_Tank and !ene.VJ_ID_Boss)))) then
+						selfData.WeaponInventoryStatus = VJ.WEP_INVENTORY_PRIMARY
+						self:DoChangeWeapon(selfData.WeaponInventory.Primary, true)
+						curWep = selfData.WeaponEntity
 					end
 				end
 				
@@ -3020,10 +3013,13 @@ function ENT:UpdatePoseParamTracking(resetPoses)
 	local selfData = fGetTable(self)
 	if !selfData.HasPoseParameterLooking or (!selfData.VJ_Controlled and (!selfData.WeaponAttackState or (!selfData.EnemyData.Visible and selfData.WeaponAttackState < VJ.WEP_ATTACK_STATE_FIRE))) then return end
 	//VJ.GetPoseParameters(self)
-	local ene = fGetEnemy(self)
-	local newPitch = 0
-	local newYaw = 0
-	local newRoll = 0
+	local names = selfData.PoseParameterLooking_Names
+	local funcCustom = selfData.OnUpdatePoseParamTracking
+	if !funcCustom and !names.pitch[1] and !names.yaw[1] and !names.roll[1] then
+		return -- This NPC has no pose parameters to track, skip!
+	end
+	local ene = !resetPoses and fGetEnemy(self)
+	local newPitch, newYaw, newRoll = 0, 0, 0
 	if !resetPoses and IsValid(ene) then
 		local myEyePos = self:EyePos()
 		local myAng = self:GetAngles()
@@ -3039,24 +3035,25 @@ function ENT:UpdatePoseParamTracking(resetPoses)
 	elseif !selfData.PoseParameterLooking_CanReset then
 		return -- Should it reset its pose parameters if there is no enemies?
 	end
-	
-	local funcCustom = self.OnUpdatePoseParamTracking; if funcCustom then funcCustom(self, newPitch, newYaw, newRoll) end
-	local names = selfData.PoseParameterLooking_Names
+	if funcCustom then funcCustom(self, newPitch, newYaw, newRoll); names = selfData.PoseParameterLooking_Names end
+	local speed = selfData.PoseParameterLooking_TurningSpeed
 	local namesPitch = names.pitch
 	local namesYaw = names.yaw
 	local namesRoll = names.roll
-	local speed = selfData.PoseParameterLooking_TurningSpeed
-	for x = 1, #namesPitch do
-		local pose = namesPitch[x]
-		fSetPoseParameter(self, pose, math_angApproach(fGetPoseParameter(self, pose), newPitch, speed))
+	for i = 1, #namesPitch do
+		local pose = namesPitch[i]
+		local current = fGetPoseParameter(self, pose)
+		if current != newPitch then fSetPoseParameter(self, pose, math_angApproach(current, newPitch, speed)) end
 	end
-	for x = 1, #namesYaw do
-		local pose = namesYaw[x]
-		fSetPoseParameter(self, pose, math_angApproach(fGetPoseParameter(self, pose), newYaw, speed))
+	for i = 1, #namesYaw do
+		local pose = namesYaw[i]
+		local current = fGetPoseParameter(self, pose)
+		if current != newYaw then fSetPoseParameter(self, pose, math_angApproach(current, newYaw, speed)) end
 	end
-	for x = 1, #namesRoll do
-		local pose = namesRoll[x]
-		fSetPoseParameter(self, pose, math_angApproach(fGetPoseParameter(self, pose), newRoll, speed))
+	for i = 1, #namesRoll do
+		local pose = namesRoll[i]
+		local current = fGetPoseParameter(self, pose)
+		if current != newRoll then fSetPoseParameter(self, pose, math_angApproach(current, newRoll, speed)) end
 	end
 	selfData.UpdatedPoseParam = true
 end
@@ -3454,17 +3451,12 @@ function ENT:ResetEnemy(checkAllies, checkVis)
 			end
 		end
 	end
-	if checkVis then
-		-- If the current number of reachable enemies is higher then 1, then don't reset
-		local curEnemies = eneData.VisibleCount
-		if (eneValid and (curEnemies - 1) >= 1) or (!eneValid and curEnemies >= 1) then
-			self:MaintainRelationships() -- Select a new enemy
-			-- Check that the reset enemy wasn't the only visible enemy
-			-- If we don't this, it will call "ResetEnemy" again!
-			if eneData.VisibleCount > 0 then
-				eneData.Reset = false
-				return false
-			end
+	-- If there is more than one reachable enemy, do not reset the target
+	if checkVis and eneData.VisibleCount > (eneValid and 1 or 0) then
+		self:MaintainRelationships() -- Select a new enemy
+		if eneData.VisibleCount > 0 then -- Make sure the reset enemy wasn't the only visible enemy, otherwise it will call "ResetEnemy" again!
+			eneData.Reset = false
+			return false
 		end
 	end
 	

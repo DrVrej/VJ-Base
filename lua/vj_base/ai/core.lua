@@ -654,7 +654,6 @@ function ENT:PlayAnim(animation, lockAnim, lockAnimTime, faceEnemy, delay, extra
 	animation = PICK(animation)
 	if !animation then return ACT_INVALID, 0, ANIM_TYPE_NONE end
 	
-	lockAnim = lockAnim or false
 	lockAnimTime = lockAnimTime or false
 	delay = tonumber(delay) or 0
 	extra = extra or emptyTbl
@@ -1658,13 +1657,10 @@ function ENT:Touch(entity)
 			local findPly = entity:GetOwner()
 			if !IsValid(findPly) then -- No owner found, try physics attacker
 				findPly = entity:GetPhysicsAttacker()
-				if !IsValid(findPly) then -- No physics attacker found, return it
-					findPly = false
-					return
-				end
+				if !IsValid(findPly) then return end -- No physics attacker found, return it
 			end
 			-- Player was found, check if we are allied
-			if findPly and self:CheckRelationship(findPly) == D_LI then
+			if self:CheckRelationship(findPly) == D_LI then
 				self:SetCondition(COND_PLAYER_PUSHING)
 				if !IsValid(self:GetTarget()) then -- Only set the target if it does NOT have one to not interfere with other behaviors!
 					self:SetTarget(findPly)
@@ -2095,7 +2091,7 @@ function ENT:MaintainRelationships()
 	local myPos = fGetPos(self)
 	local mySightDist = fGetMaxLookDistance(self)
 	local myHandlePerceived = selfData.HandlePerceivedRelationship
-	local myCanAlly = selfData.CanAlly
+	local myCanAlly = selfData.CanAlly and myClasses[1] != nil
 	local myFriPlyAllies = selfData.AlliedWithPlayerAllies
 	local notIsNeutral = myBehavior != VJ_BEHAVIOR_NEUTRAL
 	local customFunc = selfData.OnMaintainRelationships
@@ -2144,7 +2140,7 @@ function ENT:MaintainRelationships()
 				else
 					entType = ENT_TYPE_OTHER
 				end
-				self:SetRelationshipMemory(ent, MEM_CACHE_ENT_TYPE, entType)
+				entMemory[MEM_CACHE_ENT_TYPE] = entType
 			end
 			
 			//if entType != ENT_TYPE_PLAYER then
@@ -2154,10 +2150,9 @@ function ENT:MaintainRelationships()
 			
 			-- Handle alliances
 			if myCanAlly and !calculatedDisp then // ent.VJ_ID_Living
-				local entCachedClasses = entMemory[MEM_CACHE_CLASSES]
 				local entClasses = ent.VJ_NPC_Class
 				-- No cache found or the classes have changed, then recalculate the class disposition!
-				if entCachedClasses != entClasses then
+				if entMemory[MEM_CACHE_CLASSES] != entClasses then
 					-- Handle "self.VJ_NPC_Class":
 						-- IF we both share a class and ent is a player then we are friendly
 						-- ELSE-IF we both share a class and do NOT have "CLASS_PLAYER_ALLY" then we are friendly
@@ -2172,8 +2167,8 @@ function ENT:MaintainRelationships()
 					
 					-- Handle caching
 					//VJ.DEBUG_Print(self, false, "not cached", ent, calculatedDisp)
-					self:SetRelationshipMemory(ent, MEM_CACHE_CLASSES, entClasses)
-					self:SetRelationshipMemory(ent, MEM_CACHE_DISPOSITION, calculatedDisp or nil) -- nil = clear cache if no value is set
+					entMemory[MEM_CACHE_CLASSES] = entClasses
+					entMemory[MEM_CACHE_DISPOSITION] = calculatedDisp or nil -- nil = clear cache if no value is set
 				else
 					-- Class cache found! Check if we also have a disposition cache
 					calculatedDisp = entMemory[MEM_CACHE_DISPOSITION] or false
@@ -3725,10 +3720,7 @@ function ENT:CreateDeathLoot(dmginfo, hitgroup)
 	ent:Activate()
 	local phys = ent:GetPhysicsObject()
 	if IsValid(phys) then
-		local dmgForce = (selfData.SavedDmgInfo.force / 40) + self:GetMoveVelocity() + self:GetVelocity()
-		if selfData.DeathAnimationCodeRan then
-			dmgForce = self:GetGroundSpeedVelocity()
-		end
+		local dmgForce = selfData.DeathAnimationCodeRan and self:GetGroundSpeedVelocity() or ((selfData.SavedDmgInfo.force / 40) + self:GetMoveVelocity() + self:GetVelocity())
 		phys:SetMass(1)
 		phys:ApplyForceCenter(dmgForce)
 	end
