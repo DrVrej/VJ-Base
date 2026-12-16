@@ -145,142 +145,143 @@ function ENT:Init()
 end
 
 function ENT:OnThink()
-	local selfData = fGetTable(self)
-	if selfData.Tank_OnThink(self) != true and vj_npc_reduce_vfx:GetInt() == 0 and selfData.Tank_NextIdleParticles < CurTime() then
-		local fUpdateIdleParticle = selfData.Tank_UpdateIdleParticles; if fUpdateIdleParticle then fUpdateIdleParticle(self) end
-		selfData.Tank_NextIdleParticles = CurTime() + 0.1
+	local my = fGetTable(self)
+	if my.Tank_OnThink(self) != true and vj_npc_reduce_vfx:GetInt() == 0 and my.Tank_NextIdleParticles < CurTime() then
+		local fUpdateIdleParticle = my.Tank_UpdateIdleParticles; if fUpdateIdleParticle then fUpdateIdleParticle(self) end
+		my.Tank_NextIdleParticles = CurTime() + 0.1
 	end
 end
 
 function ENT:OnThinkActive()
-	local selfData = fGetTable(self)
-	if selfData.Dead then return end
+	local my = fGetTable(self)
+	if my.Dead then return end
 	local parent = self:GetParent()
 	if !IsValid(parent) then return end
-	if selfData.VJ_NPC_Class != parent.VJ_NPC_Class then
-		selfData.VJ_NPC_Class = parent.VJ_NPC_Class
-		selfData.AlliedWithPlayerAllies = parent.AlliedWithPlayerAllies
+	if my.VJ_NPC_Class != parent.VJ_NPC_Class then
+		my.VJ_NPC_Class = parent.VJ_NPC_Class
+		my.AlliedWithPlayerAllies = parent.AlliedWithPlayerAllies
 	end
 	local ene = parent:GetEnemy()
 	self:SetEnemy(ene)
-	local fOnThinkActive = selfData.Tank_OnThinkActive; if fOnThinkActive then fOnThinkActive(self) end
+	local fOnThinkActive = my.Tank_OnThinkActive; if fOnThinkActive then fOnThinkActive(self) end
 	self:SelectSchedule()
-	selfData.Tank_FacingTarget = false
-	if selfData.Tank_Status == 0 then
+	my.Tank_FacingTarget = false
+	if my.Tank_Status == 0 then
 		if IsValid(ene) then
 			local myPos = self:GetPos()
 			local enePos = ene:GetPos()
 			local angEne = (enePos - myPos):Angle()
-			local angYaw = (angEne.y - (self:GetAngles().y + selfData.Tank_AngleOffset) + 180) % 360 - 180 -- left(+) / right(-)
+			local angYaw = (angEne.y - (self:GetAngles().y + my.Tank_AngleOffset) + 180) % 360 - 180 -- left(+) / right(-)
 			local angPitch = (angEne.p + 180) % 360 - 180 -- up(-) / down(+)
 			-- If the enemy is within the barrel firing limit AND its height is is reachable AND the enemy is not extremely close, then FIRE!
-			if math.abs(angYaw) < selfData.Tank_YawLimit and math.abs(angPitch) < selfData.Tank_PitchLimit and selfData.EnemyData.Distance > selfData.Tank_Shell_FireMin then
-				selfData.Tank_FacingTarget = true
-				if selfData.Tank_HasShellAttack and self:Visible(ene) then
-					selfData.Tank_PrepareShell(self)
+			if math.abs(angYaw) < my.Tank_YawLimit and math.abs(angPitch) < my.Tank_PitchLimit and my.EnemyData.Distance > my.Tank_Shell_FireMin then
+				my.Tank_FacingTarget = true
+				if my.Tank_HasShellAttack and self:Visible(ene) then
+					my.Tank_PrepareShell(self)
 				end
 			-- Turn towards the enemy
-			elseif math.abs(angYaw) > selfData.Tank_YawLimit then
+			elseif math.abs(angYaw) > my.Tank_YawLimit then
 				local ang = self:GetLocalAngles()
-				ang.y = ang.y + math.Clamp(angYaw, -selfData.Tank_TurningSpeed, selfData.Tank_TurningSpeed)
+				ang.y = ang.y + math.Clamp(angYaw, -my.Tank_TurningSpeed, my.Tank_TurningSpeed)
 				self:SetLocalAngles(ang)
-				selfData.Tank_FacingTarget = false
-				selfData.Tank_PlaySoundSystem(self, "Movement")
+				my.Tank_FacingTarget = false
+				my.Tank_PlaySoundSystem(self, "Movement")
 				return
 			end
 		else
-			selfData.Tank_Status = 1
+			my.Tank_Status = 1
 		end
 	end
 	
-	VJ.STOPSOUND(selfData.CurrentTankMovingSound)
+	VJ.STOPSOUND(my.CurrentTankMovingSound)
 end
 
 function ENT:SelectSchedule()
-	local selfData = fGetTable(self)
-	if selfData.Dead then return end
+	local my = fGetTable(self)
+	if my.Dead then return end
 	
 	local eneValid = IsValid(self:GetEnemy())
-	selfData.PlayIdleSound(self, eneValid)
-	selfData.MaintainIdleBehavior(self)
+	my.PlayIdleSound(self, eneValid)
+	my.MaintainIdleBehavior(self)
 	
 	if eneValid then
 		-- Can always fire when being controlled
-		if selfData.VJ_Controlled then
-			selfData.Tank_Status = 0
+		if my.VJ_Controlled then
+			my.Tank_Status = 0
 		else
 			-- Between these 2 limits it can fire!
-			local eneDist = selfData.EnemyData.Distance
-			if eneDist < (selfData.Tank_Shell_FireMax or self:GetMaxLookDistance()) and eneDist > selfData.Tank_Shell_FireMin then
-				selfData.Tank_Status = 0
+			local eneDist = my.EnemyData.Distance
+			if eneDist < (my.Tank_Shell_FireMax or self:GetMaxLookDistance()) and eneDist > my.Tank_Shell_FireMin then
+				my.Tank_Status = 0
 			-- Out of range, can't fire!
 			else
-				selfData.Tank_Status = 1
+				my.Tank_Status = 1
 			end
 		end
 	end
 end
 
 function ENT:Tank_PrepareShell()
-	local selfData = fGetTable(self)
-	if (CurTime() < selfData.Tank_Shell_NextFireT) or (self:GetParent().VJ_Controlled and !self:GetParent().VJ_Controller:GetPlayer():KeyDown(IN_ATTACK2)) then return end
+	local my = fGetTable(self)
+	if (CurTime() < my.Tank_Shell_NextFireT) or (self:GetParent().VJ_Controlled and !self:GetParent().VJ_Controller:GetPlayer():KeyDown(IN_ATTACK2)) then return end
 	
 	-- If it's already ready, then just fire it!
-	if selfData.Tank_Shell_Status == TANK_SHELL_STATUS_READY then
-		selfData.Tank_FireShell(self)
+	if my.Tank_Shell_Status == TANK_SHELL_STATUS_READY then
+		my.Tank_FireShell(self)
 	-- Otherwise reload and fire
-	elseif selfData.Tank_Shell_Status == TANK_SHELL_STATUS_EMPTY then
-		selfData.Tank_OnPrepareShell(self)
-		selfData.Tank_PlaySoundSystem(self, "ShellReload")
-		selfData.Tank_Shell_Status = TANK_SHELL_STATUS_RELOADING
+	elseif my.Tank_Shell_Status == TANK_SHELL_STATUS_EMPTY then
+		my.Tank_OnPrepareShell(self)
+		my.Tank_PlaySoundSystem(self, "ShellReload")
+		my.Tank_Shell_Status = TANK_SHELL_STATUS_RELOADING
 		local ene = self:GetEnemy()
 		if IsValid(ene) and (!ene:IsNPC() or ene:GetEnemy() == self:GetParent()) then -- Don't run away when you don't even know that the tank exists!
-			sound.EmitHint(SOUND_DANGER, ene:GetPos() + ene:OBBCenter(), 80, selfData.Tank_Shell_TimeUntilFire, self)
+			sound.EmitHint(SOUND_DANGER, ene:GetPos() + ene:OBBCenter(), 80, my.Tank_Shell_TimeUntilFire, self)
 		end
-		timer.Create("timer_shell_attack" .. self:EntIndex(), selfData.Tank_Shell_TimeUntilFire, 1, function()
-			self.Tank_Shell_Status = TANK_SHELL_STATUS_READY
-			self:Tank_FireShell()
+		timer.Create("timer_shell_attack" .. self:EntIndex(), my.Tank_Shell_TimeUntilFire, 1, function()
+			local my2 = fGetTable(self)
+			my2.Tank_Shell_Status = TANK_SHELL_STATUS_READY
+			my2.Tank_FireShell(self)
 		end)
 	end
 end
 
 function ENT:Tank_FireShell()
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	local ene = self:GetEnemy()
-	if !VJ_CVAR_AI_ENABLED or selfData.Dead or !selfData.Tank_FacingTarget or !IsValid(ene) then return end
+	if !VJ_CVAR_AI_ENABLED or my.Dead or !my.Tank_FacingTarget or !IsValid(ene) then return end
 	if self:Visible(ene) then
-		selfData.Tank_PlaySoundSystem(self, "ShellFire")
+		my.Tank_PlaySoundSystem(self, "ShellFire")
 		
-		if selfData.Tank_OnFireShell(self, "Init") != true then
-			local shell = ents.Create(selfData.Tank_Shell_Entity)
-			local spawnPos = selfData.Tank_OnFireShell(self, "OnCreate", shell)
+		if my.Tank_OnFireShell(self, "Init") != true then
+			local shell = ents.Create(my.Tank_Shell_Entity)
+			local spawnPos = my.Tank_OnFireShell(self, "OnCreate", shell)
 			if !isvector(spawnPos) then
-				spawnPos = self:LocalToWorld(selfData.Tank_Shell_SpawnPos)
+				spawnPos = self:LocalToWorld(my.Tank_Shell_SpawnPos)
 			end
 			local calculatedVel;
-			if selfData.Tank_FacingTarget then
-				calculatedVel = (ene:GetPos() + ene:OBBCenter() - spawnPos):GetNormalized() * selfData.Tank_Shell_VelocitySpeed
+			if my.Tank_FacingTarget then
+				calculatedVel = (ene:GetPos() + ene:OBBCenter() - spawnPos):GetNormalized() * my.Tank_Shell_VelocitySpeed
 			else -- Not facing just shoot straight ahead
 				calculatedVel = self:GetForward()
-				calculatedVel:Rotate(Angle(0, selfData.Tank_AngleOffset, 0))
-				calculatedVel = calculatedVel * selfData.Tank_Shell_VelocitySpeed
+				calculatedVel:Rotate(Angle(0, my.Tank_AngleOffset, 0))
+				calculatedVel = calculatedVel * my.Tank_Shell_VelocitySpeed
 			end
 			shell:SetPos(spawnPos)
 			shell:SetAngles(calculatedVel:Angle())
 			shell:Spawn()
 			shell:Activate()
 			shell:SetOwner(self)
-			if selfData.Tank_OnFireShell(self, "OnSpawn", shell) != true then
+			if my.Tank_OnFireShell(self, "OnSpawn", shell) != true then
 				local phys = shell:GetPhysicsObject()
 				if IsValid(phys) then
 					phys:SetVelocity(calculatedVel)
 				end
 			end
 		end
-		if selfData.Tank_OnFireShell(self, "Effects") != true then
+		if my.Tank_OnFireShell(self, "Effects") != true then
 			local myAng = self:GetAngles()
-			local myAngForward = myAng + Angle(0, selfData.Tank_AngleOffset, 0)
-			local muzzleFlashPos = self:LocalToWorld(selfData.Tank_Shell_MuzzleFlashPos)
+			local myAngForward = myAng + Angle(0, my.Tank_AngleOffset, 0)
+			local muzzleFlashPos = self:LocalToWorld(my.Tank_Shell_MuzzleFlashPos)
 			util.ScreenShake(self:GetPos(), 100, 200, 1, 2500)
 			
 			-- Muzzle flash
@@ -305,7 +306,7 @@ function ENT:Tank_FireShell()
 			-- Smoke effect
 			local smokeWhite = ents.Create("info_particle_system")
 			smokeWhite:SetKeyValue("effect_name", "vj_smoke_white_medium")
-			smokeWhite:SetPos(self:LocalToWorld(selfData.Tank_Shell_ParticlePos))
+			smokeWhite:SetPos(self:LocalToWorld(my.Tank_Shell_ParticlePos))
 			smokeWhite:SetAngles(myAngForward)
 			smokeWhite:SetParent(self)
 			smokeWhite:Spawn()
@@ -320,7 +321,7 @@ function ENT:Tank_FireShell()
 			util.Effect("ThumperDust", dust)
 			
 			//local smoke = ents.Create("env_smoketrail")
-			//smoke:SetPos(self:LocalToWorld(selfData.Tank_Shell_ParticlePos))
+			//smoke:SetPos(self:LocalToWorld(my.Tank_Shell_ParticlePos))
 			//smoke:SetAngles(myAngForward)
 			//smoke:SetKeyValue("opacity", "1")
 			//smoke:SetKeyValue("spawnrate", "15")
@@ -339,10 +340,10 @@ function ENT:Tank_FireShell()
 			//smoke:Activate()
 			//smoke:Fire("Kill", nil, 4)
 		end
-		selfData.Tank_Shell_Status = TANK_SHELL_STATUS_EMPTY
-		selfData.Tank_Shell_NextFireT = CurTime() + selfData.Tank_Shell_NextFireTime
+		my.Tank_Shell_Status = TANK_SHELL_STATUS_EMPTY
+		my.Tank_Shell_NextFireT = CurTime() + my.Tank_Shell_NextFireTime
 	else -- Not visible
-		selfData.Tank_FacingTarget = false
+		my.Tank_FacingTarget = false
 	end
 end
 
@@ -360,23 +361,23 @@ function ENT:CustomOnRemove()
 end
 
 function ENT:Tank_PlaySoundSystem(sdSet)
-	local selfData = fGetTable(self)
-	if !selfData.HasSounds or !sdSet then return end
+	local my = fGetTable(self)
+	if !my.HasSounds or !sdSet then return end
 	if sdSet == "Movement" then
-		if selfData.HasMoveSound then
-			local curMoveSD = selfData.CurrentTankMovingSound
+		if my.HasMoveSound then
+			local curMoveSD = my.CurrentTankMovingSound
 			if !curMoveSD or (curMoveSD and !curMoveSD:IsPlaying()) then
 				VJ.STOPSOUND(curMoveSD)
-				selfData.CurrentTankMovingSound = VJ.CreateSound(self, VJ.PICK(selfData.Tank_SoundTbl_Turning), selfData.Tank_TurningSoundLevel, math.random(selfData.Tank_TurningSoundPitch.a, selfData.Tank_TurningSoundPitch.b))
+				my.CurrentTankMovingSound = VJ.CreateSound(self, VJ.PICK(my.Tank_SoundTbl_Turning), my.Tank_TurningSoundLevel, math.random(my.Tank_TurningSoundPitch.a, my.Tank_TurningSoundPitch.b))
 			end
 		end
 	elseif sdSet == "ShellFire" then
-		if selfData.HasFireShellSound then
-			VJ.EmitSound(self, VJ.PICK(selfData.Tank_SoundTbl_FireShell), selfData.Tank_FireShellSoundLevel, math.random(selfData.Tank_FireShellSoundPitch.a, selfData.Tank_FireShellSoundPitch.b))
+		if my.HasFireShellSound then
+			VJ.EmitSound(self, VJ.PICK(my.Tank_SoundTbl_FireShell), my.Tank_FireShellSoundLevel, math.random(my.Tank_FireShellSoundPitch.a, my.Tank_FireShellSoundPitch.b))
 		end
 	elseif sdSet == "ShellReload" then
-		if selfData.HasReloadShellSound then
-			VJ.EmitSound(self, VJ.PICK(selfData.Tank_SoundTbl_ReloadShell), selfData.Tank_ReloadShellSoundLevel, math.random(selfData.Tank_ReloadShellSoundPitch.a, selfData.Tank_ReloadShellSoundPitch.b))
+		if my.HasReloadShellSound then
+			VJ.EmitSound(self, VJ.PICK(my.Tank_SoundTbl_ReloadShell), my.Tank_ReloadShellSoundLevel, math.random(my.Tank_ReloadShellSoundPitch.a, my.Tank_ReloadShellSoundPitch.b))
 		end
 	end
 end

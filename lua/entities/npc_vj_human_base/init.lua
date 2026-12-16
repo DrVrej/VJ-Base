@@ -930,697 +930,700 @@ end
 local PICK = VJ.PICK
 --
 function ENT:SetAnimationTranslations(wepHoldType)
+	local anims = self.AnimationTranslations
 	--------------------------------------=[ Combine ]=--------------------------------------
 	if self.AnimModelSet == VJ.ANIM_SET_COMBINE then
 		if !self.Weapon_AimTurnDiff then self.Weapon_AimTurnDiff_Def = 0.71120220422745 end
-		self.AnimationTranslations[ACT_RANGE_ATTACK2] 				= VJ.SequenceToActivity(self, "shootAR2alt")
 		
-		self.AnimationTranslations[ACT_COVER_LOW] 					= {ACT_COVER, "vjseq_Leanwall_CrouchLeft_A_idle", "vjseq_Leanwall_CrouchLeft_B_idle", "vjseq_Leanwall_CrouchLeft_C_idle", "vjseq_Leanwall_CrouchLeft_D_idle"}
-		//self.AnimationTranslations[ACT_RELOAD] 					= ACT_RELOAD_SMG1 -- No need to translate, it's already the correct animation
-		//self.AnimationTranslations[ACT_RELOAD_LOW] 				= ACT_RELOAD_SMG1_LOW -- No need to translate, it's already the correct animation
+		anims[ACT_RANGE_ATTACK2] 				= VJ.SequenceToActivity(self, "shootAR2alt")
 		
-		self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE
-		self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
+		anims[ACT_COVER_LOW] 					= {ACT_COVER, "vjseq_Leanwall_CrouchLeft_A_idle", "vjseq_Leanwall_CrouchLeft_B_idle", "vjseq_Leanwall_CrouchLeft_C_idle", "vjseq_Leanwall_CrouchLeft_D_idle"}
+		//anims[ACT_RELOAD] 					= ACT_RELOAD_SMG1 -- No need to translate, it's already the correct animation
+		//anims[ACT_RELOAD_LOW] 				= ACT_RELOAD_SMG1_LOW -- No need to translate, it's already the correct animation
 		
-		self.AnimationTranslations[ACT_RUN] 						= ACT_RUN_RIFLE
-		self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_RUN_RIFLE
-		self.AnimationTranslations[ACT_RUN_PROTECTED] 				= ACT_RUN_CROUCH_RIFLE
-		self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RIFLE
-		self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
+		anims[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE
+		anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
+		
+		anims[ACT_RUN] 						= ACT_RUN_RIFLE
+		anims[ACT_RUN_AGITATED] 				= ACT_RUN_RIFLE
+		anims[ACT_RUN_PROTECTED] 				= ACT_RUN_CROUCH_RIFLE
+		anims[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RIFLE
+		anims[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
 		
 		if wepHoldType == "ar2" or wepHoldType == "smg" or wepHoldType == "rpg" then
 			if wepHoldType == "ar2" then
-				self.AnimationTranslations[ACT_RANGE_ATTACK1] 			= ACT_RANGE_ATTACK_AR2
-				self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 	= ACT_GESTURE_RANGE_ATTACK_AR2
-				self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_AR2_LOW
-				//self.AnimationTranslations[ACT_IDLE_ANGRY] 			= ACT_IDLE_ANGRY -- No need to translate, it's already the correct animation
+				anims[ACT_RANGE_ATTACK1] 			= ACT_RANGE_ATTACK_AR2
+				anims[ACT_GESTURE_RANGE_ATTACK1] 	= ACT_GESTURE_RANGE_ATTACK_AR2
+				anims[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_AR2_LOW
+				//anims[ACT_IDLE_ANGRY] 			= ACT_IDLE_ANGRY -- No need to translate, it's already the correct animation
 			elseif wepHoldType == "smg" or wepHoldType == "rpg" then
-				self.AnimationTranslations[ACT_RANGE_ATTACK1] 			= ACT_RANGE_ATTACK_SMG1
-				self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 	= ACT_GESTURE_RANGE_ATTACK_SMG1
-				self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_SMG1_LOW
-				self.AnimationTranslations[ACT_IDLE_ANGRY] 				= ACT_IDLE_ANGRY_SMG1
+				anims[ACT_RANGE_ATTACK1] 			= ACT_RANGE_ATTACK_SMG1
+				anims[ACT_GESTURE_RANGE_ATTACK1] 	= ACT_GESTURE_RANGE_ATTACK_SMG1
+				anims[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_SMG1_LOW
+				anims[ACT_IDLE_ANGRY] 				= ACT_IDLE_ANGRY_SMG1
 			end
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_IDLE_SMG1
+			anims[ACT_IDLE] 						= ACT_IDLE_SMG1
 			
-			self.AnimationTranslations[ACT_WALK] 						= VJ.SequenceToActivity(self, "walkeasy_all")
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_WALK_RIFLE
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE
+			anims[ACT_WALK] 						= VJ.SequenceToActivity(self, "walkeasy_all")
+			anims[ACT_WALK_AGITATED] 				= ACT_WALK_RIFLE
+			anims[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE
+			anims[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE
 		elseif wepHoldType == "pistol" or wepHoldType == "revolver" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_AR2
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_AR2
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_AR2_LOW
+			anims[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_AR2
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_AR2
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_AR2_LOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= VJ.SequenceToActivity(self, "idle_unarmed")
-			//self.AnimationTranslations[ACT_IDLE_ANGRY] 				= ACT_IDLE_ANGRY -- No need to translate, it's already the correct animation
+			anims[ACT_IDLE] 						= VJ.SequenceToActivity(self, "idle_unarmed")
+			//anims[ACT_IDLE_ANGRY] 				= ACT_IDLE_ANGRY -- No need to translate, it's already the correct animation
 			
-			self.AnimationTranslations[ACT_WALK] 						= VJ.SequenceToActivity(self, "walkunarmed_all")
-			//self.AnimationTranslations[ACT_WALK_AGITATED] 			= ACT_WALK_RIFLE -- No need uses same as ACT_WALK
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE
+			anims[ACT_WALK] 						= VJ.SequenceToActivity(self, "walkunarmed_all")
+			//anims[ACT_WALK_AGITATED] 			= ACT_WALK_RIFLE -- No need uses same as ACT_WALK
+			anims[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE
+			anims[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE
 		elseif wepHoldType == "crossbow" or wepHoldType == "shotgun" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_SHOTGUN
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= wepHoldType == "crossbow" and ACT_GESTURE_RANGE_ATTACK_AR2 or ACT_GESTURE_RANGE_ATTACK_SHOTGUN
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SHOTGUN_LOW
+			anims[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_SHOTGUN
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= wepHoldType == "crossbow" and ACT_GESTURE_RANGE_ATTACK_AR2 or ACT_GESTURE_RANGE_ATTACK_SHOTGUN
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SHOTGUN_LOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_IDLE_SMG1
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_SHOTGUN
+			anims[ACT_IDLE] 						= ACT_IDLE_SMG1
+			anims[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_SHOTGUN
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_WALK_AIM_SHOTGUN
-			//self.AnimationTranslations[ACT_WALK_AGITATED] 			= ACT_WALK_AIM_SHOTGUN -- No need uses same as ACT_WALK
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_WALK_AIM_SHOTGUN
+			anims[ACT_WALK] 						= ACT_WALK_AIM_SHOTGUN
+			//anims[ACT_WALK_AGITATED] 			= ACT_WALK_AIM_SHOTGUN -- No need uses same as ACT_WALK
+			anims[ACT_WALK_AIM] 					= ACT_WALK_AIM_SHOTGUN
 			
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_RUN_AIM_SHOTGUN
+			anims[ACT_RUN_AIM] 					= ACT_RUN_AIM_SHOTGUN
 		elseif wepHoldType == "melee" or wepHoldType == "melee2" or wepHoldType == "knife" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_MELEE_ATTACK1
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= false -- Don't play anything for melee!
-			//self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_SMG1_LOW -- Not used for melee
+			anims[ACT_RANGE_ATTACK1] 				= ACT_MELEE_ATTACK1
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= false -- Don't play anything for melee!
+			//anims[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_SMG1_LOW -- Not used for melee
 			
-			self.AnimationTranslations[ACT_IDLE] 						= VJ.SequenceToActivity(self, "idle_unarmed")
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= VJ.SequenceToActivity(self, "idle_unarmed")
+			anims[ACT_IDLE] 						= VJ.SequenceToActivity(self, "idle_unarmed")
+			anims[ACT_IDLE_ANGRY] 					= VJ.SequenceToActivity(self, "idle_unarmed")
 			
-			self.AnimationTranslations[ACT_WALK] 						= VJ.SequenceToActivity(self, "walkunarmed_all")
-			//self.AnimationTranslations[ACT_WALK_AGITATED] 			= ACT_WALK_AIM_SHOTGUN -- No need uses same as ACT_WALK
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE
+			anims[ACT_WALK] 						= VJ.SequenceToActivity(self, "walkunarmed_all")
+			//anims[ACT_WALK_AGITATED] 			= ACT_WALK_AIM_SHOTGUN -- No need uses same as ACT_WALK
+			anims[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE
+			anims[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE
 		else -- Unarmed!
-			self.AnimationTranslations[ACT_IDLE] 						= VJ.SequenceToActivity(self, "idle_unarmed")
-			self.AnimationTranslations[ACT_WALK] 						= VJ.SequenceToActivity(self, "walkunarmed_all")
-			//self.AnimationTranslations[ACT_WALK_AGITATED] 			= ACT_WALK_AIM_SHOTGUN -- No need uses same as ACT_WALK
+			anims[ACT_IDLE] 						= VJ.SequenceToActivity(self, "idle_unarmed")
+			anims[ACT_WALK] 						= VJ.SequenceToActivity(self, "walkunarmed_all")
+			//anims[ACT_WALK_AGITATED] 			= ACT_WALK_AIM_SHOTGUN -- No need uses same as ACT_WALK
 		end
 	--------------------------------------=[ Metrocop ]=--------------------------------------
 	elseif self.AnimModelSet == VJ.ANIM_SET_METROCOP then
 		if !self.Weapon_AimTurnDiff then self.Weapon_AimTurnDiff_Def = 0.71120220422745 end
 		
-		//self.AnimationTranslations[ACT_RANGE_ATTACK2] 					= VJ.SequenceToActivity(self, "shootAR2alt") -- They don't have secondary animation!
+		//anims[ACT_RANGE_ATTACK2] 					= VJ.SequenceToActivity(self, "shootAR2alt") -- They don't have secondary animation!
 		
 		-- Do not translate crouch walking and also make the crouch running a walking one instead
-		self.AnimationTranslations[ACT_RUN_CROUCH] 						= ACT_WALK_CROUCH
+		anims[ACT_RUN_CROUCH] 						= ACT_WALK_CROUCH
 		
 		if wepHoldType == "smg" or wepHoldType == "rpg" or wepHoldType == "ar2" or wepHoldType == "crossbow" or wepHoldType == "shotgun" then
 			-- Note: Metrocops must use smg animation, they don't have any animations for AR2!
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_SMG1
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_SMG1
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SMG1_LOW
-			self.AnimationTranslations[ACT_RELOAD] 						= ACT_RELOAD_SMG1
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_COVER_SMG1_LOW
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW
+			anims[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_SMG1
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_SMG1
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SMG1_LOW
+			anims[ACT_RELOAD] 						= ACT_RELOAD_SMG1
+			anims[ACT_COVER_LOW] 					= ACT_COVER_SMG1_LOW
+			anims[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_IDLE_SMG1
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_SMG1
+			anims[ACT_IDLE] 						= ACT_IDLE_SMG1
+			anims[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_SMG1
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_WALK_RIFLE
-			//self.AnimationTranslations[ACT_WALK_AGITATED] 			= ACT_WALK_RIFLE -- No need uses same as ACT_WALK
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
+			anims[ACT_WALK] 						= ACT_WALK_RIFLE
+			//anims[ACT_WALK_AGITATED] 			= ACT_WALK_RIFLE -- No need uses same as ACT_WALK
+			anims[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_RUN_RIFLE
-			//self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_RUN_RIFLE -- No need uses same as ACT_RUN
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
+			anims[ACT_RUN] 						= ACT_RUN_RIFLE
+			//anims[ACT_RUN_AGITATED] 				= ACT_RUN_RIFLE -- No need uses same as ACT_RUN
+			anims[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
 		elseif wepHoldType == "pistol" or wepHoldType == "revolver" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_PISTOL
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_PISTOL
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_PISTOL_LOW
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_COVER_PISTOL_LOW
-			self.AnimationTranslations[ACT_RELOAD] 						= ACT_RELOAD_PISTOL
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= ACT_RELOAD_PISTOL_LOW
+			anims[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_PISTOL
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_PISTOL
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_PISTOL_LOW
+			anims[ACT_COVER_LOW] 					= ACT_COVER_PISTOL_LOW
+			anims[ACT_RELOAD] 						= ACT_RELOAD_PISTOL
+			anims[ACT_RELOAD_LOW] 					= ACT_RELOAD_PISTOL_LOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_IDLE_PISTOL
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_PISTOL
+			anims[ACT_IDLE] 						= ACT_IDLE_PISTOL
+			anims[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_PISTOL
 			
-			//self.AnimationTranslations[ACT_WALK] 						= ACT_WALK -- No need to translate
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_WALK_PISTOL
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_WALK_AIM_PISTOL
-			//self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE -- No need to translate
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
+			//anims[ACT_WALK] 						= ACT_WALK -- No need to translate
+			anims[ACT_WALK_AGITATED] 				= ACT_WALK_PISTOL
+			anims[ACT_WALK_AIM] 					= ACT_WALK_AIM_PISTOL
+			//anims[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE -- No need to translate
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
-			//self.AnimationTranslations[ACT_RUN] 						= ACT_RUN -- No need to translate
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_RUN_PISTOL
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_RUN_AIM_PISTOL
-			//self.AnimationTranslations[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
+			//anims[ACT_RUN] 						= ACT_RUN -- No need to translate
+			anims[ACT_RUN_AGITATED] 				= ACT_RUN_PISTOL
+			anims[ACT_RUN_AIM] 					= ACT_RUN_AIM_PISTOL
+			//anims[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
 		elseif wepHoldType == "melee" or wepHoldType == "melee2" or wepHoldType == "knife" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_MELEE_ATTACK_SWING
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= false //ACT_MELEE_ATTACK_SWING_GESTURE -- Don't play anything!
-			//self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_SMG1_LOW -- Not used for melee
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_COWER
-			//self.AnimationTranslations[ACT_RELOAD] 					= ACT_RELOAD_SMG1 -- Not used for melee
-			//self.AnimationTranslations[ACT_RELOAD_LOW] 				= ACT_RELOAD_SMG1_LOW -- Not used for melee
+			anims[ACT_RANGE_ATTACK1] 				= ACT_MELEE_ATTACK_SWING
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= false //ACT_MELEE_ATTACK_SWING_GESTURE -- Don't play anything!
+			//anims[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_SMG1_LOW -- Not used for melee
+			anims[ACT_COVER_LOW] 					= ACT_COWER
+			//anims[ACT_RELOAD] 					= ACT_RELOAD_SMG1 -- Not used for melee
+			//anims[ACT_RELOAD_LOW] 				= ACT_RELOAD_SMG1_LOW -- Not used for melee
 			
-			self.AnimationTranslations[ACT_IDLE] 						= {ACT_IDLE, ACT_IDLE, ACT_IDLE, ACT_IDLE, VJ.SequenceToActivity(self, "plazathreat1")}
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_MELEE
+			anims[ACT_IDLE] 						= {ACT_IDLE, ACT_IDLE, ACT_IDLE, ACT_IDLE, VJ.SequenceToActivity(self, "plazathreat1")}
+			anims[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_MELEE
 			
-			//self.AnimationTranslations[ACT_WALK] 						= ACT_WALK -- No need to translate
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_WALK_ANGRY
-			//self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE -- Not used for melee
-			//self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE -- No need to translate
-			//self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE -- Not used for melee
+			//anims[ACT_WALK] 						= ACT_WALK -- No need to translate
+			anims[ACT_WALK_AGITATED] 				= ACT_WALK_ANGRY
+			//anims[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE -- Not used for melee
+			//anims[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE -- No need to translate
+			//anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE -- Not used for melee
 			
-			//self.AnimationTranslations[ACT_RUN] 						= ACT_RUN -- No need to translate
-			//self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_RUN -- No need to translate
-			//self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE -- Not used for melee
-			//self.AnimationTranslations[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
-			//self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 			= ACT_RUN_CROUCH_AIM_RIFLE -- Not used for melee
+			//anims[ACT_RUN] 						= ACT_RUN -- No need to translate
+			//anims[ACT_RUN_AGITATED] 				= ACT_RUN -- No need to translate
+			//anims[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE -- Not used for melee
+			//anims[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
+			//anims[ACT_RUN_CROUCH_AIM] 			= ACT_RUN_CROUCH_AIM_RIFLE -- Not used for melee
 		end
 	--------------------------------------=[ Rebel / Citizen ]=--------------------------------------
 	elseif self.AnimModelSet == VJ.ANIM_SET_REBEL then
 		local isFemale = VJ.AnimExists(self, ACT_IDLE_ANGRY_PISTOL)
 		if !self.Weapon_AimTurnDiff then self.Weapon_AimTurnDiff_Def = 0.78187280893326 end
 		
-		self.AnimationTranslations[ACT_RANGE_ATTACK2] 					= VJ.SequenceToActivity(self, "shoot_ar2_alt")
+		anims[ACT_RANGE_ATTACK2] 					= VJ.SequenceToActivity(self, "shoot_ar2_alt")
 		
 		-- Handguns use a different set!
-		self.AnimationTranslations[ACT_COVER_LOW] 						= {ACT_COVER_LOW_RPG, ACT_COVER_LOW, "vjseq_coverlow_l", "vjseq_coverlow_r"}
+		anims[ACT_COVER_LOW] 						= {ACT_COVER_LOW_RPG, ACT_COVER_LOW, "vjseq_coverlow_l", "vjseq_coverlow_r"}
 		
 		if wepHoldType == "ar2" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_AR2
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_AR2
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_AR2_LOW
-			self.AnimationTranslations[ACT_RELOAD] 						= VJ.SequenceToActivity(self, "reload_ar2")
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW
+			anims[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_AR2
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_AR2
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_AR2_LOW
+			anims[ACT_RELOAD] 						= VJ.SequenceToActivity(self, "reload_ar2")
+			anims[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= VJ.SequenceToActivity(self, PICK({"idle_relaxed_ar2_1", "idle_alert_ar2_1", "idle_angry_ar2"}))
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= VJ.SequenceToActivity(self, "idle_ar2_aim")
+			anims[ACT_IDLE] 						= VJ.SequenceToActivity(self, PICK({"idle_relaxed_ar2_1", "idle_alert_ar2_1", "idle_angry_ar2"}))
+			anims[ACT_IDLE_ANGRY] 					= VJ.SequenceToActivity(self, "idle_ar2_aim")
 			
-			self.AnimationTranslations[ACT_WALK] 						= VJ.SequenceToActivity(self, PICK({"walk_ar2_relaxed_all", "walkalerthold_ar2_all1", "walkholdall1_ar2"}))
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= VJ.SequenceToActivity(self, "walkalerthold_ar2_all1")
-			self.AnimationTranslations[ACT_WALK_AIM] 					= VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RPG
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
+			anims[ACT_WALK] 						= VJ.SequenceToActivity(self, PICK({"walk_ar2_relaxed_all", "walkalerthold_ar2_all1", "walkholdall1_ar2"}))
+			anims[ACT_WALK_AGITATED] 				= VJ.SequenceToActivity(self, "walkalerthold_ar2_all1")
+			anims[ACT_WALK_AIM] 					= VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
+			anims[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RPG
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN] 						= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_ar2_relaxed_all", "run_holding_ar2_all"}))
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_holding_ar2_all"}))
-			self.AnimationTranslations[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")})
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RPG
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
+			anims[ACT_RUN] 						= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_ar2_relaxed_all", "run_holding_ar2_all"}))
+			anims[ACT_RUN_AGITATED] 				= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_holding_ar2_all"}))
+			anims[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")})
+			anims[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RPG
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
 		elseif wepHoldType == "smg" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_SMG1
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_SMG1
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SMG1_LOW
-			self.AnimationTranslations[ACT_RELOAD] 						= ACT_RELOAD_SMG1
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW
+			anims[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_SMG1
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_SMG1
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SMG1_LOW
+			anims[ACT_RELOAD] 						= ACT_RELOAD_SMG1
+			anims[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= PICK({ACT_IDLE_SMG1_RELAXED, ACT_IDLE_SMG1_STIMULATED, ACT_IDLE_SMG1, VJ.SequenceToActivity(self, "idle_smg1_relaxed")})
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_SMG1
+			anims[ACT_IDLE] 						= PICK({ACT_IDLE_SMG1_RELAXED, ACT_IDLE_SMG1_STIMULATED, ACT_IDLE_SMG1, VJ.SequenceToActivity(self, "idle_smg1_relaxed")})
+			anims[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_SMG1
 			
-			self.AnimationTranslations[ACT_WALK] 						= PICK({ACT_WALK_RIFLE_RELAXED, ACT_WALK_RIFLE_STIMULATED})
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_WALK_RIFLE
-			self.AnimationTranslations[ACT_WALK_AIM] 					= PICK({ACT_WALK_AIM_RIFLE, ACT_WALK_AIM_RIFLE_STIMULATED})
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
+			anims[ACT_WALK] 						= PICK({ACT_WALK_RIFLE_RELAXED, ACT_WALK_RIFLE_STIMULATED})
+			anims[ACT_WALK_AGITATED] 				= ACT_WALK_RIFLE
+			anims[ACT_WALK_AIM] 					= PICK({ACT_WALK_AIM_RIFLE, ACT_WALK_AIM_RIFLE_STIMULATED})
+			anims[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN] 						= PICK({ACT_RUN_RIFLE, ACT_RUN_RIFLE_STIMULATED, ACT_RUN_RIFLE_RELAXED})
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= PICK({ACT_RUN_RIFLE, ACT_RUN_RIFLE_STIMULATED})
-			self.AnimationTranslations[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, ACT_RUN_AIM_RIFLE_STIMULATED})
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RIFLE
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
+			anims[ACT_RUN] 						= PICK({ACT_RUN_RIFLE, ACT_RUN_RIFLE_STIMULATED, ACT_RUN_RIFLE_RELAXED})
+			anims[ACT_RUN_AGITATED] 				= PICK({ACT_RUN_RIFLE, ACT_RUN_RIFLE_STIMULATED})
+			anims[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, ACT_RUN_AIM_RIFLE_STIMULATED})
+			anims[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RIFLE
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
 		elseif wepHoldType == "crossbow" or wepHoldType == "shotgun" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_SHOTGUN
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_SHOTGUN
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SMG1_LOW
-			self.AnimationTranslations[ACT_RELOAD] 						= ACT_RELOAD_SHOTGUN
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW //ACT_RELOAD_SHOTGUN_LOW
+			anims[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_SHOTGUN
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_SHOTGUN
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SMG1_LOW
+			anims[ACT_RELOAD] 						= ACT_RELOAD_SHOTGUN
+			anims[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW //ACT_RELOAD_SHOTGUN_LOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= PICK({ACT_IDLE_SHOTGUN_RELAXED, ACT_IDLE_SHOTGUN_STIMULATED})
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= VJ.SequenceToActivity(self, "idle_ar2_aim")
+			anims[ACT_IDLE] 						= PICK({ACT_IDLE_SHOTGUN_RELAXED, ACT_IDLE_SHOTGUN_STIMULATED})
+			anims[ACT_IDLE_ANGRY] 					= VJ.SequenceToActivity(self, "idle_ar2_aim")
 			
-			self.AnimationTranslations[ACT_WALK] 						= VJ.SequenceToActivity(self, PICK({"walk_ar2_relaxed_all", "walkalerthold_ar2_all1", "walkholdall1_ar2"}))
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= VJ.SequenceToActivity(self, "walkalerthold_ar2_all1")
-			self.AnimationTranslations[ACT_WALK_AIM] 					= VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RPG
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
+			anims[ACT_WALK] 						= VJ.SequenceToActivity(self, PICK({"walk_ar2_relaxed_all", "walkalerthold_ar2_all1", "walkholdall1_ar2"}))
+			anims[ACT_WALK_AGITATED] 				= VJ.SequenceToActivity(self, "walkalerthold_ar2_all1")
+			anims[ACT_WALK_AIM] 					= VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
+			anims[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RPG
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN] 						= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_ar2_relaxed_all", "run_holding_ar2_all"}))
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_holding_ar2_all"}))
-			self.AnimationTranslations[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")})
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RPG
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
+			anims[ACT_RUN] 						= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_ar2_relaxed_all", "run_holding_ar2_all"}))
+			anims[ACT_RUN_AGITATED] 				= VJ.SequenceToActivity(self, PICK({"run_alert_holding_ar2_all", "run_holding_ar2_all"}))
+			anims[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")})
+			anims[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RPG
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
 		elseif wepHoldType == "rpg" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_RPG
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_RPG
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SMG1_LOW
-			self.AnimationTranslations[ACT_RELOAD] 						= ACT_RELOAD_SMG1
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW
+			anims[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_RPG
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_RPG
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_SMG1_LOW
+			anims[ACT_RELOAD] 						= ACT_RELOAD_SMG1
+			anims[ACT_RELOAD_LOW] 					= ACT_RELOAD_SMG1_LOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= PICK({ACT_IDLE_RPG, ACT_IDLE_RPG_RELAXED})
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_RPG
+			anims[ACT_IDLE] 						= PICK({ACT_IDLE_RPG, ACT_IDLE_RPG_RELAXED})
+			anims[ACT_IDLE_ANGRY] 					= ACT_IDLE_ANGRY_RPG
 			
-			self.AnimationTranslations[ACT_WALK] 						= PICK({ACT_WALK_RPG, ACT_WALK_RPG_RELAXED})
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_WALK_RPG
-			self.AnimationTranslations[ACT_WALK_AIM] 					= VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RPG
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
+			anims[ACT_WALK] 						= PICK({ACT_WALK_RPG, ACT_WALK_RPG_RELAXED})
+			anims[ACT_WALK_AGITATED] 				= ACT_WALK_RPG
+			anims[ACT_WALK_AIM] 					= VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
+			anims[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RPG
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
-			self.AnimationTranslations[ACT_RUN] 						= PICK({ACT_RUN_RPG, ACT_RUN_RPG_RELAXED})
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_RUN_RPG
-			self.AnimationTranslations[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")})
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RPG
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
+			anims[ACT_RUN] 						= PICK({ACT_RUN_RPG, ACT_RUN_RPG_RELAXED})
+			anims[ACT_RUN_AGITATED] 				= ACT_RUN_RPG
+			anims[ACT_RUN_AIM] 					= PICK({ACT_RUN_AIM_RIFLE, VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")})
+			anims[ACT_RUN_CROUCH] 					= ACT_RUN_CROUCH_RPG
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
 		elseif wepHoldType == "pistol" or wepHoldType == "revolver" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_PISTOL
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_PISTOL
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_PISTOL_LOW
-			self.AnimationTranslations[ACT_COVER_LOW] 					= {"crouchidle_panicked4", "vjseq_crouchidlehide"}
-			self.AnimationTranslations[ACT_RELOAD] 						= ACT_RELOAD_PISTOL
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= isFemale and ACT_RELOAD_SMG1_LOW or ACT_RELOAD_PISTOL_LOW -- Only males have covered pistol reload
+			anims[ACT_RANGE_ATTACK1] 				= ACT_RANGE_ATTACK_PISTOL
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_GESTURE_RANGE_ATTACK_PISTOL
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_RANGE_ATTACK_PISTOL_LOW
+			anims[ACT_COVER_LOW] 					= {"crouchidle_panicked4", "vjseq_crouchidlehide"}
+			anims[ACT_RELOAD] 						= ACT_RELOAD_PISTOL
+			anims[ACT_RELOAD_LOW] 					= isFemale and ACT_RELOAD_SMG1_LOW or ACT_RELOAD_PISTOL_LOW -- Only males have covered pistol reload
 			
-			self.AnimationTranslations[ACT_IDLE] 						= isFemale and ACT_IDLE_PISTOL or ACT_IDLE -- Only females have pistol idle animation
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= isFemale and ACT_IDLE_ANGRY_PISTOL or VJ.SequenceToActivity(self, "idle_ar2_aim") -- Only females have angry pistol animation
+			anims[ACT_IDLE] 						= isFemale and ACT_IDLE_PISTOL or ACT_IDLE -- Only females have pistol idle animation
+			anims[ACT_IDLE_ANGRY] 					= isFemale and ACT_IDLE_ANGRY_PISTOL or VJ.SequenceToActivity(self, "idle_ar2_aim") -- Only females have angry pistol animation
 			
-			//self.AnimationTranslations[ACT_WALK] 						= ACT_WALK -- No need to translate
-			//self.AnimationTranslations[ACT_WALK_AGITATED] 			= ACT_WALK -- No need, same as ACT_WALK
-			self.AnimationTranslations[ACT_WALK_AIM] 					= isFemale and ACT_WALK_AIM_PISTOL or VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
-			//self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE -- No need to translate
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
+			//anims[ACT_WALK] 						= ACT_WALK -- No need to translate
+			//anims[ACT_WALK_AGITATED] 			= ACT_WALK -- No need, same as ACT_WALK
+			anims[ACT_WALK_AIM] 					= isFemale and ACT_WALK_AIM_PISTOL or VJ.SequenceToActivity(self, PICK({"walkaimall1_ar2", "walkalertaim_ar2_all1"}))
+			//anims[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE -- No need to translate
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE
 			
-			//self.AnimationTranslations[ACT_RUN] 						= ACT_RUN -- No need to translate
-			//self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_RUN -- No need, same as ACT_RUN
-			self.AnimationTranslations[ACT_RUN_AIM] 					= isFemale and ACT_RUN_AIM_PISTOL or VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")
-			//self.AnimationTranslations[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
+			//anims[ACT_RUN] 						= ACT_RUN -- No need to translate
+			//anims[ACT_RUN_AGITATED] 				= ACT_RUN -- No need, same as ACT_RUN
+			anims[ACT_RUN_AIM] 					= isFemale and ACT_RUN_AIM_PISTOL or VJ.SequenceToActivity(self, "run_alert_aiming_ar2_all")
+			//anims[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_RUN_CROUCH_AIM_RIFLE
 		elseif wepHoldType == "melee" or wepHoldType == "melee2" or wepHoldType == "knife" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_MELEE_ATTACK_SWING
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= false -- Don't play anything!
-			//self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_SMG1_LOW -- Not used for melee
-			self.AnimationTranslations[ACT_COVER_LOW] 					= {"crouchidle_panicked4", "vjseq_crouchidlehide"}
-			//self.AnimationTranslations[ACT_RELOAD] 					= ACT_RELOAD_SMG1 -- Not used for melee
-			//self.AnimationTranslations[ACT_RELOAD_LOW] 				= ACT_RELOAD_SMG1_LOW -- Not used for melee
+			anims[ACT_RANGE_ATTACK1] 				= ACT_MELEE_ATTACK_SWING
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= false -- Don't play anything!
+			//anims[ACT_RANGE_ATTACK1_LOW] 		= ACT_RANGE_ATTACK_SMG1_LOW -- Not used for melee
+			anims[ACT_COVER_LOW] 					= {"crouchidle_panicked4", "vjseq_crouchidlehide"}
+			//anims[ACT_RELOAD] 					= ACT_RELOAD_SMG1 -- Not used for melee
+			//anims[ACT_RELOAD_LOW] 				= ACT_RELOAD_SMG1_LOW -- Not used for melee
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= isFemale and ACT_IDLE_ANGRY or ACT_IDLE_ANGRY_MELEE -- Only males have unique idle angry for melee weapons!
+			anims[ACT_IDLE] 						= ACT_IDLE
+			anims[ACT_IDLE_ANGRY] 					= isFemale and ACT_IDLE_ANGRY or ACT_IDLE_ANGRY_MELEE -- Only males have unique idle angry for melee weapons!
 			
-			//self.AnimationTranslations[ACT_WALK] 						= ACT_WALK -- No need to translate
-			//self.AnimationTranslations[ACT_WALK_AGITATED] 			= ACT_WALK -- No need, same as ACT_WALK
-			//self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE -- Not used for melee
-			//self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE -- No need to translate
-			//self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE -- Not used for melee
+			//anims[ACT_WALK] 						= ACT_WALK -- No need to translate
+			//anims[ACT_WALK_AGITATED] 			= ACT_WALK -- No need, same as ACT_WALK
+			//anims[ACT_WALK_AIM] 					= ACT_WALK_AIM_RIFLE -- Not used for melee
+			//anims[ACT_WALK_CROUCH] 				= ACT_WALK_CROUCH_RIFLE -- No need to translate
+			//anims[ACT_WALK_CROUCH_AIM] 			= ACT_WALK_CROUCH_AIM_RIFLE -- Not used for melee
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_RUN
+			anims[ACT_RUN] 						= ACT_RUN
 			if !isFemale then -- Females don't have this sequence
-				self.AnimationTranslations[ACT_RUN_AGITATED] 			= VJ.SequenceToActivity(self, "run_all_panicked")
+				anims[ACT_RUN_AGITATED] 			= VJ.SequenceToActivity(self, "run_all_panicked")
 			end
-			//self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE -- Not used for melee
-			//self.AnimationTranslations[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
-			//self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 			= ACT_RUN_CROUCH_AIM_RIFLE -- Not used for melee
+			//anims[ACT_RUN_AIM] 					= ACT_RUN_AIM_RIFLE -- Not used for melee
+			//anims[ACT_RUN_CROUCH] 				= ACT_RUN_CROUCH_RIFLE -- No need to translate
+			//anims[ACT_RUN_CROUCH_AIM] 			= ACT_RUN_CROUCH_AIM_RIFLE -- Not used for melee
 		end
 	--------------------------------------=[ Player ]=--------------------------------------
 	elseif self.AnimModelSet == VJ.ANIM_SET_PLAYER then
 		if !self.Weapon_AimTurnDiff then self.Weapon_AimTurnDiff_Def = 0.61155587434769 end
-		self.AnimationTranslations[ACT_COWER] 							= ACT_HL2MP_IDLE_COWER
-		self.AnimationTranslations[ACT_RUN_PROTECTED] 					= ACT_HL2MP_RUN_PROTECTED
+		
+		anims[ACT_COWER] 							= ACT_HL2MP_IDLE_COWER
+		anims[ACT_RUN_PROTECTED] 					= ACT_HL2MP_RUN_PROTECTED
 		
 		if wepHoldType == "ar2" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_AR2
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_AR2
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_AR2
-			self.AnimationTranslations[ACT_RELOAD] 						= "vjges_reload_ar2"
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= "vjges_reload_ar2"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_AR2
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_AR2
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_AR2
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_AR2
+			anims[ACT_RELOAD] 						= "vjges_reload_ar2"
+			anims[ACT_RELOAD_LOW] 					= "vjges_reload_ar2"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_AR2
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_AR2
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_AR2
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_AR2
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_AR2
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_AR2
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_AR2
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_AR2
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_AR2
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_AR2
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_AR2
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_AR2
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_AR2
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_AR2
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_AR2
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_AR2
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_AR2
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_AR2
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_AR2
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_AR2
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_AR2
 		elseif wepHoldType == "pistol" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_PISTOL
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_PISTOL
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_PISTOL
-			self.AnimationTranslations[ACT_RELOAD] 						= "vjges_reload_pistol"
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= "vjges_reload_pistol"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_PISTOL
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_PISTOL
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_PISTOL
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_PISTOL
+			anims[ACT_RELOAD] 						= "vjges_reload_pistol"
+			anims[ACT_RELOAD_LOW] 					= "vjges_reload_pistol"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_PISTOL
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_PISTOL
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_PISTOL
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_PISTOL
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_PISTOL
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_PISTOL
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_PISTOL
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_PISTOL
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_PISTOL
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_PISTOL
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_PISTOL
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_PISTOL
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_PISTOL
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_PISTOL
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_PISTOL
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN_FAST
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_PISTOL
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_PISTOL
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_PISTOL
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN_FAST
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_PISTOL
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_PISTOL
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_PISTOL
 		elseif wepHoldType == "smg" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_SMG1
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_SMG1
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_SMG1
-			self.AnimationTranslations[ACT_RELOAD] 						= "vjges_reload_smg1"
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= "vjges_reload_smg1"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_SMG1
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_SMG1
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_SMG1
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_SMG1
+			anims[ACT_RELOAD] 						= "vjges_reload_smg1"
+			anims[ACT_RELOAD_LOW] 					= "vjges_reload_smg1"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_SMG1
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_SMG1
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_SMG1
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_SMG1
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_SMG1
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_SMG1
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_SMG1
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_SMG1
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_SMG1
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_SMG1
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_SMG1
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_SMG1
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_SMG1
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_SMG1
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_SMG1
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_SMG1
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_SMG1
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_SMG1
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_SMG1
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_SMG1
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_SMG1
 		elseif wepHoldType == "shotgun" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_SHOTGUN
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_SHOTGUN
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_SHOTGUN
-			self.AnimationTranslations[ACT_RELOAD] 						= "vjges_reload_shotgun"
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= "vjges_reload_shotgun"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_SHOTGUN
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_SHOTGUN
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_SHOTGUN
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_SHOTGUN
+			anims[ACT_RELOAD] 						= "vjges_reload_shotgun"
+			anims[ACT_RELOAD_LOW] 					= "vjges_reload_shotgun"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_SHOTGUN
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_SHOTGUN
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_SHOTGUN
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_SHOTGUN
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_SHOTGUN
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_SHOTGUN
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_SHOTGUN
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_SHOTGUN
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_SHOTGUN
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_SHOTGUN
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_SHOTGUN
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_SHOTGUN
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_SHOTGUN
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_SHOTGUN
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_SHOTGUN
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_SHOTGUN
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_SHOTGUN
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_SHOTGUN
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_SHOTGUN
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_SHOTGUN
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_SHOTGUN
 		elseif wepHoldType == "rpg" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_RPG
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_RPG
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_RPG
-			self.AnimationTranslations[ACT_RELOAD] 						= "vjges_reload_ar2"
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= "vjges_reload_ar2"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_RPG
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_RPG
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_RPG
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_RPG
+			anims[ACT_RELOAD] 						= "vjges_reload_ar2"
+			anims[ACT_RELOAD_LOW] 					= "vjges_reload_ar2"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_RPG
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_RPG
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_RPG
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_RPG
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_RPG
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_RPG
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_RPG
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_RPG
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_RPG
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_RPG
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_RPG
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_RPG
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_RPG
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_RPG
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_RPG
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_RPG
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_RPG
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_RPG
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_RPG
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_RPG
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_RPG
 		elseif wepHoldType == "physgun" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_PHYSGUN
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_SHOTGUN
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_PHYSGUN
-			self.AnimationTranslations[ACT_RELOAD] 						= "vjges_reload_ar2"
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= "vjges_reload_ar2"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_PHYSGUN
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_PHYSGUN
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_SHOTGUN
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_PHYSGUN
+			anims[ACT_RELOAD] 						= "vjges_reload_ar2"
+			anims[ACT_RELOAD_LOW] 					= "vjges_reload_ar2"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_PHYSGUN
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_PHYSGUN
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_PHYSGUN
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_PHYSGUN
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_PHYSGUN
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_PHYSGUN
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_PHYSGUN
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_PHYSGUN
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_PHYSGUN
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_PHYSGUN
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_PHYSGUN
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_PHYSGUN
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_PHYSGUN
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_PHYSGUN
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_PHYSGUN
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_PHYSGUN
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_PHYSGUN
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_PHYSGUN
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_PHYSGUN
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_PHYSGUN
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_PHYSGUN
 		elseif wepHoldType == "crossbow" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_CROSSBOW
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_CROSSBOW
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_CROSSBOW
-			self.AnimationTranslations[ACT_RELOAD] 						= "vjges_reload_ar2"
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= "vjges_reload_ar2"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_CROSSBOW
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_CROSSBOW
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_CROSSBOW
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_CROSSBOW
+			anims[ACT_RELOAD] 						= "vjges_reload_ar2"
+			anims[ACT_RELOAD_LOW] 					= "vjges_reload_ar2"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_CROSSBOW
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_CROSSBOW
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_CROSSBOW
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_CROSSBOW
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_CROSSBOW
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE_PASSIVE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_CROSSBOW
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_CROSSBOW
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_CROSSBOW
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_CROSSBOW
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_CROSSBOW
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_CROSSBOW
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_CROSSBOW
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK_PASSIVE
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_CROSSBOW
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_CROSSBOW
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_CROSSBOW
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_CROSSBOW
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_CROSSBOW
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_CROSSBOW
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN_PASSIVE
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_CROSSBOW
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_CROSSBOW
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH_PASSIVE
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_CROSSBOW
 		elseif wepHoldType == "slam" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_SLAM
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_SLAM
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_SLAM
-			//self.AnimationTranslations[ACT_RELOAD] 					= "vjges_reload_pistol"
-			//self.AnimationTranslations[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_SLAM
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_SLAM
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_SLAM
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_SLAM
+			//anims[ACT_RELOAD] 					= "vjges_reload_pistol"
+			//anims[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_SLAM
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_SLAM
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_SLAM
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_SLAM
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_SLAM
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_SLAM
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_SLAM
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_SLAM
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_SLAM
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_SLAM
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_SLAM
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_SLAM
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_SLAM
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_SLAM
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_SLAM
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_SLAM
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_SLAM
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_SLAM
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_SLAM
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_SLAM
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_SLAM
 		elseif wepHoldType == "duel" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_DUEL
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_DUEL
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_DUEL
-			self.AnimationTranslations[ACT_RELOAD] 						= "vjges_reload_duel"
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= "vjges_reload_duel"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_DUEL
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_DUEL
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_DUEL
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_DUEL
+			anims[ACT_RELOAD] 						= "vjges_reload_duel"
+			anims[ACT_RELOAD_LOW] 					= "vjges_reload_duel"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_DUEL
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_DUEL
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_DUEL
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_DUEL
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_DUEL
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_DUEL
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_DUEL
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_DUEL
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_DUEL
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_DUEL
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_DUEL
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_DUEL
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_DUEL
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_DUEL
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_DUEL
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_DUEL
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_DUEL
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_DUEL
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_DUEL
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_DUEL
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_DUEL
 		elseif wepHoldType == "revolver" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_REVOLVER
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_REVOLVER
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_REVOLVER
-			self.AnimationTranslations[ACT_RELOAD] 						= "vjges_reload_revolver"
-			self.AnimationTranslations[ACT_RELOAD_LOW] 					= "vjges_reload_revolver"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_REVOLVER
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_REVOLVER
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_REVOLVER
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_REVOLVER
+			anims[ACT_RELOAD] 						= "vjges_reload_revolver"
+			anims[ACT_RELOAD_LOW] 					= "vjges_reload_revolver"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_REVOLVER
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_REVOLVER
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_REVOLVER
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_REVOLVER
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_REVOLVER
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_REVOLVER
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_REVOLVER
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_REVOLVER
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_REVOLVER
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_REVOLVER
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_REVOLVER
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_REVOLVER
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_REVOLVER
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_REVOLVER
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_REVOLVER
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_REVOLVER
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_REVOLVER
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_REVOLVER
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_REVOLVER
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_REVOLVER
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_REVOLVER
 		elseif wepHoldType == "melee" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_MELEE
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_MELEE
-			//self.AnimationTranslations[ACT_RELOAD] 					= "vjges_reload_pistol"
-			//self.AnimationTranslations[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_MELEE
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_MELEE
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_MELEE
+			//anims[ACT_RELOAD] 					= "vjges_reload_pistol"
+			//anims[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_MELEE
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_MELEE
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_MELEE
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_MELEE
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_MELEE
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_MELEE
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_MELEE
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_MELEE
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_MELEE
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_MELEE
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_MELEE
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_MELEE
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_MELEE
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_MELEE
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_MELEE
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_MELEE
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_MELEE
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_MELEE
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_MELEE
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_MELEE
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_MELEE
 		elseif wepHoldType == "melee2" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_MELEE2
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE2
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_MELEE2
-			//self.AnimationTranslations[ACT_RELOAD] 					= "vjges_reload_pistol"
-			//self.AnimationTranslations[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_MELEE2
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_MELEE2
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE2
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_MELEE2
+			//anims[ACT_RELOAD] 					= "vjges_reload_pistol"
+			//anims[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_MELEE2
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_MELEE2
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_MELEE2
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_MELEE2
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_MELEE2
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_MELEE2
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_MELEE2
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_MELEE2
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_MELEE2
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_MELEE2
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_MELEE2
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_MELEE2
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_MELEE2
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_MELEE2
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_MELEE2
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_MELEE2
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_MELEE2
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_MELEE2
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_MELEE2
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_MELEE2
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_MELEE2
 		elseif wepHoldType == "knife" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_KNIFE
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_KNIFE
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_KNIFE
-			//self.AnimationTranslations[ACT_RELOAD] 					= "vjges_reload_pistol"
-			//self.AnimationTranslations[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_KNIFE
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_KNIFE
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_KNIFE
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_KNIFE
+			//anims[ACT_RELOAD] 					= "vjges_reload_pistol"
+			//anims[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_KNIFE
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_KNIFE
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_KNIFE
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_KNIFE
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_KNIFE
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_KNIFE
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_KNIFE
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_KNIFE
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_KNIFE
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_KNIFE
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_KNIFE
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_KNIFE
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_KNIFE
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_KNIFE
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_KNIFE
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_KNIFE
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_KNIFE
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_KNIFE
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_KNIFE
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_KNIFE
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_KNIFE
 		elseif wepHoldType == "grenade" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_GRENADE
-			self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_GRENADE
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_GRENADE
-			//self.AnimationTranslations[ACT_RELOAD] 					= "vjges_reload_pistol"
-			//self.AnimationTranslations[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_GRENADE
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_GRENADE
+			anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_GRENADE
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_GRENADE
+			//anims[ACT_RELOAD] 					= "vjges_reload_pistol"
+			//anims[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_GRENADE
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_GRENADE
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_GRENADE
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_GRENADE
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_GRENADE
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_GRENADE
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_GRENADE
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_GRENADE
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_GRENADE
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_GRENADE
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_GRENADE
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_GRENADE
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_GRENADE
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_GRENADE
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_GRENADE
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_GRENADE
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_GRENADE
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_GRENADE
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_GRENADE
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_GRENADE
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_GRENADE
 		elseif wepHoldType == "camera" then
-			self.AnimationTranslations[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_CAMERA
-			//self.AnimationTranslations[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_CAMERA
-			self.AnimationTranslations[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_CAMERA
-			//self.AnimationTranslations[ACT_RELOAD] 					= "vjges_reload_pistol"
-			//self.AnimationTranslations[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
-			self.AnimationTranslations[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_CAMERA
+			anims[ACT_RANGE_ATTACK1] 				= ACT_HL2MP_IDLE_CAMERA
+			//anims[ACT_GESTURE_RANGE_ATTACK1] 		= ACT_HL2MP_GESTURE_RANGE_ATTACK_CAMERA
+			anims[ACT_RANGE_ATTACK1_LOW] 			= ACT_HL2MP_IDLE_CROUCH_CAMERA
+			//anims[ACT_RELOAD] 					= "vjges_reload_pistol"
+			//anims[ACT_RELOAD_LOW] 				= "vjges_reload_pistol"
+			anims[ACT_COVER_LOW] 					= ACT_HL2MP_IDLE_CROUCH_CAMERA
 			
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_CAMERA
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_CAMERA
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_CAMERA
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_CAMERA
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_CAMERA
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_CAMERA
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_CAMERA
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_CAMERA
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_CAMERA
-			self.AnimationTranslations[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_CAMERA
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_CAMERA
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_AGITATED] 				= ACT_HL2MP_WALK_CAMERA
+			anims[ACT_WALK_AIM] 					= ACT_HL2MP_WALK_CAMERA
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK_CROUCH_AIM] 			= ACT_HL2MP_WALK_CROUCH_CAMERA
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN
-			self.AnimationTranslations[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_CAMERA
-			self.AnimationTranslations[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_CAMERA
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
-			self.AnimationTranslations[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_CAMERA
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN
+			anims[ACT_RUN_AGITATED] 				= ACT_HL2MP_RUN_CAMERA
+			anims[ACT_RUN_AIM] 					= ACT_HL2MP_RUN_CAMERA
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN_CROUCH_AIM] 				= ACT_HL2MP_WALK_CROUCH_CAMERA
 		else -- Unarmed!
-			self.AnimationTranslations[ACT_IDLE] 						= ACT_HL2MP_IDLE
-			self.AnimationTranslations[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_ANGRY
-			self.AnimationTranslations[ACT_JUMP] 						= ACT_HL2MP_JUMP_PISTOL
-			self.AnimationTranslations[ACT_GLIDE] 						= ACT_HL2MP_JUMP_PISTOL
-			self.AnimationTranslations[ACT_LAND] 						= ACT_HL2MP_IDLE_PISTOL
+			anims[ACT_IDLE] 						= ACT_HL2MP_IDLE
+			anims[ACT_IDLE_ANGRY] 					= ACT_HL2MP_IDLE_ANGRY
+			anims[ACT_JUMP] 						= ACT_HL2MP_JUMP_PISTOL
+			anims[ACT_GLIDE] 						= ACT_HL2MP_JUMP_PISTOL
+			anims[ACT_LAND] 						= ACT_HL2MP_IDLE_PISTOL
 			
-			self.AnimationTranslations[ACT_WALK] 						= ACT_HL2MP_WALK
-			self.AnimationTranslations[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_WALK] 						= ACT_HL2MP_WALK
+			anims[ACT_WALK_CROUCH] 				= ACT_HL2MP_WALK_CROUCH
 			
-			self.AnimationTranslations[ACT_RUN] 						= ACT_HL2MP_RUN_FAST
-			self.AnimationTranslations[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
+			anims[ACT_RUN] 						= ACT_HL2MP_RUN_FAST
+			anims[ACT_RUN_CROUCH] 					= ACT_HL2MP_WALK_CROUCH
 		end
 	end
 end
@@ -1862,8 +1865,8 @@ function ENT:Initialize()
 end
 
 function ENT:SCHEDULE_ALERT_CHASE(doLOSChase)
-	local selfData = fGetTable(self)
-	local moveType = selfData.MovementType; if moveType == VJ_MOVETYPE_AERIAL or moveType == VJ_MOVETYPE_AQUATIC then self:AA_ChaseEnemy() return end
+	local my = fGetTable(self)
+	local moveType = my.MovementType; if moveType == VJ_MOVETYPE_AERIAL or moveType == VJ_MOVETYPE_AQUATIC then my.AA_ChaseEnemy(self) return end
 	local navType = self:GetNavType(); if navType == NAV_JUMP or navType == NAV_CLIMB then return end
 	if doLOSChase then
 		--[[ IMPLEMENTATION: LOS stall refresh
@@ -1871,8 +1874,8 @@ function ENT:SCHEDULE_ALERT_CHASE(doLOSChase)
 			1. Refresh after 6 seconds on the current task, even during a healthy execution, because the enemy may have moved away from the position used by the original LOS search
 			2. Refresh if "TASK_GET_PATH_TO_ENEMY_LOS" has lasted 3+ seconds and no movement is detected, which identifies the observed LOS stall
 		--]]
-		if selfData.CurrentScheduleName == "SCHEDULE_ALERT_CHASE_LOS" and self:TaskTime() < 6 and (selfData.CurrentTaskID != 1 or self:GetIdealMoveSpeed() > 0 or self:TaskTime() < 3) then return end
-		local cachedSchedule = selfData.CacheScheduleChaseLOS
+		if my.CurrentScheduleName == "SCHEDULE_ALERT_CHASE_LOS" and self:TaskTime() < 6 and (my.CurrentTaskID != 1 or self:GetIdealMoveSpeed() > 0 or self:TaskTime() < 3) then return end
+		local cachedSchedule = my.CacheScheduleChaseLOS
 		if !cachedSchedule then
 			local schedule_alert_chase = vj_ai_schedule.New("SCHEDULE_ALERT_CHASE_LOS")
 			schedule_alert_chase:EngTask("TASK_GET_PATH_TO_ENEMY_LOS", 0)
@@ -1883,26 +1886,27 @@ function ENT:SCHEDULE_ALERT_CHASE(doLOSChase)
 			schedule_alert_chase.CanShootWhenMoving = true
 			schedule_alert_chase.CanBeInterrupted = true
 			schedule_alert_chase.RunCode_OnFail = function()
+				local my2 = fGetTable(self)
 				local ene = fGetEnemy(self)
 				if IsValid(ene) then
 					self:SetCondition(COND_ENEMY_UNREACHABLE)
 					self:RememberUnreachable(ene)
 				end
-				selfData.NextChaseTime = CurTime() + 2 -- Prevent spam calling "SCHEDULE_ALERT_CHASE_LOS", especially when the enemy is further than "m_flDistTooFar"
-				self:SCHEDULE_IDLE_STAND()
+				my2.NextChaseTime = CurTime() + 2 -- Prevent spam calling "SCHEDULE_ALERT_CHASE_LOS", especially when the enemy is further than "m_flDistTooFar"
+				my2.SCHEDULE_IDLE_STAND(self)
 			end
 			cachedSchedule = schedule_alert_chase
-			selfData.CacheScheduleChaseLOS = cachedSchedule
+			my.CacheScheduleChaseLOS = cachedSchedule
 		end
 		-- IMPLEMENTATION: Temporarily cap "m_flDistTooFar" so "TASK_GET_PATH_TO_ENEMY_LOS" searches for a destination within the NPC's current maximum weapon firing distance
 		local orgTooFar = self:GetInternalVariable("m_flDistTooFar")
-		self:SetSaveValue("m_flDistTooFar", math.min(orgTooFar, selfData.Weapon_MaxDistance - 10)) -- Decrease it a little bit to act as a buffer
+		self:SetSaveValue("m_flDistTooFar", math.min(orgTooFar, my.Weapon_MaxDistance - 10)) -- Decrease it a little bit to act as a buffer
 		self:StartSchedule(cachedSchedule)
 		self:SetSaveValue("m_flDistTooFar", orgTooFar)
 	else
-		if selfData.CurrentScheduleName == "SCHEDULE_ALERT_CHASE" then return end // and (self:GetEnemyLastKnownPos():Distance(fGetPos(fGetEnemy(self))) <= 12)
+		if my.CurrentScheduleName == "SCHEDULE_ALERT_CHASE" then return end // and (self:GetEnemyLastKnownPos():Distance(fGetPos(fGetEnemy(self))) <= 12)
 		self:ClearCondition(COND_ENEMY_UNREACHABLE)
-		local cachedSchedule = selfData.CacheScheduleChase
+		local cachedSchedule = my.CacheScheduleChase
 		if !cachedSchedule then
 			local schedule_alert_chase = vj_ai_schedule.New("SCHEDULE_ALERT_CHASE")
 			schedule_alert_chase:EngTask("TASK_GET_PATH_TO_ENEMY", 0)
@@ -1914,7 +1918,7 @@ function ENT:SCHEDULE_ALERT_CHASE(doLOSChase)
 			schedule_alert_chase.CanBeInterrupted = true
 			schedule_alert_chase.RunCode_OnFail = function() self:SCHEDULE_IDLE_STAND() end
 			cachedSchedule = schedule_alert_chase
-			selfData.CacheScheduleChase = cachedSchedule
+			my.CacheScheduleChase = cachedSchedule
 		end
 		self:StartSchedule(cachedSchedule)
 	end
@@ -1922,37 +1926,37 @@ end
 
 function ENT:MaintainAlertBehavior(alwaysChase) -- alwaysChase = Override to always make the NPC chase
 	local curTime = CurTime()
-	local selfData = fGetTable(self)
-	if selfData.NextChaseTime > curTime or selfData.Dead or selfData.VJ_Controlled or selfData.Flinching or self:GetState() == VJ_STATE_ONLY_ANIMATION_CONSTANT then return end
-	local eneData = selfData.EnemyData
+	local my = fGetTable(self)
+	if my.NextChaseTime > curTime or my.Dead or my.VJ_Controlled or my.Flinching or my.GetState(self) == VJ_STATE_ONLY_ANIMATION_CONSTANT then return end
+	local eneData = my.EnemyData
 	local ene = eneData.Target
-	local moveType = selfData.MovementType
-	if !IsValid(ene) or selfData.TakingCoverT > curTime or (selfData.AttackAnimTime > curTime and moveType != VJ_MOVETYPE_AERIAL and moveType != VJ_MOVETYPE_AQUATIC) then return end
+	local moveType = my.MovementType
+	if !IsValid(ene) or my.TakingCoverT > curTime or (my.AttackAnimTime > curTime and moveType != VJ_MOVETYPE_AERIAL and moveType != VJ_MOVETYPE_AQUATIC) then return end
 	
 	-- Not melee attacking yet but it is in range, so don't chase the enemy!
-	if selfData.HasMeleeAttack and eneData.DistanceNearest < selfData.MeleeAttackDistance and eneData.Visible and (self:GetHeadDirection():Dot((fGetPos(ene) - fGetPos(self)):GetNormalized()) > math_cos(math_rad(selfData.MeleeAttackAngleRadius))) then
+	if my.HasMeleeAttack and eneData.DistanceNearest < my.MeleeAttackDistance and eneData.Visible and (self:GetHeadDirection():Dot((fGetPos(ene) - fGetPos(self)):GetNormalized()) > math_cos(math_rad(my.MeleeAttackAngleRadius))) then
 		if moveType == VJ_MOVETYPE_AERIAL or moveType == VJ_MOVETYPE_AQUATIC then
-			self:AA_StopMoving()
+			my.AA_StopMoving(self)
 		end
-		self:SCHEDULE_IDLE_STAND()
+		my.SCHEDULE_IDLE_STAND(self)
 		return
 	end
 	
 	-- Things that override can't bypass, Forces the NPC to ONLY idle stand!
-	if moveType == VJ_MOVETYPE_STATIONARY or selfData.IsFollowing or selfData.MedicData.Status or self:GetState() == VJ_STATE_ONLY_ANIMATION then
-		self:SCHEDULE_IDLE_STAND()
+	if moveType == VJ_MOVETYPE_STATIONARY or my.IsFollowing or my.MedicData.Status or my.GetState(self) == VJ_STATE_ONLY_ANIMATION then
+		my.SCHEDULE_IDLE_STAND(self)
 		return
 	end
 	
 	-- Non-aggressive NPCs
-	local behaviorType = selfData.Behavior
+	local behaviorType = my.Behavior
 	if behaviorType == VJ_BEHAVIOR_PASSIVE or behaviorType == VJ_BEHAVIOR_PASSIVE_NATURE then
-		self:SCHEDULE_COVER_ENEMY("TASK_RUN_PATH")
-		selfData.NextChaseTime = curTime + 3
+		my.SCHEDULE_COVER_ENEMY(self, "TASK_RUN_PATH")
+		my.NextChaseTime = curTime + 3
 		return
 	end
 	
-	if !alwaysChase and (selfData.DisableChasingEnemy or selfData.IsGuard) then self:SCHEDULE_IDLE_STAND() return end
+	if !alwaysChase and (my.DisableChasingEnemy or my.IsGuard) then my.SCHEDULE_IDLE_STAND(self) return end
 	
 	if moveType == VJ_MOVETYPE_GROUND then
 		--[[ IMPLEMENTATION: Enemy reachability
@@ -1977,22 +1981,22 @@ function ENT:MaintainAlertBehavior(alwaysChase) -- alwaysChase = Override to alw
 		if !eneReachable then -- Remembered failure or failed route check; prevent direct chasing
 			local wep = fGetActiveWeapon(self)
 			if IsValid(wep) and !wep.IsMeleeWeapon then -- Ranged weapon: attempt to form an LOS
-				self:SCHEDULE_ALERT_CHASE(true)
+				my.SCHEDULE_ALERT_CHASE(self, true)
 			elseif math.random(1, 30) == 1 and !self:IsMoving() then -- Melee / unarmed: idle or wander around
-				selfData.NextWanderTime = 0
-				self:MaintainIdleBehavior(1)
+				my.NextWanderTime = 0
+				my.MaintainIdleBehavior(self, 1)
 			else
-				self:SCHEDULE_IDLE_STAND()
+				my.SCHEDULE_IDLE_STAND(self)
 			end
 		else -- Is reachable, chase the enemy!
-			self:SCHEDULE_ALERT_CHASE()
+			my.SCHEDULE_ALERT_CHASE(self)
 		end
 	else
-		self:SCHEDULE_ALERT_CHASE()
+		my.SCHEDULE_ALERT_CHASE(self)
 	end
 	
-	if selfData.NextChaseTime > curTime then return end -- Don't set it if it's already set!
-	selfData.NextChaseTime = curTime + (((eneData.Distance > 2000) and 1) or 0.1) -- If the enemy is far, increase the delay!
+	if my.NextChaseTime > curTime then return end -- Don't set it if it's already set!
+	my.NextChaseTime = curTime + (((eneData.Distance > 2000) and 1) or 0.1) -- If the enemy is far, increase the delay!
 end
 
 --[[---------------------------------------------------------
@@ -2008,29 +2012,29 @@ end
 -----------------------------------------------------------]]
 function ENT:TranslateActivity(act)
 	//VJ.DEBUG_Print(self, "TranslateActivity", act)
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	
 	-- Handle idle scared and angry animations
 	if act == ACT_IDLE then
-		if selfData.Weapon_UnarmedBehavior_Active then
-			return ACT_COWER // PICK(selfData.AnimTbl_ScaredBehaviorStand)
-		elseif selfData.Alerted and self:GetWeaponState() != VJ.WEP_STATE_HOLSTERED and IsValid(fGetActiveWeapon(self)) then
-			return ACT_IDLE_ANGRY // PICK(selfData.AnimTbl_WeaponAim)
+		if my.Weapon_UnarmedBehavior_Active then
+			return ACT_COWER // PICK(my.AnimTbl_ScaredBehaviorStand)
+		elseif my.Alerted and my.GetWeaponState(self) != VJ.WEP_STATE_HOLSTERED and IsValid(fGetActiveWeapon(self)) then
+			return ACT_IDLE_ANGRY // PICK(my.AnimTbl_WeaponAim)
 		end
 	-- Handle running while scared animation
-	elseif act == ACT_RUN and selfData.Weapon_UnarmedBehavior_Active and !selfData.VJ_Controlled then
-		return ACT_RUN_PROTECTED // PICK(selfData.AnimTbl_ScaredBehaviorMovement)
+	elseif act == ACT_RUN and my.Weapon_UnarmedBehavior_Active and !my.VJ_Controlled then
+		return ACT_RUN_PROTECTED // PICK(my.AnimTbl_ScaredBehaviorMovement)
 	-- Handle movement while alerted
-	elseif (act == ACT_RUN or act == ACT_WALK) and selfData.Alerted then
+	elseif (act == ACT_RUN or act == ACT_WALK) and my.Alerted then
 		-- Handle aiming while moving animations
-		local eneData = selfData.EnemyData
-		if selfData.Weapon_CanMoveFire and IsValid(eneData.Target) and (eneData.Visible or (eneData.VisibleTime + 5) > CurTime()) and selfData.CurrentSchedule and selfData.CurrentSchedule.CanShootWhenMoving and self:CanFireWeapon(true, false) then
+		local eneData = my.EnemyData
+		if my.Weapon_CanMoveFire and IsValid(eneData.Target) and (eneData.Visible or (eneData.VisibleTime + 5) > CurTime()) and my.CurrentSchedule and my.CurrentSchedule.CanShootWhenMoving and my.CanFireWeapon(self, true, false) then
 			local anim = self:TranslateActivity(act == ACT_RUN and ACT_RUN_AIM or ACT_WALK_AIM)
 			if VJ.AnimExists(self, anim) then
 				if eneData.Visible then
-					selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_FIRE
+					my.WeaponAttackState = VJ.WEP_ATTACK_STATE_FIRE
 				else -- Not visible but keep aiming
-					selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_AIM_MOVE
+					my.WeaponAttackState = VJ.WEP_ATTACK_STATE_AIM_MOVE
 				end
 				return anim
 			end
@@ -2043,11 +2047,11 @@ function ENT:TranslateActivity(act)
 	end
 	
 	-- Handle translations table
-	local translation = selfData.AnimationTranslations[act]
+	local translation = my.AnimationTranslations[act]
 	if translation then
 		if istable(translation) then
 			if act == ACT_IDLE then
-				return self:ResolveAnimation(translation)
+				return my.ResolveAnimation(self, translation)
 			end
 			return translation[math.random(1, #translation)] or act -- "or act" = To make sure it doesn't return nil when the table is empty!
 		end
@@ -2187,60 +2191,60 @@ function ENT:Think()
 	//if self.MovementType == VJ_MOVETYPE_GROUND and self:GetVelocity():Length() <= 0 and !self:IsEFlagSet(EFL_IS_BEING_LIFTED_BY_BARNACLE) /*and curSchedule.IsMovingTask*/ then self:DropToFloor() end -- No need, now handled by the engine
 	
 	local curTime = CurTime()
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	
 	-- This is here to make sure the initialized process time stays in place...
 	-- otherwise if AI is disabled then reenabled, all the NPCs will now start processing at the same exact CurTime!
-	local doHeavyProcesses = curTime > selfData.NextProcessT
+	local doHeavyProcesses = curTime > my.NextProcessT
 	if doHeavyProcesses then
-		selfData.NextProcessT = curTime + selfData.NextProcessTime
+		my.NextProcessT = curTime + my.NextProcessTime
 	end
 	
-	if !selfData.Dead then
+	if !my.Dead then
 		-- Detect any weapon change, unless the NPC is dead because the variable is used by self:DeathWeaponDrop()
-		if selfData.WeaponEntity != fGetActiveWeapon(self) then
-			selfData.WeaponEntity = self:DoChangeWeapon()
+		if my.WeaponEntity != fGetActiveWeapon(self) then
+			my.WeaponEntity = my.DoChangeWeapon(self)
 		end
 		
 		-- Breath sound system
-		if selfData.HasBreathSound and selfData.HasSounds and curTime > selfData.NextBreathSoundT then
-			local pickedSD = PICK(selfData.SoundTbl_Breath)
+		if my.HasBreathSound and my.HasSounds and curTime > my.NextBreathSoundT then
+			local pickedSD = PICK(my.SoundTbl_Breath)
 			local dur = 10 -- Make the default value large so we don't check it too much!
 			if pickedSD then
-				StopSD(selfData.CurrentBreathSound)
-				local nextTime = selfData.NextSoundTime_Breath
+				StopSD(my.CurrentBreathSound)
+				local nextTime = my.NextSoundTime_Breath
 				dur = (nextTime == false and SoundDuration(pickedSD)) or math.Rand(nextTime.a, nextTime.b)
-				selfData.CurrentBreathSound = VJ.CreateSound(self, pickedSD, selfData.BreathSoundLevel, self:GetSoundPitch(selfData.BreathSoundPitch))
+				my.CurrentBreathSound = VJ.CreateSound(self, pickedSD, my.BreathSoundLevel, my.GetSoundPitch(self, my.BreathSoundPitch))
 			end
-			selfData.NextBreathSoundT = curTime + dur
+			my.NextBreathSoundT = curTime + dur
 		end
 	end
 	
-	local fOnThink = selfData.OnThink; if fOnThink then fOnThink(self) end
+	local fOnThink = my.OnThink; if fOnThink then fOnThink(self) end
 	--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--
-	if VJ_CVAR_AI_ENABLED and self:GetState() != VJ_STATE_FREEZE and !self:IsEFlagSet(EFL_IS_BEING_LIFTED_BY_BARNACLE) then
-		if selfData.VJ_DEBUG then
-			if GetConVar("vj_npc_debug_enemy"):GetInt() == 1 then VJ.DEBUG_Print(self, false, "Enemy -> " .. tostring(fGetEnemy(self) or "NULL") .. " | Alerted? " .. tostring(selfData.Alerted))  end
-			if GetConVar("vj_npc_debug_takingcover"):GetInt() == 1 then if curTime > selfData.TakingCoverT then VJ.DEBUG_Print(self, false, "NOT taking cover") else VJ.DEBUG_Print(self, false, "Taking cover (" .. selfData.TakingCoverT - curTime .. ")") end end
-			if GetConVar("vj_npc_debug_lastseenenemytime"):GetInt() == 1 then PrintMessage(HUD_PRINTTALK, (curTime - selfData.EnemyData.VisibleTime) .. " (" .. VJ.GetName(self) .. ")") end
-			if IsValid(selfData.WeaponEntity) and GetConVar("vj_npc_debug_weapon"):GetInt() == 1 then VJ.DEBUG_Print(self, false, " : Weapon -> " .. tostring(selfData.WeaponEntity) .. " | Ammo: " .. selfData.WeaponEntity:Clip1() .. " / " .. selfData.WeaponEntity:GetMaxClip1() .. " | Accuracy: " .. selfData.Weapon_Accuracy) end
+	if VJ_CVAR_AI_ENABLED and my.GetState(self) != VJ_STATE_FREEZE and !self:IsEFlagSet(EFL_IS_BEING_LIFTED_BY_BARNACLE) then
+		if my.VJ_DEBUG then
+			if GetConVar("vj_npc_debug_enemy"):GetInt() == 1 then VJ.DEBUG_Print(self, false, "Enemy -> " .. tostring(fGetEnemy(self) or "NULL") .. " | Alerted? " .. tostring(my.Alerted))  end
+			if GetConVar("vj_npc_debug_takingcover"):GetInt() == 1 then if curTime > my.TakingCoverT then VJ.DEBUG_Print(self, false, "NOT taking cover") else VJ.DEBUG_Print(self, false, "Taking cover (" .. my.TakingCoverT - curTime .. ")") end end
+			if GetConVar("vj_npc_debug_lastseenenemytime"):GetInt() == 1 then PrintMessage(HUD_PRINTTALK, (curTime - my.EnemyData.VisibleTime) .. " (" .. VJ.GetName(self) .. ")") end
+			if IsValid(my.WeaponEntity) and GetConVar("vj_npc_debug_weapon"):GetInt() == 1 then VJ.DEBUG_Print(self, false, " : Weapon -> " .. tostring(my.WeaponEntity) .. " | Ammo: " .. my.WeaponEntity:Clip1() .. " / " .. my.WeaponEntity:GetMaxClip1() .. " | Accuracy: " .. my.Weapon_Accuracy) end
 		end
 		
-		//self:SetPlaybackRate(selfData.AnimationPlaybackRate)
-		local fOnThinkActive = selfData.OnThinkActive; if fOnThinkActive then fOnThinkActive(self) end
+		//self:SetPlaybackRate(my.AnimationPlaybackRate)
+		local fOnThinkActive = my.OnThinkActive; if fOnThinkActive then fOnThinkActive(self) end
 		
 		-- Update follow system's data
 		//print("------------------")
-		//PrintTable(selfData.FollowData)
-		if selfData.IsFollowing and self:GetNavType() != NAV_JUMP and self:GetNavType() != NAV_CLIMB then
-			local followData = selfData.FollowData
+		//PrintTable(my.FollowData)
+		if my.IsFollowing and self:GetNavType() != NAV_JUMP and self:GetNavType() != NAV_CLIMB then
+			local followData = my.FollowData
 			local followEnt = followData.Target
 			local followIsLiving = followEnt.VJ_ID_Living
 			//print(self:GetTarget())
 			if IsValid(followEnt) and (!followIsLiving or ((self:Disposition(followEnt) == D_LI or fGetClass(self) == fGetClass(followEnt)) and followEnt:Alive())) then
-				if curTime > followData.NextUpdateT and !selfData.VJ_ST_Healing then
+				if curTime > followData.NextUpdateT and !my.VJ_ST_Healing then
 					local distToPly = fGetPos(self):Distance(fGetPos(followEnt))
-					local busy = self:IsBusy("Activities")
+					local busy = my.IsBusy(self, "Activities")
 					self:SetTarget(followEnt)
 					followData.StopAct = false
 					if distToPly > followData.MinDist then -- Entity is far away, move towards it!
@@ -2252,8 +2256,8 @@ function ENT:Think()
 							if isFar then
 								followData.StopAct = true
 							end
-							if selfData.MovementType == VJ_MOVETYPE_AERIAL or selfData.MovementType == VJ_MOVETYPE_AQUATIC then
-								self:AA_MoveTo(followEnt, true, (distToPly < (followData.MinDist * 1.5) and "Calm") or "Alert", {FaceDestTarget = true})
+							if my.MovementType == VJ_MOVETYPE_AERIAL or my.MovementType == VJ_MOVETYPE_AQUATIC then
+								my.AA_MoveTo(self, followEnt, true, (distToPly < (followData.MinDist * 1.5) and "Calm") or "Alert", {FaceDestTarget = true})
 							elseif !self:IsMoving() or self:GetCurGoalType() != 1 then
 								//self:NavSetGoalTarget(followEnt) // local goalTarget = -- No longer works, a recent GMod commit broke it
 								-- Do NOT check for validity! Let it be sent to "OnTaskFailed" so an NPC can capture it! (Ex: HL1 scientist complaining to the player)
@@ -2290,125 +2294,126 @@ function ENT:Think()
 					followData.NextUpdateT = curTime + 0.5
 				end
 			else
-				self:ResetFollowBehavior()
+				my.ResetFollowBehavior(self)
 			end
 		end
 		
-		//print("MAX CLIP: ", selfData.WeaponEntity:GetMaxClip1())
-		//print("CLIP: ", selfData.WeaponEntity:Clip1())
+		//print("MAX CLIP: ", my.WeaponEntity:GetMaxClip1())
+		//print("CLIP: ", my.WeaponEntity:Clip1())
 			
-		if !selfData.Dead then
+		if !my.Dead then
 			-- Health Regeneration System
-			local healthRegen = selfData.HealthRegenParams
-			if healthRegen.Enabled and curTime > selfData.HealthRegenDelayT then
+			local healthRegen = my.HealthRegenParams
+			if healthRegen.Enabled and curTime > my.HealthRegenDelayT then
 				local curHP = self:Health()
 				local maxHP = self:GetMaxHealth()
 				if curHP < maxHP then
 					self:SetHealth(math_min(curHP + healthRegen.Amount, maxHP))
 				end
-				selfData.HealthRegenDelayT = curTime + math.Rand(healthRegen.Delay.a, healthRegen.Delay.b)
+				my.HealthRegenDelayT = curTime + math.Rand(healthRegen.Delay.a, healthRegen.Delay.b)
 			end
 			
 			-- Run the heavy processes
 			if doHeavyProcesses then
-				self:MaintainRelationships()
-				self:CheckForDangers()
-				if selfData.IsMedic then self:MaintainMedicBehavior() end
-				//selfData.NextProcessT = curTime + selfData.NextProcessTime
+				my.MaintainRelationships(self)
+				my.CheckForDangers(self)
+				if my.IsMedic then my.MaintainMedicBehavior(self) end
+				//my.NextProcessT = curTime + my.NextProcessTime
 			end
 			
-			local plyControlled = selfData.VJ_Controlled
+			local plyControlled = my.VJ_Controlled
 			local myPos = fGetPos(self)
 			local ene = fGetEnemy(self)
 			local eneValid = IsValid(ene)
-			local eneData = selfData.EnemyData
+			local eneData = my.EnemyData
 			if !eneData.Reset then
 				-- Reset enemy if it doesn't exist or it's dead
 				if !eneValid then
-					self:ResetEnemy(true, true)
+					my.ResetEnemy(self, true, true)
 					ene = fGetEnemy(self)
 					eneValid = IsValid(ene)
 				-- Reset enemy if it has been unseen for a while
-				elseif (curTime - eneData.VisibleTime) > ((eneData.Distance < 4000 and selfData.EnemyTimeout) or (selfData.EnemyTimeout / 2)) and !selfData.IsVJBaseSNPC_Tank then
-					self:PlaySoundSystem("LostEnemy")
-					self:ResetEnemy(true, true)
+				elseif (curTime - eneData.VisibleTime) > ((eneData.Distance < 4000 and my.EnemyTimeout) or (my.EnemyTimeout / 2)) and !my.IsVJBaseSNPC_Tank then
+					my.PlaySoundSystem(self, "LostEnemy")
+					my.ResetEnemy(self, true, true)
 					ene = fGetEnemy(self)
 					eneValid = IsValid(ene)
 				end
 			end
 			
-			local curWep = selfData.WeaponEntity
-			//if selfData.WeaponAttackState then self:CapabilitiesRemove(CAP_TURN_HEAD) else self:CapabilitiesAdd(CAP_TURN_HEAD) end -- Fixes their heads breaking
+			local curWep = my.WeaponEntity
+			//if my.WeaponAttackState then self:CapabilitiesRemove(CAP_TURN_HEAD) else self:CapabilitiesAdd(CAP_TURN_HEAD) end -- Fixes their heads breaking
 			-- If we have a valid weapon...
-			if IsValid(curWep) and !self:IsBusy("Activities") then
+			if IsValid(curWep) and !my.IsBusy(self, "Activities") then
 				-- Weapon Inventory System
 				if !plyControlled then
 					if eneValid then
 						-- Switch to melee
-						if !selfData.IsGuard and IsValid(selfData.WeaponInventory.Melee) and !curWep.IsMeleeWeapon and ((eneData.Distance < selfData.MeleeAttackDistance) or (eneData.Distance < 300 and curWep:Clip1() <= 0)) and (self:Health() > self:GetMaxHealth() * 0.25) and curWep != selfData.WeaponInventory.Melee then
-							if self:GetWeaponState() == VJ.WEP_STATE_RELOADING then self:SetWeaponState() end -- Since the reloading can be cut off, reset it back to false, or else it can mess up its behavior!
+						if !my.IsGuard and IsValid(my.WeaponInventory.Melee) and !curWep.IsMeleeWeapon and ((eneData.Distance < my.MeleeAttackDistance) or (eneData.Distance < 300 and curWep:Clip1() <= 0)) and (self:Health() > self:GetMaxHealth() * 0.25) and curWep != my.WeaponInventory.Melee then
+							if my.GetWeaponState(self) == VJ.WEP_STATE_RELOADING then my.SetWeaponState(self) end -- Since the reloading can be cut off, reset it back to false, or else it can mess up its behavior!
 							//timer.Remove("wep_reload_reset" .. self:EntIndex()) -- No longer needed
-							selfData.WeaponInventoryStatus = VJ.WEP_INVENTORY_MELEE
-							self:DoChangeWeapon(selfData.WeaponInventory.Melee, true)
-							curWep = selfData.WeaponEntity
+							my.WeaponInventoryStatus = VJ.WEP_INVENTORY_MELEE
+							my.DoChangeWeapon(self, my.WeaponInventory.Melee, true)
+							curWep = my.WeaponEntity
 						-- Switch to anti-armor
-						elseif self:GetWeaponState() != VJ.WEP_STATE_RELOADING and IsValid(selfData.WeaponInventory.AntiArmor) and (ene.IsVJBaseSNPC_Tank or ene.VJ_ID_Boss) and curWep != selfData.WeaponInventory.AntiArmor then
-							selfData.WeaponInventoryStatus = VJ.WEP_INVENTORY_ANTI_ARMOR
-							self:DoChangeWeapon(selfData.WeaponInventory.AntiArmor, true)
-							curWep = selfData.WeaponEntity
+						elseif my.GetWeaponState(self) != VJ.WEP_STATE_RELOADING and IsValid(my.WeaponInventory.AntiArmor) and (ene.IsVJBaseSNPC_Tank or ene.VJ_ID_Boss) and curWep != my.WeaponInventory.AntiArmor then
+							my.WeaponInventoryStatus = VJ.WEP_INVENTORY_ANTI_ARMOR
+							my.DoChangeWeapon(self, my.WeaponInventory.AntiArmor, true)
+							curWep = my.WeaponEntity
 						end
 					end
 					-- Reset weapon status from melee or anti-armor to primary
-					if self:GetWeaponState() != VJ.WEP_STATE_RELOADING and ((selfData.WeaponInventoryStatus == VJ.WEP_INVENTORY_MELEE and (!eneValid or eneData.Distance >= 300)) or (selfData.WeaponInventoryStatus == VJ.WEP_INVENTORY_ANTI_ARMOR and (!eneValid or (!ene.IsVJBaseSNPC_Tank and !ene.VJ_ID_Boss)))) then
-						selfData.WeaponInventoryStatus = VJ.WEP_INVENTORY_PRIMARY
-						self:DoChangeWeapon(selfData.WeaponInventory.Primary, true)
-						curWep = selfData.WeaponEntity
+					if my.GetWeaponState(self) != VJ.WEP_STATE_RELOADING and ((my.WeaponInventoryStatus == VJ.WEP_INVENTORY_MELEE and (!eneValid or eneData.Distance >= 300)) or (my.WeaponInventoryStatus == VJ.WEP_INVENTORY_ANTI_ARMOR and (!eneValid or (!ene.IsVJBaseSNPC_Tank and !ene.VJ_ID_Boss)))) then
+						my.WeaponInventoryStatus = VJ.WEP_INVENTORY_PRIMARY
+						my.DoChangeWeapon(self, my.WeaponInventory.Primary, true)
+						curWep = my.WeaponEntity
 					end
 				end
 				
 				-- Weapon Reloading
-				if selfData.Weapon_CanReload and !selfData.AttackType and !curWep.IsMeleeWeapon and self:GetWeaponState() == VJ.WEP_STATE_READY and ((!plyControlled and ((!eneValid and curWep:GetMaxClip1() > curWep:Clip1() and (curTime - eneData.TimeSet) > math.random(3, 8) and !self:IsMoving()) or (eneValid and curWep:Clip1() <= 0))) or (plyControlled and selfData.VJ_Controller:GetPlayer():KeyDown(IN_RELOAD) and curWep:GetMaxClip1() > curWep:Clip1())) then
-					selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
-					selfData.NextChaseTime = curTime + 2
-					selfData.WeaponReloadSeed = curTime
-					if !plyControlled then self:SetWeaponState(VJ.WEP_STATE_RELOADING) end
-					if eneValid then self:PlaySoundSystem("WeaponReload") end -- tsayn han e minag yete teshnami ga!
-					self:OnWeaponReload()
-					if selfData.DisableWeaponReloadAnimation then -- Reload animation is disabled
-						if self:GetWeaponState() == VJ.WEP_STATE_RELOADING then self:SetWeaponState() end
+				if my.Weapon_CanReload and !my.AttackType and !curWep.IsMeleeWeapon and my.GetWeaponState(self) == VJ.WEP_STATE_READY and ((!plyControlled and ((!eneValid and curWep:GetMaxClip1() > curWep:Clip1() and (curTime - eneData.TimeSet) > math.random(3, 8) and !self:IsMoving()) or (eneValid and curWep:Clip1() <= 0))) or (plyControlled and my.VJ_Controller:GetPlayer():KeyDown(IN_RELOAD) and curWep:GetMaxClip1() > curWep:Clip1())) then
+					my.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
+					my.NextChaseTime = curTime + 2
+					my.WeaponReloadSeed = curTime
+					if !plyControlled then my.SetWeaponState(self, VJ.WEP_STATE_RELOADING) end
+					if eneValid then my.PlaySoundSystem(self, "WeaponReload") end -- tsayn han e minag yete teshnami ga!
+					my.OnWeaponReload(self)
+					if my.DisableWeaponReloadAnimation then -- Reload animation is disabled
+						if my.GetWeaponState(self) == VJ.WEP_STATE_RELOADING then my.SetWeaponState(self, VJ.WEP_STATE_READY) end
 						curWep:SetClip1(curWep:GetMaxClip1())
 						if curWep.IsVJBaseWeapon then curWep:NPC_Reload() end
 					else
 						-- Controlled by a player...
 						if plyControlled then
-							self:SetWeaponState(VJ.WEP_STATE_RELOADING)
-							playReloadAnimation(self, self:TranslateActivity(PICK(selfData.AnimTbl_WeaponReload)))
+							my.SetWeaponState(self, VJ.WEP_STATE_RELOADING)
+							playReloadAnimation(self, self:TranslateActivity(PICK(my.AnimTbl_WeaponReload)))
 						-- NOT controlled by a player...
 						else
 							-- NPC is hidden, so attempt to crouch reload
-							if eneValid and self:DoCoverTrace(myPos + self:OBBCenter(), ene:EyePos(), false, {SetLastHiddenTime = true}) then
+							if eneValid and my.DoCoverTrace(self, myPos + self:OBBCenter(), ene:EyePos(), false, {SetLastHiddenTime = true}) then
 								-- if It does NOT have a cover reload animation, then just play the regular standing reload animation
-								if !playReloadAnimation(self, self:TranslateActivity(PICK(selfData.AnimTbl_WeaponReloadCovered))) then
-									playReloadAnimation(self, self:TranslateActivity(PICK(selfData.AnimTbl_WeaponReload)))
+								if !playReloadAnimation(self, self:TranslateActivity(PICK(my.AnimTbl_WeaponReloadCovered))) then
+									playReloadAnimation(self, self:TranslateActivity(PICK(my.AnimTbl_WeaponReload)))
 								end
 							-- NPC is NOT hidden...
 							else
 								-- Under certain situations, simply do standing reload without running to a hiding spot
-								if !selfData.Weapon_FindCoverOnReload or selfData.IsGuard or selfData.IsFollowing or !eneValid or selfData.MovementType == VJ_MOVETYPE_STATIONARY or eneData.Distance < 650 then
-									playReloadAnimation(self, self:TranslateActivity(PICK(selfData.AnimTbl_WeaponReload)))
+								if !my.Weapon_FindCoverOnReload or my.IsGuard or my.IsFollowing or !eneValid or my.MovementType == VJ_MOVETYPE_STATIONARY or eneData.Distance < 650 then
+									playReloadAnimation(self, self:TranslateActivity(PICK(my.AnimTbl_WeaponReload)))
 								else -- If all is good, then run to a hiding spot and reload!
 									local schedule = vj_ai_schedule.New("SCHEDULE_COVER_RELOAD")
 									schedule:EngTask("TASK_FIND_COVER_FROM_ENEMY", 0)
 									schedule:EngTask("TASK_RUN_PATH", 0)
 									schedule:EngTask("TASK_WAIT_FOR_MOVEMENT", 0)
 									schedule.RunCode_OnFinish = function()
-										if self:GetWeaponState() == VJ.WEP_STATE_RELOADING then
+										local my2 = fGetTable(self)
+										if my2.GetWeaponState(self) == VJ.WEP_STATE_RELOADING then
 											-- If the current situation isn't favorable, then abandon the current reload, and try again!
-											if self.AttackType or (IsValid(fGetEnemy(self)) and eneData.Distance <= self.Weapon_RetreatDistance) then
-												self:SetWeaponState()
+											if my2.AttackType or (IsValid(fGetEnemy(self)) and eneData.Distance <= my2.Weapon_RetreatDistance) then
+												my2.SetWeaponState(self)
 												//timer.Remove("wep_reload_reset" .. self:EntIndex()) -- Remove the timer to make sure it doesn't set reloading to false at a random time (later on)
 											else -- Our hiding spot is good, so reload!
-												playReloadAnimation(self, self:TranslateActivity(PICK(self.AnimTbl_WeaponReload)))
+												playReloadAnimation(self, self:TranslateActivity(PICK(my2.AnimTbl_WeaponReload)))
 											end
 										end
 									end
@@ -2433,7 +2438,7 @@ function ENT:Think()
 				eneData.Visible = eneIsVisible
 				eneData.Distance = eneDist
 				eneData.DistanceNearest = eneDistNear
-				local firingWep = selfData.WeaponAttackState and selfData.WeaponAttackState >= VJ.WEP_ATTACK_STATE_FIRE
+				local firingWep = my.WeaponAttackState and my.WeaponAttackState >= VJ.WEP_ATTACK_STATE_FIRE
 				if eneIsVisible then
 					if eneDist < self:GetMaxLookDistance() and self:IsInViewCone(enePos) then
 						eneData.VisibleTime = curTime
@@ -2441,107 +2446,108 @@ function ENT:Think()
 						eneData.VisiblePos = eneData.VisiblePosReal
 						eneData.VisiblePosReal = ene:EyePos() -- Use EyePos because "Visible" uses it to run the trace in the engine! | For origin, use "self:GetEnemyLastSeenPos()"
 					end
-					if firingWep then self:PlaySoundSystem("Suppressing") end
-				elseif firingWep and (selfData.WeaponAttackState != VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE or !selfData.Weapon_BreakableAimPos) then
-					selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
+					if firingWep then my.PlaySoundSystem(self, "Suppressing") end
+				elseif firingWep and (my.WeaponAttackState != VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE or !my.Weapon_BreakableAimPos) then
+					my.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
 				end
 
 				-- Call for help
-				if selfData.CallForHelp and curTime > selfData.NextCallForHelpT and !selfData.AttackType then
-					self:Allies_CallHelp(selfData.CallForHelpDistance)
-					selfData.NextCallForHelpT = curTime + selfData.CallForHelpCooldown
+				if my.CallForHelp and curTime > my.NextCallForHelpT and !my.AttackType then
+					my.Allies_CallHelp(self, my.CallForHelpDistance)
+					my.NextCallForHelpT = curTime + my.CallForHelpCooldown
 				end
 				
-				self:UpdatePoseParamTracking()
+				my.UpdatePoseParamTracking(self)
 				
 				-- Attacks
-				if !selfData.PauseAttacks and !selfData.Flinching and !selfData.FollowData.StopAct and curTime > selfData.NextDoAnyAttackT and self:GetState() != VJ_STATE_ONLY_ANIMATION_NOATTACK and selfData.Behavior != VJ_BEHAVIOR_PASSIVE and selfData.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE then
+				if !my.PauseAttacks and !my.Flinching and !my.FollowData.StopAct and curTime > my.NextDoAnyAttackT and my.GetState(self) != VJ_STATE_ONLY_ANIMATION_NOATTACK and my.Behavior != VJ_BEHAVIOR_PASSIVE and my.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE then
 					-- Attack priority order: Custom --> Melee --> Grenade
-					local fOnThinkAttack = selfData.OnThinkAttack; if fOnThinkAttack then fOnThinkAttack(self, !!selfData.AttackType, ene) end
+					local fOnThinkAttack = my.OnThinkAttack; if fOnThinkAttack then fOnThinkAttack(self, !!my.AttackType, ene) end
 					local curWepValid = IsValid(curWep)
 					
 					-- Melee Attack
-					if selfData.HasMeleeAttack and selfData.IsAbleToMeleeAttack and !selfData.AttackType and (!curWepValid or !curWep.IsMeleeWeapon) and ((plyControlled and selfData.VJ_Controller:GetPlayer():KeyDown(IN_ATTACK)) or (!plyControlled and (eneDistNear < selfData.MeleeAttackDistance and eneIsVisible) and (self:GetHeadDirection():Dot((enePos - myPos):GetNormalized()) > math_cos(math_rad(selfData.MeleeAttackAngleRadius))))) and self:OnMeleeAttack("PreInit", ene) != true then
-						local seed = curTime; selfData.AttackSeed = seed
-						selfData.IsAbleToMeleeAttack = false
-						selfData.AttackType = VJ.ATTACK_TYPE_MELEE
-						selfData.AttackState = VJ.ATTACK_STATE_STARTED
-						selfData.AttackAnim = ACT_INVALID
-						selfData.AttackAnimDuration = 0
-						selfData.AttackAnimTime = 0
-						self:SetTurnTarget("Enemy") -- Always turn towards the enemy at the start
-						self:OnMeleeAttack("Init", ene)
-						self:PlaySoundSystem("BeforeMeleeAttack")
-						selfData.NextAlertSoundT = curTime + 0.4
-						if selfData.AnimTbl_MeleeAttack then
-							local anim, animDur, animType = self:PlayAnim(selfData.AnimTbl_MeleeAttack, false, 0, false)
+					if my.HasMeleeAttack and my.IsAbleToMeleeAttack and !my.AttackType and (!curWepValid or !curWep.IsMeleeWeapon) and ((plyControlled and my.VJ_Controller:GetPlayer():KeyDown(IN_ATTACK)) or (!plyControlled and (eneDistNear < my.MeleeAttackDistance and eneIsVisible) and (self:GetHeadDirection():Dot((enePos - myPos):GetNormalized()) > math_cos(math_rad(my.MeleeAttackAngleRadius))))) and my.OnMeleeAttack(self, "PreInit", ene) != true then
+						local seed = curTime; my.AttackSeed = seed
+						my.IsAbleToMeleeAttack = false
+						my.AttackType = VJ.ATTACK_TYPE_MELEE
+						my.AttackState = VJ.ATTACK_STATE_STARTED
+						my.AttackAnim = ACT_INVALID
+						my.AttackAnimDuration = 0
+						my.AttackAnimTime = 0
+						my.SetTurnTarget(self, "Enemy") -- Always turn towards the enemy at the start
+						my.OnMeleeAttack(self, "Init", ene)
+						my.PlaySoundSystem(self, "BeforeMeleeAttack")
+						my.NextAlertSoundT = curTime + 0.4
+						if my.AnimTbl_MeleeAttack then
+							local anim, animDur, animType = my.PlayAnim(self, my.AnimTbl_MeleeAttack, false, 0, false)
 							if anim != ACT_INVALID then
-								selfData.AttackAnim = anim
-								selfData.AttackAnimDuration = animDur - (selfData.MeleeAttackAnimationDecreaseLengthAmount / selfData.AnimPlaybackRate)
+								my.AttackAnim = anim
+								my.AttackAnimDuration = animDur - (my.MeleeAttackAnimationDecreaseLengthAmount / my.AnimPlaybackRate)
 								if animType != VJ.ANIM_TYPE_GESTURE then -- Allow things like chasing to continue for gestures
-									selfData.AttackAnimTime = curTime + selfData.AttackAnimDuration
+									my.AttackAnimTime = curTime + my.AttackAnimDuration
 								end
 							end
 						end
-						if !selfData.TimeUntilMeleeAttackDamage then
+						if !my.TimeUntilMeleeAttackDamage then
 							attackTimers[VJ.ATTACK_TYPE_MELEE](self)
 						else -- NOT event based...
-							timer.Create("attack_melee_start" .. self:EntIndex(), selfData.TimeUntilMeleeAttackDamage / selfData.AnimPlaybackRate, selfData.MeleeAttackReps, function() if selfData.AttackSeed == seed then self:ExecuteMeleeAttack() end end)
-							if selfData.MeleeAttackExtraTimers then
-								for k, t in ipairs(selfData.MeleeAttackExtraTimers) do
-									self:AddExtraAttackTimer("attack_melee_start" .. curTime + k, t, function() if selfData.AttackSeed == seed then self:ExecuteMeleeAttack() end end)
+							timer.Create("attack_melee_start" .. self:EntIndex(), my.TimeUntilMeleeAttackDamage / my.AnimPlaybackRate, my.MeleeAttackReps, function() local my2 = fGetTable(self); if my2.AttackSeed == seed then my2.ExecuteMeleeAttack(self) end end)
+							if my.MeleeAttackExtraTimers then
+								for k, t in ipairs(my.MeleeAttackExtraTimers) do
+									my.AddExtraAttackTimer(self, "attack_melee_start" .. curTime + k, t, function() local my2 = fGetTable(self); if my2.AttackSeed == seed then my2.ExecuteMeleeAttack(self) end end)
 								end
 							end
 						end
-						self:OnMeleeAttack("PostInit", ene)
+						my.OnMeleeAttack(self, "PostInit", ene)
 					end
 					
 					-- Grenade attack
-					if selfData.HasGrenadeAttack and curTime > selfData.NextThrowGrenadeT and curTime > selfData.TakingCoverT and self:GetWeaponState() != VJ.WEP_STATE_RELOADING and !self:IsBusy("Activities") then
+					if my.HasGrenadeAttack and curTime > my.NextThrowGrenadeT and curTime > my.TakingCoverT and my.GetWeaponState(self) != VJ.WEP_STATE_RELOADING and !my.IsBusy(self, "Activities") then
 						if plyControlled then
-							if selfData.VJ_Controller:GetPlayer():KeyDown(IN_JUMP) then
-								self:GrenadeAttack()
-								selfData.NextThrowGrenadeT = curTime + self:GetAttackTimer(selfData.NextGrenadeAttackTime)
+							if my.VJ_Controller:GetPlayer():KeyDown(IN_JUMP) then
+								my.GrenadeAttack(self)
+								my.NextThrowGrenadeT = curTime + my.GetAttackTimer(self, my.NextGrenadeAttackTime)
 							end
 						else
-							local chance = selfData.GrenadeAttackChance
+							local chance = my.GrenadeAttackChance
 							-- If chance is above 4, then half it by 2 if the enemy is a tank OR not visible
-							if math.random(1, (chance > 3 and (ene.IsVJBaseSNPC_Tank or !eneIsVisible) and math.floor(chance / 2)) or chance) == 1 and eneDist < selfData.GrenadeAttackMaxDistance and eneDist > selfData.GrenadeAttackMinDistance then
-								self:GrenadeAttack()
+							if math.random(1, (chance > 3 and (ene.IsVJBaseSNPC_Tank or !eneIsVisible) and math.floor(chance / 2)) or chance) == 1 and eneDist < my.GrenadeAttackMaxDistance and eneDist > my.GrenadeAttackMinDistance then
+								my.GrenadeAttack(self)
 							end
-							selfData.NextThrowGrenadeT = curTime + self:GetAttackTimer(selfData.NextGrenadeAttackTime)
+							my.NextThrowGrenadeT = curTime + my.GetAttackTimer(self, my.NextGrenadeAttackTime)
 						end
 					end
 				end
 			else -- No Enemy
-				selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
-				if !selfData.Alerted and selfData.UpdatedPoseParam and !plyControlled then
+				my.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
+				if !my.Alerted and my.UpdatedPoseParam and !plyControlled then
 					self:ClearPoseParameters()
-					selfData.UpdatedPoseParam = false
+					my.UpdatedPoseParam = false
 				end
 				eneData.Target = NULL
 				eneData.TimeAcquired = 0
 			end
 			
 			-- Guarding Behavior
-			if selfData.IsGuard and !selfData.IsFollowing and !selfData.IsVJBaseSNPC_Tank then
-				local guardData = selfData.GuardData
+			if my.IsGuard and !my.IsFollowing and !my.IsVJBaseSNPC_Tank then
+				local guardData = my.GuardData
 				if !guardData.Position then -- If we don't have a position, then set it!
 					guardData.Position = myPos
 					guardData.Direction = myPos + self:GetForward() * 51
 				end
 				-- If it's far from the guarding position, then go there!
-				if !self:IsMoving() and !self:IsBusy("Activities") then
+				if !self:IsMoving() and !my.IsBusy(self, "Activities") then
 					local dist = myPos:Distance(guardData.Position) -- Distance to the guard position
 					if dist > 50 then
 						self:SetLastPosition(guardData.Position)
-						self:SCHEDULE_GOTO_POSITION(dist <= 800 and "TASK_WALK_PATH" or "TASK_RUN_PATH", function(x)
+						my.SCHEDULE_GOTO_POSITION(self, dist <= 800 and "TASK_WALK_PATH" or "TASK_RUN_PATH", function(x)
 							x.CanShootWhenMoving = true
 							x.TurnData = {Type = VJ.FACE_ENEMY}
 							x.RunCode_OnFinish = function()
-								if !self:IsMoving() and !self:IsBusy("Activities") and selfData.IsGuard and guardData.Position then
+								local my2 = fGetTable(self)
+								if !self:IsMoving() and !my2.IsBusy(self, "Activities") and my2.IsGuard and guardData.Position then
 									self:SetLastPosition(guardData.Direction)
-									self:SCHEDULE_FACE("TASK_FACE_LASTPOSITION")
+									my2.SCHEDULE_FACE(self, "TASK_FACE_LASTPOSITION")
 								end
 							end
 						end)
@@ -2549,19 +2555,14 @@ function ENT:Think()
 				end
 			end
 		end
-		-- Handle the unique movement system for player models
-		if selfData.UsePoseParameterMovement and selfData.MovementType == VJ_MOVETYPE_GROUND then
+		-- Handle the unique movement system for player models | Reset the pose parameters to 0 when not moving, otherwise it will run in place!
+		if my.UsePoseParameterMovement and my.MovementType == VJ_MOVETYPE_GROUND then
 			local moveDir = VJ.GetMoveDirection(self, true)
-			if moveDir then
-				fSetPoseParameter(self, "move_x", moveDir.x)
-				fSetPoseParameter(self, "move_y", moveDir.y)
-			else -- I am not moving, reset the pose parameters, otherwise I will run in place!
-				fSetPoseParameter(self, "move_x", 0)
-				fSetPoseParameter(self, "move_y", 0)
-			end
+			fSetPoseParameter(self, "move_x", moveDir and moveDir.x or 0)
+			fSetPoseParameter(self, "move_y", moveDir and moveDir.y or 0)
 		end
 	else -- AI Not enabled
-		selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
+		my.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
 	end
 	
 	//if aiEnabled then
@@ -2583,27 +2584,27 @@ function ENT:Think()
 end
 
 function ENT:ExecuteMeleeAttack()
-	local selfData = fGetTable(self)
-	if selfData.Dead or selfData.PauseAttacks or selfData.Flinching or selfData.AttackType == VJ.ATTACK_TYPE_GRENADE or (selfData.MeleeAttackStopOnHit and selfData.AttackState == VJ.ATTACK_STATE_EXECUTED_HIT) then return end
-	local skip = self:OnMeleeAttackExecute("Init")
+	local my = fGetTable(self)
+	if my.Dead or my.PauseAttacks or my.Flinching or my.AttackType == VJ.ATTACK_TYPE_GRENADE or (my.MeleeAttackStopOnHit and my.AttackState == VJ.ATTACK_STATE_EXECUTED_HIT) then return end
+	local skip = my.OnMeleeAttackExecute(self, "Init")
 	local hitRegistered = false
 	if !skip then
 	local myPos = fGetPos(self)
 	local myClass = fGetClass(self)
-		for _, ent in ipairs(ents.FindInSphere(self:MeleeAttackTraceOrigin(), selfData.MeleeAttackDamageDistance)) do
+		for _, ent in ipairs(ents.FindInSphere(my.MeleeAttackTraceOrigin(self), my.MeleeAttackDamageDistance)) do
 			if ent == self or fGetClass(ent) == myClass or (ent.IsVJBaseBullseye and ent.VJ_Controlled) then continue end
 			if ent:IsPlayer() and (ent.VJ_Controlling or !ent:Alive() or VJ_CVAR_IGNOREPLAYERS) then continue end
-			if ((ent.VJ_ID_Living and self:Disposition(ent) != D_LI) or ent.VJ_ID_Attackable or ent.VJ_ID_Destructible) and self:MeleeAttackTraceDirection():Dot((Vector(fGetPos(ent).x, fGetPos(ent).y, 0) - Vector(myPos.x, myPos.y, 0)):GetNormalized()) > math_cos(math_rad(selfData.MeleeAttackDamageAngleRadius)) then
+			if ((ent.VJ_ID_Living and self:Disposition(ent) != D_LI) or ent.VJ_ID_Attackable or ent.VJ_ID_Destructible) and my.MeleeAttackTraceDirection(self):Dot((Vector(fGetPos(ent).x, fGetPos(ent).y, 0) - Vector(myPos.x, myPos.y, 0)):GetNormalized()) > math_cos(math_rad(my.MeleeAttackDamageAngleRadius)) then
 				local isProp = ent.VJ_ID_Attackable
-				if self:OnMeleeAttackExecute("PreDamage", ent, isProp) == true then continue end
-				local dmgAmount = self:ScaleByDifficulty(selfData.MeleeAttackDamage)
+				if my.OnMeleeAttackExecute(self, "PreDamage", ent, isProp) == true then continue end
+				local dmgAmount = my.ScaleByDifficulty(self, my.MeleeAttackDamage)
 				-- Knockback (Don't push things like doors, trains, elevators as it will make them fly when activated)
-				if selfData.HasMeleeAttackKnockBack and ent:GetMoveType() != MOVETYPE_PUSH and ent.MovementType != VJ_MOVETYPE_STATIONARY and (!ent.VJ_ID_Boss or ent.IsVJBaseSNPC_Tank) then
+				if my.HasMeleeAttackKnockBack and ent:GetMoveType() != MOVETYPE_PUSH and ent.MovementType != VJ_MOVETYPE_STATIONARY and (!ent.VJ_ID_Boss or ent.IsVJBaseSNPC_Tank) then
 					local isNextBot = ent:IsNextBot()
 					if !isNextBot then
 						ent:SetGroundEntity(NULL)
 					end
-					local vel = self:MeleeAttackKnockbackVelocity(ent)
+					local vel = my.MeleeAttackKnockbackVelocity(self, ent)
 					ent:SetVelocity(vel)
 					if isNextBot then
 						ent.loco:Approach(vel, 1)
@@ -2612,10 +2613,10 @@ function ENT:ExecuteMeleeAttack()
 					end
 				end
 				-- Apply actual damage
-				if !selfData.DisableDefaultMeleeAttackDamageCode then
+				if !my.DisableDefaultMeleeAttackDamageCode then
 					local applyDmg = DamageInfo()
 					applyDmg:SetDamage(dmgAmount)
-					applyDmg:SetDamageType(selfData.MeleeAttackDamageType)
+					applyDmg:SetDamageType(my.MeleeAttackDamageType)
 					if ent.VJ_ID_Living then applyDmg:SetDamageForce(self:GetForward() * ((applyDmg:GetDamage() + 100) * 70)) end
 					applyDmg:SetInflictor(self)
 					applyDmg:SetAttacker(self)
@@ -2627,24 +2628,24 @@ function ENT:ExecuteMeleeAttack()
 				end
 				if !isProp then -- Only for non-props...
 					hitRegistered = true
-					if selfData.MeleeAttackStopOnHit then break end
+					if my.MeleeAttackStopOnHit then break end
 				end
 			end
 		end
 	end
-	if selfData.AttackState < VJ.ATTACK_STATE_EXECUTED then
-		selfData.AttackState = VJ.ATTACK_STATE_EXECUTED
-		if selfData.TimeUntilMeleeAttackDamage then
+	if my.AttackState < VJ.ATTACK_STATE_EXECUTED then
+		my.AttackState = VJ.ATTACK_STATE_EXECUTED
+		if my.TimeUntilMeleeAttackDamage then
 			attackTimers[VJ.ATTACK_TYPE_MELEE](self)
 		end
 	end
 	if !skip then
 		if hitRegistered then
-			self:PlaySoundSystem("MeleeAttack")
-			selfData.AttackState = VJ.ATTACK_STATE_EXECUTED_HIT
+			my.PlaySoundSystem(self, "MeleeAttack")
+			my.AttackState = VJ.ATTACK_STATE_EXECUTED_HIT
 		else
-			self:OnMeleeAttackExecute("Miss")
-			self:PlaySoundSystem("MeleeAttackMiss")
+			my.OnMeleeAttackExecute(self, "Miss")
+			my.PlaySoundSystem(self, "MeleeAttackMiss")
 		end
 	end
 end
@@ -2836,9 +2837,8 @@ function ENT:ExecuteGrenadeAttack(customEnt, disableOwner, landDir)
 		landingPos = self:GetEnemyLastKnownPos()
 		//if self.GrenadeAttackAnimationFaceEnemy then self:SetTurnTarget("Enemy") end
 	elseif landDir == "EnemyLastVis" then -- Use enemy's last visible position
-		local eneData = self.EnemyData
-		landingPos = eneData.VisiblePos
-		//self:SetTurnTarget(eneData.VisiblePos, self.AttackAnimDuration - self.GrenadeAttackThrowTime)
+		landingPos = self.EnemyData.VisiblePos
+		//self:SetTurnTarget(self.EnemyData.VisiblePos, self.AttackAnimDuration - self.GrenadeAttackThrowTime)
 	elseif isvector(landDir) then -- Use given vector's position
 		landingPos = landDir
 	else -- Find a best random position | Includes "FindBest"
@@ -2947,26 +2947,26 @@ local sdBitMortar = bit.bor(SOUND_DANGER, SOUND_CONTEXT_MORTAR) ---> Combine mor
 	- BEST USE: Sounds that should scare the owner's allies
 -----------------------------------------------------------]]
 function ENT:CheckForDangers()
-	local selfData = fGetTable(self)
-	if !selfData.CanDetectDangers or selfData.AttackType == VJ.ATTACK_TYPE_GRENADE or selfData.NextDangerDetectionT > CurTime() then return end
+	local my = fGetTable(self)
+	if !my.CanDetectDangers or my.AttackType == VJ.ATTACK_TYPE_GRENADE or my.NextDangerDetectionT > CurTime() then return end
 	local regDangerDetected; -- A regular non-grenade danger has been found (This is done to make sure grenades take priority over other dangers!)
-	for _, ent in ipairs(ents.FindInSphere(fGetPos(self), selfData.DangerDetectionDistance)) do
+	for _, ent in ipairs(ents.FindInSphere(fGetPos(self), my.DangerDetectionDistance)) do
 		if (ent.VJ_ID_Danger or ent.VJ_ID_Grenade) and self:Visible(ent) then
 			local owner = ent:GetOwner()
 			if !(IsValid(owner) and owner.IsVJBaseSNPC and ((fGetClass(self) == fGetClass(owner)) or (self:Disposition(owner) == D_LI))) then
 				if ent.VJ_ID_Danger then regDangerDetected = ent continue end -- If it's a regular danger then just skip it for now
-				local funcCustom = selfData.OnDangerDetected; if funcCustom and funcCustom(self, VJ.DANGER_TYPE_GRENADE, ent) then continue end
+				local funcCustom = my.OnDangerDetected; if funcCustom and funcCustom(self, VJ.DANGER_TYPE_GRENADE, ent) then continue end
 				local curTime = CurTime()
-				self:PlaySoundSystem("GrenadeSight")
-				selfData.NextDangerDetectionT = curTime + 4
-				selfData.TakingCoverT = curTime + 4
+				my.PlaySoundSystem(self, "GrenadeSight")
+				my.NextDangerDetectionT = curTime + 4
+				my.TakingCoverT = curTime + 4
 				-- First attempt to throw the grenade away or at the enemy!
-				if selfData.CanRedirectGrenades and selfData.HasGrenadeAttack and ent.VJ_ID_Grabbable and !ent.VJ_ST_Grabbed and ent:GetVelocity():Length() < 400 and VJ.GetNearestDistance(self, ent) < 100 and self:GrenadeAttack(ent, true) then
-					selfData.NextGrenadeAttackSoundT = curTime + 3
+				if my.CanRedirectGrenades and my.HasGrenadeAttack and ent.VJ_ID_Grabbable and !ent.VJ_ST_Grabbed and ent:GetVelocity():Length() < 400 and VJ.GetNearestDistance(self, ent) < 100 and my.GrenadeAttack(self, ent, true) then
+					my.NextGrenadeAttackSoundT = curTime + 3
 					return
 				end
 				-- Was not able to throw away the grenade, so take cover instead!
-				self:SCHEDULE_COVER_ORIGIN("TASK_RUN_PATH", function(x)
+				my.SCHEDULE_COVER_ORIGIN(self, "TASK_RUN_PATH", function(x)
 					x.CanShootWhenMoving = true
 					x.TurnData = {Type = VJ.FACE_ENEMY}
 				end)
@@ -2975,12 +2975,12 @@ function ENT:CheckForDangers()
 		end
 	end
 	if regDangerDetected or fHasCondition(self, COND_HEAR_DANGER) or fHasCondition(self, COND_HEAR_PHYSICS_DANGER) or fHasCondition(self, COND_HEAR_MOVE_AWAY) then
-		local funcCustom = selfData.OnDangerDetected; if funcCustom and funcCustom(self, regDangerDetected and VJ.DANGER_TYPE_ENTITY or VJ.DANGER_TYPE_HINT, regDangerDetected) then return end
-		self:PlaySoundSystem("DangerSight")
+		local funcCustom = my.OnDangerDetected; if funcCustom and funcCustom(self, regDangerDetected and VJ.DANGER_TYPE_ENTITY or VJ.DANGER_TYPE_HINT, regDangerDetected) then return end
+		my.PlaySoundSystem(self, "DangerSight")
 		local curTime = CurTime()
-		selfData.NextDangerDetectionT = curTime + 4
-		selfData.TakingCoverT = curTime + 4
-		self:SCHEDULE_COVER_ORIGIN("TASK_RUN_PATH", function(x)
+		my.NextDangerDetectionT = curTime + 4
+		my.TakingCoverT = curTime + 4
+		my.SCHEDULE_COVER_ORIGIN(self, "TASK_RUN_PATH", function(x)
 			x.CanShootWhenMoving = true
 			x.TurnData = {Type = VJ.FACE_ENEMY}
 		end)
@@ -2990,18 +2990,18 @@ end
 
 function ENT:StopAttacks(checkTimers)
 	if !self:Alive() then return end
-	local selfData = fGetTable(self)
-	if selfData.VJ_DEBUG and GetConVar("vj_npc_debug_attack"):GetInt() == 1 then VJ.DEBUG_Print(self, "StopAttacks", "Attack type = " .. selfData.AttackType) end
+	local my = fGetTable(self)
+	if my.VJ_DEBUG and GetConVar("vj_npc_debug_attack"):GetInt() == 1 then VJ.DEBUG_Print(self, "StopAttacks", "Attack type = " .. my.AttackType) end
 	
-	if checkTimers and selfData.AttackType == VJ.ATTACK_TYPE_MELEE and selfData.AttackState < VJ.ATTACK_STATE_EXECUTED then
+	if checkTimers and my.AttackType == VJ.ATTACK_TYPE_MELEE and my.AttackState < VJ.ATTACK_STATE_EXECUTED then
 		attackTimers[VJ.ATTACK_TYPE_MELEE](self, true)
 	end
 	
-	selfData.AttackType = VJ.ATTACK_TYPE_NONE
-	selfData.AttackState = VJ.ATTACK_STATE_DONE
-	selfData.AttackSeed = 0
+	my.AttackType = VJ.ATTACK_TYPE_NONE
+	my.AttackState = VJ.ATTACK_STATE_DONE
+	my.AttackSeed = 0
 	
-	self:MaintainAlertBehavior()
+	my.MaintainAlertBehavior(self)
 end
 
 local function math_angDif(diff)
@@ -3010,11 +3010,11 @@ local function math_angDif(diff)
 end
 --
 function ENT:UpdatePoseParamTracking(resetPoses)
-	local selfData = fGetTable(self)
-	if !selfData.HasPoseParameterLooking or (!selfData.VJ_Controlled and (!selfData.WeaponAttackState or (!selfData.EnemyData.Visible and selfData.WeaponAttackState < VJ.WEP_ATTACK_STATE_FIRE))) then return end
+	local my = fGetTable(self)
+	if !my.HasPoseParameterLooking or (!my.VJ_Controlled and (!my.WeaponAttackState or (!my.EnemyData.Visible and my.WeaponAttackState < VJ.WEP_ATTACK_STATE_FIRE))) then return end
 	//VJ.GetPoseParameters(self)
-	local names = selfData.PoseParameterLooking_Names
-	local funcCustom = selfData.OnUpdatePoseParamTracking
+	local names = my.PoseParameterLooking_Names
+	local funcCustom = my.OnUpdatePoseParamTracking
 	if !funcCustom and !names.pitch[1] and !names.yaw[1] and !names.roll[1] then
 		return -- This NPC has no pose parameters to track, skip!
 	end
@@ -3023,20 +3023,20 @@ function ENT:UpdatePoseParamTracking(resetPoses)
 	if !resetPoses and IsValid(ene) then
 		local myEyePos = self:EyePos()
 		local myAng = self:GetAngles()
-		local eneAng = self:GetAimPosition(ene, myEyePos)
+		local eneAng = my.GetAimPosition(self, ene, myEyePos)
 		eneAng:Sub(myEyePos)
 		eneAng = eneAng:Angle()
 		newPitch = math_angDif(eneAng.p - myAng.p)
-		if selfData.PoseParameterLooking_InvertPitch then newPitch = -newPitch end
+		if my.PoseParameterLooking_InvertPitch then newPitch = -newPitch end
 		newYaw = math_angDif(eneAng.y - myAng.y)
-		if selfData.PoseParameterLooking_InvertYaw then newYaw = -newYaw end
+		if my.PoseParameterLooking_InvertYaw then newYaw = -newYaw end
 		newRoll = math_angDif(eneAng.z - myAng.z)
-		if selfData.PoseParameterLooking_InvertRoll then newRoll = -newRoll end
-	elseif !selfData.PoseParameterLooking_CanReset then
+		if my.PoseParameterLooking_InvertRoll then newRoll = -newRoll end
+	elseif !my.PoseParameterLooking_CanReset then
 		return -- Should it reset its pose parameters if there is no enemies?
 	end
-	if funcCustom then funcCustom(self, newPitch, newYaw, newRoll); names = selfData.PoseParameterLooking_Names end
-	local speed = selfData.PoseParameterLooking_TurningSpeed
+	if funcCustom then funcCustom(self, newPitch, newYaw, newRoll); names = my.PoseParameterLooking_Names end
+	local speed = my.PoseParameterLooking_TurningSpeed
 	local namesPitch = names.pitch
 	local namesYaw = names.yaw
 	local namesRoll = names.roll
@@ -3055,7 +3055,7 @@ function ENT:UpdatePoseParamTracking(resetPoses)
 		local current = fGetPoseParameter(self, pose)
 		if current != newRoll then fSetPoseParameter(self, pose, math_angApproach(current, newRoll, speed)) end
 	end
-	selfData.UpdatedPoseParam = true
+	my.UpdatedPoseParam = true
 end
 
 --[[---------------------------------------------------------
@@ -3066,28 +3066,28 @@ end
 		- Boolean, Whether or not it can fire its active weapon
 -----------------------------------------------------------]]
 function ENT:CanFireWeapon(checkDist, checkDistOnly)
-	local selfData = fGetTable(self)
-	if selfData.OnWeaponCanFire(self) == false then return false end
-	local curWep = selfData.WeaponEntity
-	if selfData.PauseAttacks or !IsValid(curWep) or self:GetWeaponState() != VJ.WEP_STATE_READY then return false end
+	local my = fGetTable(self)
+	if my.OnWeaponCanFire(self) == false then return false end
+	local curWep = my.WeaponEntity
+	if my.PauseAttacks or !IsValid(curWep) or my.GetWeaponState(self) != VJ.WEP_STATE_READY then return false end
 	
-	if selfData.VJ_Controlled then
-		return checkDistOnly or (!selfData.AttackType and !self:IsBusy("Activities"))
+	if my.VJ_Controlled then
+		return checkDistOnly or (!my.AttackType and !my.IsBusy(self, "Activities"))
 	end
 	
 	local hasDist = false
-	if checkDist and CurTime() > selfData.NextWeaponAttackT then
-		local enemyDist = selfData.EnemyData.Distance
+	if checkDist and CurTime() > my.NextWeaponAttackT then
+		local enemyDist = my.EnemyData.Distance
 		if curWep.IsMeleeWeapon then -- Melee weapons skip distance check if attack animation is playing
-			hasDist = VJ.IsCurrentAnim(self, selfData.WeaponAttackAnim) or enemyDist < selfData.Weapon_MaxDistance
+			hasDist = VJ.IsCurrentAnim(self, my.WeaponAttackAnim) or enemyDist < my.Weapon_MaxDistance
 		else
-			hasDist = enemyDist < selfData.Weapon_MaxDistance and enemyDist > selfData.Weapon_MinDistance
+			hasDist = enemyDist < my.Weapon_MaxDistance and enemyDist > my.Weapon_MinDistance
 		end
 	end
 	if checkDistOnly then
 		return hasDist
 	end
-	return (!checkDist or hasDist) and !selfData.AttackType and !self:IsBusy("Activities")
+	return (!checkDist or hasDist) and !my.AttackType and !my.IsBusy(self, "Activities")
 end
 
 local schedule_yield_player = vj_ai_schedule.New("SCHEDULE_YIELD_PLAYER")
@@ -3099,27 +3099,27 @@ local schedule_yield_player = vj_ai_schedule.New("SCHEDULE_YIELD_PLAYER")
 local bitsDanger = bit.bor(SOUND_BULLET_IMPACT, SOUND_COMBAT, SOUND_WORLD, SOUND_DANGER) // SOUND_PLAYER, SOUND_PLAYER_VEHICLE
 --
 function ENT:SelectSchedule()
-	local selfData = fGetTable(self)
-	selfData.Weapon_BreakableAimPos = nil
-	if selfData.VJ_Controlled or selfData.Dead then return end
+	local my = fGetTable(self)
+	my.Weapon_BreakableAimPos = nil
+	if my.VJ_Controlled or my.Dead then return end
 	
 	local curTime = CurTime()
 	local ene = fGetEnemy(self)
 	local eneValid = IsValid(ene)
-	self:PlayIdleSound(eneValid)
+	my.PlayIdleSound(self, eneValid)
 
 	---------= Idle Behavior =---------
 	if !eneValid then
-		if selfData.AttackType != VJ.ATTACK_TYPE_GRENADE then
-			self:MaintainIdleBehavior()
+		if my.AttackType != VJ.ATTACK_TYPE_GRENADE then
+			my.MaintainIdleBehavior(self)
 		end
-		if !selfData.Alerted then
-			selfData.TakingCoverT = 0
+		if !my.Alerted then
+			my.TakingCoverT = 0
 		end
-		selfData.Weapon_UnarmedBehavior_Active = false
+		my.Weapon_UnarmedBehavior_Active = false
 		
 		-- Investigation: Conditions // fHasCondition(self, COND_HEAR_PLAYER)
-		if selfData.CanInvestigate and (fHasCondition(self, COND_HEAR_BULLET_IMPACT) or fHasCondition(self, COND_HEAR_COMBAT) or fHasCondition(self, COND_HEAR_WORLD) or fHasCondition(self, COND_HEAR_DANGER)) and selfData.NextInvestigationMove < curTime and selfData.TakingCoverT < curTime and !self:IsBusy() then
+		if my.CanInvestigate and (fHasCondition(self, COND_HEAR_BULLET_IMPACT) or fHasCondition(self, COND_HEAR_COMBAT) or fHasCondition(self, COND_HEAR_WORLD) or fHasCondition(self, COND_HEAR_DANGER)) and my.NextInvestigationMove < curTime and my.TakingCoverT < curTime and !my.IsBusy(self) then
 			local sdSrc = self:GetBestSoundHint(bitsDanger)
 			if sdSrc then
 				//PrintTable(sdSrc)
@@ -3141,19 +3141,19 @@ function ENT:SelectSchedule()
 				//	end
 				//end
 				if allowed then
-					self:DoReadyAlert()
+					my.DoReadyAlert(self)
 					self:StopMoving()
 					self:SetLastPosition(sdSrc.origin)
-					self:SCHEDULE_FACE("TASK_FACE_LASTPOSITION")
+					my.SCHEDULE_FACE(self, "TASK_FACE_LASTPOSITION")
 					-- Works but just faces the enemy that caused the hint instead of the sound's origin
 					//local sched = vj_ai_schedule.New("SCHEDULE_HEAR_SOUND")
 					//sched:EngTask("TASK_STORE_BESTSOUND_REACTORIGIN_IN_SAVEPOSITION", 0)
 					//sched:EngTask("TASK_STOP_MOVING", 0)
 					//sched:EngTask("TASK_FACE_SAVEPOSITION", 0)
 					//self:StartSchedule(sched)
-					self:OnInvestigate(sdOwner)
-					self:PlaySoundSystem("Investigate")
-					selfData.TakingCoverT = curTime + 1
+					my.OnInvestigate(self, sdOwner)
+					my.PlaySoundSystem(self, "Investigate")
+					my.TakingCoverT = curTime + 1
 				end
 			end
 		end
@@ -3161,65 +3161,65 @@ function ENT:SelectSchedule()
 	---------= Combat Behavior =---------
 	else
 		local wep = fGetActiveWeapon(self)
-		local eneData = selfData.EnemyData
+		local eneData = my.EnemyData
 		
 		-- Check for weapon validity
 		if !IsValid(wep) then
 			-- Scared behavior system
-			if selfData.Weapon_UnarmedBehavior then
-				if !self:IsBusy() and curTime > selfData.NextChaseTime then
-					selfData.Weapon_UnarmedBehavior_Active = true -- Tells the idle system to use the scared behavior animation
-					if !selfData.IsFollowing and eneData.Visible then
-						self:SCHEDULE_COVER_ENEMY("TASK_RUN_PATH")
+			if my.Weapon_UnarmedBehavior then
+				if !my.IsBusy(self) and curTime > my.NextChaseTime then
+					my.Weapon_UnarmedBehavior_Active = true -- Tells the idle system to use the scared behavior animation
+					if !my.IsFollowing and eneData.Visible then
+						my.SCHEDULE_COVER_ENEMY(self, "TASK_RUN_PATH")
 						return
 					end
 				end
 			-- If it doesn't do scared behavior, then make it chase the enemy if it can melee!
-			elseif selfData.HasMeleeAttack then
-				selfData.Weapon_UnarmedBehavior_Active = false -- In case it was scared, return it back to normal
-				selfData.NextDangerDetectionT = curTime + 4 -- Ignore dangers while chasing!
-				self:MaintainAlertBehavior()
+			elseif my.HasMeleeAttack then
+				my.Weapon_UnarmedBehavior_Active = false -- In case it was scared, return it back to normal
+				my.NextDangerDetectionT = curTime + 4 -- Ignore dangers while chasing!
+				my.MaintainAlertBehavior(self)
 				return
 			end
-			self:MaintainIdleBehavior(2)
+			my.MaintainIdleBehavior(self, 2)
 			//return -- Allow other behaviors like "COND_PLAYER_PUSHING", etc to run
 		else
-			selfData.Weapon_UnarmedBehavior_Active = false -- In case it was scared, return it back to normal
+			my.Weapon_UnarmedBehavior_Active = false -- In case it was scared, return it back to normal
 			
 			local enePos_Eye = ene:EyePos()
 			local myPos = fGetPos(self)
 			local myPosCentered = myPos + self:OBBCenter()
 			
 			-- Retreat from enemy if it's to close
-			if eneData.Distance <= selfData.Weapon_RetreatDistance and !wep.IsMeleeWeapon and curTime > selfData.TakingCoverT and curTime > selfData.NextChaseTime and !selfData.AttackType and !selfData.IsFollowing and ene.Behavior != VJ_BEHAVIOR_PASSIVE and !self:DoCoverTrace(myPosCentered, enePos_Eye) then
+			if eneData.Distance <= my.Weapon_RetreatDistance and !wep.IsMeleeWeapon and curTime > my.TakingCoverT and curTime > my.NextChaseTime and !my.AttackType and !my.IsFollowing and ene.Behavior != VJ_BEHAVIOR_PASSIVE and !my.DoCoverTrace(self, myPosCentered, enePos_Eye) then
 				local moveCheck = PICK(VJ.TraceDirections(self, "Quick", 200, true, false, 8, true))
 				if moveCheck then
 					self:SetLastPosition(moveCheck)
-					if self:GetWeaponState() == VJ.WEP_STATE_RELOADING then self:SetWeaponState() end
-					selfData.TakingCoverT = curTime + 2
-					self:SCHEDULE_GOTO_POSITION("TASK_RUN_PATH", function(x) x:EngTask("TASK_FACE_ENEMY", 0) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
+					if my.GetWeaponState(self) == VJ.WEP_STATE_RELOADING then my.SetWeaponState(self) end
+					my.TakingCoverT = curTime + 2
+					my.SCHEDULE_GOTO_POSITION(self, "TASK_RUN_PATH", function(x) x:EngTask("TASK_FACE_ENEMY", 0) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
 					goto goto_conditions
 				end
 			end
 			
-			if self:CanFireWeapon(false, false) and self:GetState() != VJ_STATE_ONLY_ANIMATION_NOATTACK then
+			if my.CanFireWeapon(self, false, false) and my.GetState(self) != VJ_STATE_ONLY_ANIMATION_NOATTACK then
 				-- Enemy too far away or not allowed to fire a weapon
-				if eneData.Distance > selfData.Weapon_MaxDistance or curTime < selfData.NextWeaponAttackT then
-					self:MaintainAlertBehavior()
-					selfData.AllowWeaponOcclusionDelay = false
+				if eneData.Distance > my.Weapon_MaxDistance or curTime < my.NextWeaponAttackT then
+					my.MaintainAlertBehavior(self)
+					my.AllowWeaponOcclusionDelay = false
 				-- Check if enemy is in sight, then continue...
-				elseif self:CanFireWeapon(true, true) then
-					local trEyeCovered, trEye = self:DoCoverTrace(self:EyePos(), enePos_Eye, true)
+				elseif my.CanFireWeapon(self, true, true) then
+					local trEyeCovered, trEye = my.DoCoverTrace(self, self:EyePos(), enePos_Eye, true)
 					local trWepCovered, trWep, trWepEnt;
 					local breakableCover = false
 					-- Can I see the enemy from eyes?
 					if trEyeCovered then // or (!eneData.Visible)
-						if selfData.TakingCoverT > curTime then return end -- Do NOT interrupt when taking cover (such as "CombatDamageResponse")
-						if self:GetWeaponState() != VJ.WEP_STATE_RELOADING then
+						if my.TakingCoverT > curTime then return end -- Do NOT interrupt when taking cover (such as "CombatDamageResponse")
+						if my.GetWeaponState(self) != VJ.WEP_STATE_RELOADING then
 							local trEyeEnt = trEye.Entity
 							-- Check if its a breakable blocker that we can shoot and break
 							if IsValid(trEyeEnt) and wep.IsVJBaseWeapon and !wep.IsMeleeWeapon and !trEyeEnt.VJ_ID_Living and trEyeEnt.VJ_ID_Attackable and trEyeEnt:Health() > 0 and trEyeEnt:GetInternalVariable("m_takedamage") > 1 then
-								trWepCovered, trWep = self:DoCoverTrace(wep:GetBulletPos(), enePos_Eye, false)
+								trWepCovered, trWep = my.DoCoverTrace(self, wep:GetBulletPos(), enePos_Eye, false)
 								trWepEnt = trWep.Entity
 								if IsValid(trWepEnt) and !trWepEnt.VJ_ID_Living and trWepEnt.VJ_ID_Attackable and trWepEnt:Health() > 0 and trWepEnt:GetInternalVariable("m_takedamage") > 1 then
 									breakableCover = true
@@ -3227,20 +3227,20 @@ function ENT:SelectSchedule()
 								end
 							end
 							-- Wait when enemy is occluded
-							if selfData.Weapon_OcclusionDelay and selfData.WeaponAttackState != VJ.WEP_ATTACK_STATE_AIM_OCCLUSION and !wep.IsMeleeWeapon and selfData.AllowWeaponOcclusionDelay and (curTime - selfData.WeaponLastShotTime) <= 4.5 and eneData.Distance > selfData.Weapon_OcclusionDelayMinDist then
-								selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_AIM_OCCLUSION
-								self:MaintainIdleBehavior(2) -- Make it play idle stand (Which will turn into ACT_IDLE_ANGRY)
-								selfData.NextChaseTime = curTime + math.Rand(selfData.Weapon_OcclusionDelayTime.a, selfData.Weapon_OcclusionDelayTime.b)
+							if my.Weapon_OcclusionDelay and my.WeaponAttackState != VJ.WEP_ATTACK_STATE_AIM_OCCLUSION and !wep.IsMeleeWeapon and my.AllowWeaponOcclusionDelay and (curTime - my.WeaponLastShotTime) <= 4.5 and eneData.Distance > my.Weapon_OcclusionDelayMinDist then
+								my.WeaponAttackState = VJ.WEP_ATTACK_STATE_AIM_OCCLUSION
+								my.MaintainIdleBehavior(self, 2) -- Make it play idle stand (Which will turn into ACT_IDLE_ANGRY)
+								my.NextChaseTime = curTime + math.Rand(my.Weapon_OcclusionDelayTime.a, my.Weapon_OcclusionDelayTime.b)
 							-- I am hidden, so stand up in case I am crouching if I had detected to be in a hidden position and the enemy may be visible!
-							elseif curTime < selfData.LastHiddenZoneT and !self:DoCoverTrace(myPosCentered + self:GetUp() * 30, enePos_Eye + self:GetUp() * 30, true) then
-								self:MaintainIdleBehavior(2) -- Make it play idle stand (Which will turn into ACT_IDLE_ANGRY)
+							elseif curTime < my.LastHiddenZoneT and !my.DoCoverTrace(self, myPosCentered + self:GetUp() * 30, enePos_Eye + self:GetUp() * 30, true) then
+								my.MaintainIdleBehavior(self, 2) -- Make it play idle stand (Which will turn into ACT_IDLE_ANGRY)
 								goto goto_weapon
 							else
 								-- Everything failed, go after the enemy!
-								if selfData.WeaponAttackState and selfData.WeaponAttackState >= VJ.WEP_ATTACK_STATE_FIRE and selfData.CurrentScheduleName != "SCHEDULE_ALERT_CHASE" and selfData.CurrentScheduleName != "SCHEDULE_ALERT_CHASE_LOS" then
-									selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
+								if my.WeaponAttackState and my.WeaponAttackState >= VJ.WEP_ATTACK_STATE_FIRE and my.CurrentScheduleName != "SCHEDULE_ALERT_CHASE" and my.CurrentScheduleName != "SCHEDULE_ALERT_CHASE_LOS" then
+									my.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
 								end
-								self:MaintainAlertBehavior()
+								my.MaintainAlertBehavior(self)
 							end
 						end
 						goto goto_conditions
@@ -3249,50 +3249,50 @@ function ENT:SelectSchedule()
 					::goto_weapon::
 					if wep.IsVJBaseWeapon then
 						-- Apply weapon aim turning, based on "FInAimCone" - https://github.com/ValveSoftware/source-sdk-2013/blob/0d8dceea4310fde5706b3ce1c70609d72a38efdf/mp/src/game/server/ai_basenpc.cpp#L2584
-						if !selfData.HasPoseParameterLooking then -- Pose parameter looking is disabled then always face
-							self:SetTurnTarget("Enemy")
+						if !my.HasPoseParameterLooking then -- Pose parameter looking is disabled then always face
+							my.SetTurnTarget(self, "Enemy")
 						else
-							local wepDif = selfData.Weapon_AimTurnDiff or selfData.Weapon_AimTurnDiff_Def
+							local wepDif = my.Weapon_AimTurnDiff or my.Weapon_AimTurnDiff_Def
 							local los = fGetPos(ene) - myPos
 							los.z = 0
 							los:Normalize()
 							if self:GetForward():Dot(los) < wepDif then -- Do NOT use sight dir bec some NPCs use their eyes as the dir, it will trick the system to think the NPC is facing the enemy
-								self:SetTurnTarget("Enemy")
-								self:UpdatePoseParamTracking(true) -- Reset pose parameters to help with turning snaps
+								my.SetTurnTarget(self, "Enemy")
+								my.UpdatePoseParamTracking(self, true) -- Reset pose parameters to help with turning snaps
 							end
 						end
 						
-						local trBodyCovered, trBody = self:DoCoverTrace(myPosCentered, enePos_Eye, false, {SetLastHiddenTime = true})
+						local trBodyCovered, trBody = my.DoCoverTrace(self, myPosCentered, enePos_Eye, false, {SetLastHiddenTime = true})
 						local trBodyEnt = trBody.Entity
 						if !trWep then
-							trWepCovered, trWep = self:DoCoverTrace(wep:GetBulletPos(), enePos_Eye, false)
+							trWepCovered, trWep = my.DoCoverTrace(self, wep:GetBulletPos(), enePos_Eye, false)
 							trWepEnt = trWep.Entity
 						end
 						//print("Eye covered? ", trEyeCovered); print("Body covered? ", trBodyCovered); print("Weapon covered? ", trWepCovered)
 						if !wep.IsMeleeWeapon then
 							local trBodyEntLiving = IsValid(trBodyEnt) and trBodyEnt.VJ_ID_Living -- Body trace hit a living entity
 							-- If friendly in line of fire, then move!
-							if trBodyEntLiving and (selfData.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_STAND or selfData.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE) and curTime > selfData.TakingCoverT and IsValid(trWepEnt) and trWepEnt:IsNPC() and trWepEnt != self and (self:Disposition(trWepEnt) == D_LI or self:Disposition(trWepEnt) == D_NU) and trWep.HitPos:Distance(trWep.StartPos) <= 3000 then
+							if trBodyEntLiving and (my.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_STAND or my.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE) and curTime > my.TakingCoverT and IsValid(trWepEnt) and trWepEnt:IsNPC() and trWepEnt != self and (self:Disposition(trWepEnt) == D_LI or self:Disposition(trWepEnt) == D_NU) and trWep.HitPos:Distance(trWep.StartPos) <= 3000 then
 								local moveCheck = PICK(VJ.TraceDirections(self, "Quick", 50, true, false, 4, true, true))
 								if moveCheck then
 									self:StopMoving()
-									if selfData.IsGuard then self.GuardData.Position = moveCheck; self.GuardData.Direction = moveCheck + self:GetForward() * 51 end -- Set the guard position to this new position that avoids friendly fire
+									if my.IsGuard then my.GuardData.Position = moveCheck; my.GuardData.Direction = moveCheck + self:GetForward() * 51 end -- Set the guard position to this new position that avoids friendly fire
 									self:SetLastPosition(moveCheck)
-									selfData.NextChaseTime = curTime + 1
-									self:SCHEDULE_GOTO_POSITION("TASK_WALK_PATH", function(x) x:EngTask("TASK_FACE_ENEMY", 0) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
+									my.NextChaseTime = curTime + 1
+									my.SCHEDULE_GOTO_POSITION(self, "TASK_WALK_PATH", function(x) x:EngTask("TASK_FACE_ENEMY", 0) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
 								end
 							end
 							-- Detected a blocker that can be targeted
 							if breakableCover then
-								selfData.Weapon_BreakableAimPos = trWep.HitPos
+								my.Weapon_BreakableAimPos = trWep.HitPos
 							-- NPC is behind cover...
 							elseif trBodyCovered then
 								-- Behind cover and I am taking cover, don't fire!
-								if curTime < selfData.TakingCoverT then
+								if curTime < my.TakingCoverT then
 									goto goto_conditions
 								-- Try to move forward to the cover
-								elseif curTime > selfData.NextMoveOnGunCoveredT and ((trBody.HitPos:Distance(myPos) > 150 and !trBodyEntLiving) or (trWepCovered and !trWepEnt.VJ_ID_Living)) then
-									selfData.AllowWeaponOcclusionDelay = false
+								elseif curTime > my.NextMoveOnGunCoveredT and ((trBody.HitPos:Distance(myPos) > 150 and !trBodyEntLiving) or (trWepCovered and !trWepEnt.VJ_ID_Living)) then
+									my.AllowWeaponOcclusionDelay = false
 									local nearestPos;
 									local nearestEntPos;
 									if IsValid(trBodyEnt) then
@@ -3302,13 +3302,13 @@ function ENT:SelectSchedule()
 										nearestPos, nearestEntPos = self:NearestPoint(trBody.HitPos), trBody.HitPos
 									end
 									nearestEntPos = nearestEntPos - self:GetForward() * 15
-									if nearestPos:Distance(nearestEntPos) <= (selfData.IsGuard and 100 or 1000) then
-										if selfData.IsGuard then self.GuardData.Position = nearestEntPos; self.GuardData.Direction = nearestEntPos + self:GetForward() * 51 end -- Set the guard position to this new position that provides cover
+									if nearestPos:Distance(nearestEntPos) <= (my.IsGuard and 100 or 1000) then
+										if my.IsGuard then my.GuardData.Position = nearestEntPos; my.GuardData.Direction = nearestEntPos + self:GetForward() * 51 end -- Set the guard position to this new position that provides cover
 										self:SetLastPosition(nearestEntPos)
 										//VJ.DEBUG_TempEnt(nearestEntPos, self:GetAngles(), VJ.COLOR_CYAN)
 										local schedule = vj_ai_schedule.New("SCHEDULE_GOTO_POSITION")
 										schedule:EngTask("TASK_GET_PATH_TO_LASTPOSITION", 0)
-										local coverRunAnim = self:TranslateActivity(PICK(selfData.AnimTbl_MoveToCover))
+										local coverRunAnim = self:TranslateActivity(PICK(my.AnimTbl_MoveToCover))
 										if VJ.AnimExists(self, coverRunAnim) then
 											self:SetMovementActivity(coverRunAnim)
 										else -- Only shoot if we aren't crouching running!
@@ -3320,88 +3320,88 @@ function ENT:SelectSchedule()
 										self:StartSchedule(schedule)
 										//self:SCHEDULE_GOTO_POSITION("TASK_WALK_PATH", function(x) x:EngTask("TASK_FACE_ENEMY", 0) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
 									end
-									selfData.NextMoveOnGunCoveredT = curTime + 2
+									my.NextMoveOnGunCoveredT = curTime + 2
 									return
 								end
 							end
 						end
 
-						if curTime > selfData.NextWeaponAttackT and curTime > selfData.NextWeaponAttackT_Base then
+						if curTime > my.NextWeaponAttackT and curTime > my.NextWeaponAttackT_Base then
 							-- Melee weapons
 							if wep.IsMeleeWeapon then
-								self:OnWeaponAttack()
-								local finalAnim = self:TranslateActivity(PICK(selfData.AnimTbl_WeaponAttack))
-								if curTime > selfData.NextMeleeWeaponAttackT and VJ.AnimExists(self, finalAnim) then // and !VJ.IsCurrentAnim(self, finalAnim)
+								my.OnWeaponAttack(self)
+								local finalAnim = self:TranslateActivity(PICK(my.AnimTbl_WeaponAttack))
+								if curTime > my.NextMeleeWeaponAttackT and VJ.AnimExists(self, finalAnim) then // and !VJ.IsCurrentAnim(self, finalAnim)
 									local animDur = VJ.AnimDuration(self, finalAnim)
 									wep.NPC_NextPrimaryFire = animDur -- Make melee weapons dynamically change the next primary fire
 									wep:NPCShoot_Primary()
 									VJ.EmitSound(self, wep.NPC_BeforeFireSound, wep.NPC_BeforeFireSoundLevel, math.Rand(wep.NPC_BeforeFireSoundPitch.a, wep.NPC_BeforeFireSoundPitch.b))
-									selfData.NextMeleeWeaponAttackT = curTime + animDur
-									selfData.WeaponAttackAnim = finalAnim
-									self:PlayAnim(finalAnim, "LetAttacks", false, true) -- "LetAttacks" so it won't cut off the animation just to chase when the enemy moves away
-									selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_FIRE_STAND
+									my.NextMeleeWeaponAttackT = curTime + animDur
+									my.WeaponAttackAnim = finalAnim
+									my.PlayAnim(self, finalAnim, "LetAttacks", false, true) -- "LetAttacks" so it won't cut off the animation just to chase when the enemy moves away
+									my.WeaponAttackState = VJ.WEP_ATTACK_STATE_FIRE_STAND
 								end
 							-- Ranged weapons
 							else
-								selfData.AllowWeaponOcclusionDelay = true
+								my.AllowWeaponOcclusionDelay = true
 								local hasAmmo = wep:Clip1() > 0 -- Does it have ammo?
-								if !hasAmmo and selfData.WeaponAttackState != VJ.WEP_ATTACK_STATE_AIM then
-									selfData.WeaponAttackAnim = ACT_INVALID
+								if !hasAmmo and my.WeaponAttackState != VJ.WEP_ATTACK_STATE_AIM then
+									my.WeaponAttackAnim = ACT_INVALID
 								end
 								-- If it's already doing a firing animation, then do NOT restart the animation
-								if VJ.IsCurrentAnim(self, self:TranslateActivity(selfData.WeaponAttackAnim)) then
-									selfData.WeaponAttackState = breakableCover and VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE or VJ.WEP_ATTACK_STATE_FIRE_STAND
+								if VJ.IsCurrentAnim(self, self:TranslateActivity(my.WeaponAttackAnim)) then
+									my.WeaponAttackState = breakableCover and VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE or VJ.WEP_ATTACK_STATE_FIRE_STAND
 								-- If the current activity isn't the last weapon animation and it's not a transition, then continue
-								elseif self:GetActivity() != selfData.WeaponAttackAnim and self:GetActivity() != ACT_TRANSITION then
-									self:OnWeaponAttack()
-									if selfData.WeaponAttackState == VJ.WEP_ATTACK_STATE_AIM_OCCLUSION then
-										selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
+								elseif self:GetActivity() != my.WeaponAttackAnim and self:GetActivity() != ACT_TRANSITION then
+									my.OnWeaponAttack(self)
+									if my.WeaponAttackState == VJ.WEP_ATTACK_STATE_AIM_OCCLUSION then
+										my.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
 									end
-									selfData.WeaponLastShotTime = curTime
-									//selfData.NextWeaponStrafeT = curTime + 2
+									my.WeaponLastShotTime = curTime
+									//my.NextWeaponStrafeT = curTime + 2
 									local finalAnim = false
 									-- Check if the NPC has ammo
 									if !hasAmmo then
-										self:MaintainIdleBehavior(2) -- Make it play idle stand (Which will turn into ACT_IDLE_ANGRY)
-										//finalAnim = self:TranslateActivity(PICK(selfData.AnimTbl_WeaponAim))
-										selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_AIM
+										my.MaintainIdleBehavior(self, 2) -- Make it play idle stand (Which will turn into ACT_IDLE_ANGRY)
+										//finalAnim = self:TranslateActivity(PICK(my.AnimTbl_WeaponAim))
+										my.WeaponAttackState = VJ.WEP_ATTACK_STATE_AIM
 									else
 										-- Crouch fire
-										local anim_crouch = self:TranslateActivity(PICK(selfData.AnimTbl_WeaponAttackCrouch))
-										if selfData.Weapon_CanCrouchAttack and !trBodyCovered and !trWepCovered and eneData.Distance > 500 and VJ.AnimExists(self, anim_crouch) and math.random(1, selfData.Weapon_CrouchAttackChance) == 1 and !self:DoCoverTrace(wep:GetBulletPos() + self:GetUp() * -18, enePos_Eye, true) then
+										local anim_crouch = self:TranslateActivity(PICK(my.AnimTbl_WeaponAttackCrouch))
+										if my.Weapon_CanCrouchAttack and !trBodyCovered and !trWepCovered and eneData.Distance > 500 and VJ.AnimExists(self, anim_crouch) and math.random(1, my.Weapon_CrouchAttackChance) == 1 and !my.DoCoverTrace(self, wep:GetBulletPos() + self:GetUp() * -18, enePos_Eye, true) then
 											finalAnim = anim_crouch
 										-- Standing fire
 										else
-											finalAnim = self:TranslateActivity(PICK(selfData.AnimTbl_WeaponAttack))
+											finalAnim = self:TranslateActivity(PICK(my.AnimTbl_WeaponAttack))
 										end
 									end
-									if finalAnim and VJ.AnimExists(self, finalAnim) and (!VJ.IsCurrentAnim(self, finalAnim) or !selfData.WeaponAttackState) then
+									if finalAnim and VJ.AnimExists(self, finalAnim) and (!VJ.IsCurrentAnim(self, finalAnim) or !my.WeaponAttackState) then
 										VJ.EmitSound(self, wep.NPC_BeforeFireSound, wep.NPC_BeforeFireSoundLevel, math.Rand(wep.NPC_BeforeFireSoundPitch.a, wep.NPC_BeforeFireSoundPitch.b))
-										self:PlayAnim(finalAnim, false, 0, true)
-										selfData.WeaponAttackAnim = finalAnim
-										selfData.WeaponAttackState = breakableCover and VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE or VJ.WEP_ATTACK_STATE_FIRE_STAND
-										selfData.NextWeaponAttackT_Base = curTime + 0.2
+										my.PlayAnim(self, finalAnim, false, 0, true)
+										my.WeaponAttackAnim = finalAnim
+										my.WeaponAttackState = breakableCover and VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE or VJ.WEP_ATTACK_STATE_FIRE_STAND
+										my.NextWeaponAttackT_Base = curTime + 0.2
 									end
 								end
 							end
 						end
 						-- Weapon strafing behavior
-						if selfData.Weapon_Strafe and !trBodyCovered and !selfData.IsGuard and !selfData.IsFollowing and !wep.IsMeleeWeapon and !wep.NPC_StandingOnly and selfData.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_STAND and curTime > selfData.NextWeaponStrafeT and (curTime - eneData.TimeAcquired) > 2 and (eneData.Distance < (selfData.Weapon_MaxDistance / 1.25)) then
-							if self:OnWeaponStrafe() != false then
+						if my.Weapon_Strafe and !trBodyCovered and !my.IsGuard and !my.IsFollowing and !wep.IsMeleeWeapon and !wep.NPC_StandingOnly and my.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_STAND and curTime > my.NextWeaponStrafeT and (curTime - eneData.TimeAcquired) > 2 and (eneData.Distance < (my.Weapon_MaxDistance / 1.25)) then
+							if my.OnWeaponStrafe(self) != false then
 								local moveCheck = PICK(VJ.TraceDirections(self, "Radial", math.random(150, 400), true, false, 12, true))
 								if moveCheck then
 									self:StopMoving()
 									self:SetLastPosition(moveCheck)
-									self:SCHEDULE_GOTO_POSITION(math.random(1, 2) == 1 and "TASK_RUN_PATH" or "TASK_WALK_PATH", function(x) x:EngTask("TASK_FACE_ENEMY", 0) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
+									my.SCHEDULE_GOTO_POSITION(self, math.random(1, 2) == 1 and "TASK_RUN_PATH" or "TASK_WALK_PATH", function(x) x:EngTask("TASK_FACE_ENEMY", 0) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
 								end
 							end
-							selfData.NextWeaponStrafeT = curTime + math.Rand(selfData.Weapon_StrafeCooldown.a, selfData.Weapon_StrafeCooldown.b)
+							my.NextWeaponStrafeT = curTime + math.Rand(my.Weapon_StrafeCooldown.a, my.Weapon_StrafeCooldown.b)
 						end
 					else -- Non-VJ weapons
-						self:SetTurnTarget("Enemy")
-						selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_FIRE_STAND
-						self:OnWeaponAttack()
-						selfData.WeaponLastShotTime = curTime
+						my.SetTurnTarget(self, "Enemy")
+						my.WeaponAttackState = VJ.WEP_ATTACK_STATE_FIRE_STAND
+						my.OnWeaponAttack(self)
+						my.WeaponLastShotTime = curTime
 						//wep:SetClip1(99999)
 						self:SetSchedule(SCHED_RANGE_ATTACK1)
 					end
@@ -3412,8 +3412,8 @@ function ENT:SelectSchedule()
 	
 	::goto_conditions::
 	-- Handle move away behavior
-	if fHasCondition(self, COND_PLAYER_PUSHING) and curTime > selfData.TakingCoverT and !self:IsBusy("Activities") then
-		self:PlaySoundSystem("YieldToPlayer")
+	if fHasCondition(self, COND_PLAYER_PUSHING) and curTime > my.TakingCoverT and !my.IsBusy(self, "Activities") then
+		my.PlaySoundSystem(self, "YieldToPlayer")
 		if eneValid then -- Face current enemy
 			schedule_yield_player.TurnData.Type = VJ.FACE_ENEMY_VISIBLE
 			schedule_yield_player.TurnData.Target = nil
@@ -3425,25 +3425,25 @@ function ENT:SelectSchedule()
 			schedule_yield_player.TurnData.Target = nil
 		end
 		self:StartSchedule(schedule_yield_player)
-		selfData.TakingCoverT = curTime + 2
+		my.TakingCoverT = curTime + 2
 	end
 end
 
 function ENT:ResetEnemy(checkAllies, checkVis)
-	local selfData = fGetTable(self)
-	if selfData.Dead or (selfData.VJ_Controlled and selfData.VJ_Controller:GetBullseye() == fGetEnemy(self)) then selfData.EnemyData.Reset = false return false end
+	local my = fGetTable(self)
+	if my.Dead or (my.VJ_Controlled and my.VJ_Controller:GetBullseye() == fGetEnemy(self)) then my.EnemyData.Reset = false return false end
 	local ene = fGetEnemy(self)
 	local eneValid = IsValid(ene)
-	local eneData = selfData.EnemyData
+	local eneData = my.EnemyData
 	local curTime = CurTime()
 	if checkAllies then
-		local allies = self:Allies_Check(1000)
+		local allies = my.Allies_Check(self, 1000)
 		if allies then
 			for _, ally in ipairs(allies) do
 				local allyEne = fGetEnemy(ally)
-				if IsValid(allyEne) and (curTime - ally.EnemyData.VisibleTime) < selfData.EnemyTimeout and allyEne:Alive() and fGetPos(self):Distance(fGetPos(allyEne)) <= self:GetMaxLookDistance() and self:CheckRelationship(allyEne) == D_HT then
-					selfData.AllowWeaponOcclusionDelay = false
-					self:ForceSetEnemy(allyEne, false)
+				if IsValid(allyEne) and (curTime - ally.EnemyData.VisibleTime) < my.EnemyTimeout and allyEne:Alive() and fGetPos(self):Distance(fGetPos(allyEne)) <= self:GetMaxLookDistance() and my.CheckRelationship(self, allyEne) == D_HT then
+					my.AllowWeaponOcclusionDelay = false
+					my.ForceSetEnemy(self, allyEne, false)
 					eneData.VisibleTime = curTime -- Reset the time otherwise it will run "ResetEnemy" none-stop!
 					eneData.Reset = false
 					return false
@@ -3453,21 +3453,21 @@ function ENT:ResetEnemy(checkAllies, checkVis)
 	end
 	-- If there is more than one reachable enemy, do not reset the target
 	if checkVis and eneData.VisibleCount > (eneValid and 1 or 0) then
-		self:MaintainRelationships() -- Select a new enemy
+		my.MaintainRelationships(self) -- Select a new enemy
 		if eneData.VisibleCount > 0 then -- Make sure the reset enemy wasn't the only visible enemy, otherwise it will call "ResetEnemy" again!
 			eneData.Reset = false
 			return false
 		end
 	end
 	
-	if selfData.VJ_DEBUG and GetConVar("vj_npc_debug_resetenemy"):GetInt() == 1 then VJ.DEBUG_Print(self, "ResetEnemy", tostring(ene)) end
+	if my.VJ_DEBUG and GetConVar("vj_npc_debug_resetenemy"):GetInt() == 1 then VJ.DEBUG_Print(self, "ResetEnemy", tostring(ene)) end
 	eneData.Reset = true
 	self:SetNPCState(NPC_STATE_ALERT)
-	timer.Create("alert_reset" .. self:EntIndex(), math.Rand(selfData.AlertTimeout.a, selfData.AlertTimeout.b), 1, function() if !IsValid(fGetEnemy(self)) then selfData.Alerted = false self:SetNPCState(NPC_STATE_IDLE) end end)
-	self:OnResetEnemy()
+	timer.Create("alert_reset" .. self:EntIndex(), math.Rand(my.AlertTimeout.a, my.AlertTimeout.b), 1, function() if !IsValid(fGetEnemy(self)) then my.Alerted = false self:SetNPCState(NPC_STATE_IDLE) end end)
+	my.OnResetEnemy(self)
 	local moveToEnemy = false
 	if eneValid then
-		if !selfData.IsFollowing and !selfData.IsGuard and !selfData.IsVJBaseSNPC_Tank and !selfData.VJ_Controlled and selfData.LastHiddenZone_CanWander and !selfData.Weapon_UnarmedBehavior_Active and selfData.Behavior != VJ_BEHAVIOR_PASSIVE and selfData.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE and !self:IsBusy() and !self:Visible(ene) and self:GetEnemyLastKnownPos() != defPos then
+		if !my.IsFollowing and !my.IsGuard and !my.IsVJBaseSNPC_Tank and !my.VJ_Controlled and my.LastHiddenZone_CanWander and !my.Weapon_UnarmedBehavior_Active and my.Behavior != VJ_BEHAVIOR_PASSIVE and my.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE and !my.IsBusy(self) and !self:Visible(ene) and self:GetEnemyLastKnownPos() != defPos then
 			moveToEnemy = self:GetEnemyLastKnownPos()
 		end
 		self:MarkEnemyAsEluded(ene)
@@ -3475,23 +3475,23 @@ function ENT:ResetEnemy(checkAllies, checkVis)
 		self:AddEntityRelationship(ene, D_NU, 10)
 	end
 	
-	selfData.LastHiddenZone_CanWander = curTime > selfData.LastHiddenZoneT
-	selfData.LastHiddenZoneT = 0
+	my.LastHiddenZone_CanWander = curTime > my.LastHiddenZoneT
+	my.LastHiddenZoneT = 0
 	
 	-- Clear memory of the enemy if it's not a player AND it's dead
 	if eneValid and !ene:IsPlayer() and !ene:Alive() then
 		//print("Clear memory", ene)
 		self:ClearEnemyMemory(ene)
 	end
-	-- This is needed for the human base because when taking cover from enemy, the AI can get stuck in a loop (EX: When selfData.Weapon_UnarmedBehavior_Active is true!)
-	if selfData.CurrentScheduleName == "SCHEDULE_COVER_ENEMY" or selfData.CurrentScheduleName == "SCHEDULE_COVER_ENEMY_FAIL" then
+	-- This is needed for the human base because when taking cover from enemy, the AI can get stuck in a loop (EX: When my.Weapon_UnarmedBehavior_Active is true!)
+	if my.CurrentScheduleName == "SCHEDULE_COVER_ENEMY" or my.CurrentScheduleName == "SCHEDULE_COVER_ENEMY_FAIL" then
 		self:StopMoving()
 	end
-	selfData.NextWanderTime = curTime + math.Rand(3, 5)
+	my.NextWanderTime = curTime + math.Rand(3, 5)
 	self:SetEnemy(NULL)
 	if moveToEnemy then
 		self:SetLastPosition(moveToEnemy)
-		self:SCHEDULE_GOTO_POSITION("TASK_WALK_PATH", function(schedule)
+		my.SCHEDULE_GOTO_POSITION(self, "TASK_WALK_PATH", function(schedule)
 			//if eneValid then schedule:EngTask("TASK_FORGET", ene) end
 			//schedule:EngTask("TASK_IGNORE_OLD_ENEMIES", 0)
 			schedule.ResetOnFail = true

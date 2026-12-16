@@ -546,9 +546,9 @@ function ENT:MaintainIdleAnimation(force)
 	//print(self:GetIdealActivity(), self:GetActivity(), self:GetSequenceName(self:GetIdealSequence()), self:GetSequenceName(self:GetSequence()), self:IsSequenceFinished(), self:GetInternalVariable("m_bSequenceLoops"), self:GetCycle())
 	if force then
 		//VJ.DEBUG_Print(self, "MaintainIdleAnimation", "force")
-		local selfData = fGetTable(self)
-		if selfData.LastAnimType != ANIM_TYPE_GESTURE then -- Don't interrupt gestures
-			selfData.LastAnimSeed = 0
+		local my = fGetTable(self)
+		if my.LastAnimType != ANIM_TYPE_GESTURE then -- Don't interrupt gestures
+			my.LastAnimSeed = 0
 		end
 		fSetIdealActivity(self, ACT_IDLE) // ResetIdealActivity
 		-- Need this check otherwise it may quickly repeat the last animation that was NOT an ACT_IDLE !
@@ -560,9 +560,9 @@ function ENT:MaintainIdleAnimation(force)
 		-- If animation has finished OR idle animation has changed then play a new idle!
 		if (fGetCycle(self) >= 0.98) or (self:TranslateActivity(ACT_IDLE) != fGetSequenceActivity(self, fGetIdealSequence(self))) then
 			//VJ.DEBUG_Print(self, "MaintainIdleAnimation", "auto")
-			local selfData = fGetTable(self)
-			if selfData.LastAnimType != ANIM_TYPE_GESTURE then -- Don't interrupt gestures
-				selfData.LastAnimSeed = 0
+			local my = fGetTable(self)
+			if my.LastAnimType != ANIM_TYPE_GESTURE then -- Don't interrupt gestures
+				my.LastAnimSeed = 0
 			end
 			fSetIdealActivity(self, ACT_IDLE) // ResetIdealActivity
 			self:SetCycle(0) -- This is to make sure this destructive code doesn't override it: https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/ai_basenpc.cpp#L2987
@@ -582,32 +582,32 @@ end
 
 function ENT:MaintainIdleBehavior(idleType) -- idleType: nil = Random | 1 = Wander | 2 = Stand
 	local curTime = CurTime()
-	local selfData = fGetTable(self)
-	if selfData.Dead or selfData.VJ_Controlled or (selfData.AttackAnimTime > curTime) or (selfData.NextIdleTime > curTime) or selfData.AA_CurrentMovePos or self:GetState() == VJ_STATE_ONLY_ANIMATION_CONSTANT then return end
+	local my = fGetTable(self)
+	if my.Dead or my.VJ_Controlled or (my.AttackAnimTime > curTime) or (my.NextIdleTime > curTime) or my.AA_CurrentMovePos or my.GetState(self) == VJ_STATE_ONLY_ANIMATION_CONSTANT then return end
 	
 	-- Things that override can't bypass, Forces the NPC to ONLY idle stand!
-	if self:IsGoalActive() or selfData.DisableWandering or selfData.IsGuard or selfData.MovementType == VJ_MOVETYPE_STATIONARY or !selfData.LastHiddenZone_CanWander or selfData.NextWanderTime > curTime or selfData.IsFollowing or selfData.MedicData.Status then
-		self:SCHEDULE_IDLE_STAND()
+	if self:IsGoalActive() or my.DisableWandering or my.IsGuard or my.MovementType == VJ_MOVETYPE_STATIONARY or !my.LastHiddenZone_CanWander or my.NextWanderTime > curTime or my.IsFollowing or my.MedicData.Status then
+		my.SCHEDULE_IDLE_STAND(self)
 		return -- Don't set NextWanderTime below
 	end
 	
 	-- Random (Wander & Stand)
 	if !idleType then
-		if selfData.IdleAlwaysWander or math.random(1, 3) == 1 then
-			self:SCHEDULE_IDLE_WANDER()
+		if my.IdleAlwaysWander or math.random(1, 3) == 1 then
+			my.SCHEDULE_IDLE_WANDER(self)
 		else
-			self:SCHEDULE_IDLE_STAND()
+			my.SCHEDULE_IDLE_STAND(self)
 		end
 	-- Forced: Wander
 	elseif idleType == 1 then
-		self:SCHEDULE_IDLE_WANDER()
+		my.SCHEDULE_IDLE_WANDER(self)
 	-- Forced: Stand
 	elseif idleType == 2 then
-		self:SCHEDULE_IDLE_STAND()
+		my.SCHEDULE_IDLE_STAND(self)
 		return -- Don't set NextWanderTime below
 	end
 	
-	selfData.NextWanderTime = curTime + math.Rand(3, 6) // self.NextIdleTime
+	my.NextWanderTime = curTime + math.Rand(3, 6) // self.NextIdleTime
 end
 
 --[[---------------------------------------------------------
@@ -722,12 +722,13 @@ function ENT:PlayAnim(animation, lockAnim, lockAnimTime, faceEnemy, delay, extra
 	self.LastAnimSeed = seed
 	
 	local function PlayAct()
-		local originalPlaybackRate = self.AnimPlaybackRate
+		local my = fGetTable(self)
+		local originalPlaybackRate = my.AnimPlaybackRate
 		local customPlaybackRate = extra.PlayBackRate
 		local playbackRate = customPlaybackRate or originalPlaybackRate
 		self:SetPlaybackRate(playbackRate) -- Call this to change "self.AnimPlaybackRate" so "VJ.AnimDurationEx" can be calculated correctly
 		local animTime = VJ.AnimDurationEx(self, animation, false)
-		self.AnimPlaybackRate = originalPlaybackRate -- Change it back to the true rate
+		my.AnimPlaybackRate = originalPlaybackRate -- Change it back to the true rate
 		local doRealAnimTime = true -- Only for activities, recalculate the animTime after the schedule starts to get the real sequence time, if `lockAnimTime` is NOT set!
 		
 		if lockAnim and !isGesture then
@@ -742,17 +743,17 @@ function ENT:PlayAnim(animation, lockAnim, lockAnimTime, faceEnemy, delay, extra
 			end
 			
 			local time = CurTime() + lockAnimTime
-			self.NextChaseTime = time
-			self.NextIdleTime = time
-			self.AnimLockTime = time
+			my.NextChaseTime = time
+			my.NextIdleTime = time
+			my.AnimLockTime = time
 			
 			if lockAnim != "LetAttacks" then
-				self:StopAttacks(true)
-				self.PauseAttacks = true
+				my.StopAttacks(self, true)
+				my.PauseAttacks = true
 				timer.Create("attack_pause_reset" .. self:EntIndex(), lockAnimTime, 1, function() self.PauseAttacks = false end)
 			end
 		end
-		self.LastAnimSeed = seed -- We need to set it again because self:StopAttacks() above will reset it when it calls to chase enemy!
+		my.LastAnimSeed = seed -- We need to set it again because self:StopAttacks() above will reset it when it calls to chase enemy!
 		
 		if isGesture then
 			-- If it's an activity gesture AND it's already playing it, then remove it! Fixes same activity gestures bugging out when played right after each other!
@@ -770,7 +771,7 @@ function ENT:PlayAnim(animation, lockAnim, lockAnimTime, faceEnemy, delay, extra
 			local schedule = vj_ai_schedule.New("PlayAnim_" .. animation)
 			
 			-- For humans NPCs, internally the base will set these variables back to true after this function if it's called by weapon attack animations!
-			self.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
+			my.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
 			
 			//self:StartEngineTask(ai.GetTaskID("TASK_RESET_ACTIVITY"), 0) //schedule:EngTask("TASK_RESET_ACTIVITY", 0)
 			//if self.Dead then schedule:EngTask("TASK_STOP_MOVING", 0) end
@@ -835,7 +836,7 @@ function ENT:PlayAnim(animation, lockAnim, lockAnimTime, faceEnemy, delay, extra
 				animTime = self.CurrentTask.Data.duration
 			end
 			if faceEnemy then
-				self:SetTurnTarget("Enemy", animTime, false, faceEnemy == "Visible")
+				my.SetTurnTarget(self, "Enemy", animTime, false, faceEnemy == "Visible")
 			end
 		end
 		
@@ -874,20 +875,20 @@ end
 -----------------------------------------------------------]]
 function ENT:IsBusy(checkType)
 	local checkAll = !checkType
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	
 	-- Behaviors
 	if checkAll then
-		if selfData.FollowData.Moving or selfData.MedicData.Status then return true end
+		if my.FollowData.Moving or my.MedicData.Status then return true end
 	elseif checkType == "Behaviors" then
-		return selfData.FollowData.Moving or selfData.MedicData.Status
+		return my.FollowData.Moving or my.MedicData.Status
 	end
 	
 	-- Activities
 	if checkAll or checkType == "Activities" then
-		if selfData.PauseAttacks then return true end
+		if my.PauseAttacks then return true end
 		local curTime = CurTime()
-		if selfData.AnimLockTime > curTime or selfData.AttackAnimTime > curTime then return true end
+		if my.AnimLockTime > curTime or my.AttackAnimTime > curTime then return true end
 		local navType = self:GetNavType()
 		return navType == NAV_JUMP or navType == NAV_CLIMB
 	end
@@ -935,12 +936,12 @@ function ENT:GetSoundPitch(pitchVar)
 	-- false/nil given, use general sound pitch
 	if !pitchVar then
 		-- It's set to use the same sound pitch all the time, so check if we have it
-		local selfData = fGetTable(self)
-		local pickedNum = selfData.MainSoundPitchValue
-		if pickedNum != 0 and selfData.MainSoundPitchStatic then
+		local my = fGetTable(self)
+		local pickedNum = my.MainSoundPitchValue
+		if pickedNum != 0 and my.MainSoundPitchStatic then
 			return pickedNum
 		end
-		local mainPitch = selfData.MainSoundPitch
+		local mainPitch = my.MainSoundPitch
 		return istable(mainPitch) and math.random(mainPitch.a, mainPitch.b) or mainPitch
 	-- Table given (VJ.SET), pick randomly between them
 	elseif istable(pitchVar) then
@@ -983,12 +984,12 @@ end
 	Stops most sounds played by the NPC | Excludes: Death, impact, attack misses, attack impacts
 -----------------------------------------------------------]]
 function ENT:StopAllSounds()
-	local selfData = fGetTable(self)
-	StopSD(selfData.CurrentSpeechSound)
-	StopSD(selfData.CurrentExtraSpeechSound)
-	StopSD(selfData.CurrentBreathSound)
-	StopSD(selfData.CurrentIdleSound)
-	StopSD(selfData.CurrentMedicAfterHealSound)
+	local my = fGetTable(self)
+	StopSD(my.CurrentSpeechSound)
+	StopSD(my.CurrentExtraSpeechSound)
+	StopSD(my.CurrentBreathSound)
+	StopSD(my.CurrentIdleSound)
+	StopSD(my.CurrentMedicAfterHealSound)
 end
 
 --[[---------------------------------------------------------
@@ -1027,24 +1028,24 @@ end
 		- false, turning failed
 -----------------------------------------------------------]]
 function ENT:SetTurnTarget(target, faceTime, stopOnFace, visibleOnly)
-	local selfData = fGetTable(self)
-	if (selfData.MovementType == VJ_MOVETYPE_STATIONARY and !selfData.CanTurnWhileStationary) or (selfData.AIState == VJ_STATE_FREEZE) then return false end
+	local my = fGetTable(self)
+	if (my.MovementType == VJ_MOVETYPE_STATIONARY and !my.CanTurnWhileStationary) or (my.AIState == VJ_STATE_FREEZE) then return false end
 	local resultAng = false -- The final angle it's going to face
 	local updateTurn = true -- An override to disallow applying the angle now
-	local turnData = selfData.TurnData
+	local turnData = my.TurnData
 	-- ENEMY
 	if target == "Enemy" then
 		//VJ.DEBUG_Print(self, "SetTurnTarget", "ENEMY")
-		self:ResetTurnTarget()
+		my.ResetTurnTarget(self)
 		local ene = fGetEnemy(self)
 		-- If enemy is valid do normal facing otherwise return my angles because we didn't actually face an enemy
 		if IsValid(ene) then
 			local dir = fGetPos(ene)
-			if selfData.TurningUseAllAxis then dir:Add(ene:OBBCenter()) end
+			if my.TurningUseAllAxis then dir:Add(ene:OBBCenter()) end
 			dir:Sub(fGetPos(self))
-			resultAng = self:GetTurnAngle(dir:Angle())
+			resultAng = my.GetTurnAngle(self, dir:Angle())
 		else
-			resultAng = self:GetTurnAngle(self:GetAngles())
+			resultAng = my.GetTurnAngle(self, self:GetAngles())
 			updateTurn = false
 		end
 		if faceTime and faceTime != 0 then -- 0 = Face only this frame, so don't actually set turning data!
@@ -1053,8 +1054,8 @@ function ENT:SetTurnTarget(target, faceTime, stopOnFace, visibleOnly)
 	-- VECTOR
 	elseif isvector(target) then
 		//VJ.DEBUG_Print(self, "SetTurnTarget", "VECTOR")
-		self:ResetTurnTarget()
-		resultAng = self:GetTurnAngle((target - fGetPos(self)):Angle())
+		my.ResetTurnTarget(self)
+		resultAng = my.GetTurnAngle(self, (target - fGetPos(self)):Angle())
 		if faceTime and faceTime != 0 then -- 0 = Face only this frame, so don't actually set turning data!
 			turnData.Type = visibleOnly and VJ.FACE_POSITION_VISIBLE or VJ.FACE_POSITION
 			turnData.Target = target
@@ -1062,11 +1063,11 @@ function ENT:SetTurnTarget(target, faceTime, stopOnFace, visibleOnly)
 	-- ENTITY
 	elseif IsValid(target) then
 		//VJ.DEBUG_Print(self, "SetTurnTarget", "ENTITY")
-		self:ResetTurnTarget()
+		my.ResetTurnTarget(self)
 		local dir = fGetPos(target)
-		if selfData.TurningUseAllAxis then dir:Add(target:OBBCenter()) end
+		if my.TurningUseAllAxis then dir:Add(target:OBBCenter()) end
 		dir:Sub(fGetPos(self))
-		resultAng = self:GetTurnAngle(dir:Angle())
+		resultAng = my.GetTurnAngle(self, dir:Angle())
 		if faceTime and faceTime != 0 then -- 0 = Face only this frame, so don't actually set turning data!
 			turnData.Type = visibleOnly and VJ.FACE_ENTITY_VISIBLE or VJ.FACE_ENTITY
 			turnData.Target = target
@@ -1074,7 +1075,7 @@ function ENT:SetTurnTarget(target, faceTime, stopOnFace, visibleOnly)
 	end
 	if resultAng then
 		if updateTurn then
-			if selfData.TurningUseAllAxis then
+			if my.TurningUseAllAxis then
 				local myAng = self:GetAngles()
 				self:SetAngles(LerpAngle(FrameTime() * self:GetMaxYawSpeed(), myAng, Angle(resultAng.p, myAng.y, resultAng.r)))
 			end
@@ -1111,13 +1112,13 @@ local function UTIL_VecToYaw(vec) -- Based on: https://github.com/ValveSoftware/
 end
 --
 function ENT:OverrideMoveFacing(flInterval, move)
-	local selfData = fGetTable(self)
-	if !selfData.DisableFootStepSoundTimer then self:PlayFootstepSound() end
+	local my = fGetTable(self)
+	if !my.DisableFootStepSoundTimer then my.PlayFootstepSound(self) end
 	//VJ.DEBUG_Print(self, "OverrideMoveFacing", flInterval)
 	//PrintTable(move)
 	
 	-- Maintain turning
-	local curTurnData = selfData.TurnData
+	local curTurnData = my.TurnData
 	if curTurnData.Type and curTurnData.LastYaw != 0 then
 		self:UpdateYaw() -- Use "UpdateYaw" instead of "SetIdealYawAndUpdate" to avoid pose parameter glitches!
 		self:SetPoseParameter("move_yaw", math_angDif(UTIL_VecToYaw(move.dir), self:GetLocalAngles().y))
@@ -1127,10 +1128,10 @@ function ENT:OverrideMoveFacing(flInterval, move)
 	end
 	
 	-- Handle the unique movement system for player models | Only face move direction if I have NOT faced anything else!
-	if selfData.UsePoseParameterMovement and selfData.MovementType == VJ_MOVETYPE_GROUND then
+	if my.UsePoseParameterMovement and my.MovementType == VJ_MOVETYPE_GROUND then
 		//self:SetTurnTarget(self:GetCurWaypointPos()) -- Because it will reset the current turning (if any), this will break "firing while moving" turning
-		local resultAng = self:GetTurnAngle((self:GetCurWaypointPos() - fGetPos(self)):Angle())
-		if selfData.TurningUseAllAxis then
+		local resultAng = my.GetTurnAngle(self, (self:GetCurWaypointPos() - fGetPos(self)):Angle())
+		if my.TurningUseAllAxis then
 			local myAng = self:GetAngles()
 			self:SetAngles(LerpAngle(FrameTime() * self:GetMaxYawSpeed(), myAng, Angle(resultAng.p, myAng.y, resultAng.r)))
 		end
@@ -1622,31 +1623,31 @@ function ENT:HandleAnimEvent(ev, evTime, evCycle, evType, evOptions)
 end
 
 function ENT:Touch(entity)
-	local selfData = fGetTable(self)
-	if selfData.VJ_DEBUG and GetConVar("vj_npc_debug_touch"):GetInt() == 1 then VJ.DEBUG_Print(self, "Touch", fGetClass(entity)) end
-	local funcCustom = self.OnTouch; if funcCustom then funcCustom(self, entity) end
-	if !VJ_CVAR_AI_ENABLED or selfData.VJ_Controlled then return end
+	local my = fGetTable(self)
+	if my.VJ_DEBUG and GetConVar("vj_npc_debug_touch"):GetInt() == 1 then VJ.DEBUG_Print(self, "Touch", fGetClass(entity)) end
+	local funcCustom = my.OnTouch; if funcCustom then funcCustom(self, entity) end
+	if !VJ_CVAR_AI_ENABLED or my.VJ_Controlled then return end
 	
 	-- If it's a passive SNPC...
-	if selfData.Behavior == VJ_BEHAVIOR_PASSIVE or selfData.Behavior == VJ_BEHAVIOR_PASSIVE_NATURE then
-		if selfData.Passive_RunOnTouch and entity.VJ_ID_Living and CurTime() > selfData.TakingCoverT and entity.Behavior != VJ_BEHAVIOR_PASSIVE and entity.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE and self:CheckRelationship(entity) != D_LI then
-			self:SCHEDULE_COVER_ORIGIN("TASK_RUN_PATH")
-			self:PlaySoundSystem("Alert")
-			selfData.TakingCoverT = CurTime() + math.Rand(3, 4)
+	if my.Behavior == VJ_BEHAVIOR_PASSIVE or my.Behavior == VJ_BEHAVIOR_PASSIVE_NATURE then
+		if my.Passive_RunOnTouch and entity.VJ_ID_Living and CurTime() > my.TakingCoverT and entity.Behavior != VJ_BEHAVIOR_PASSIVE and entity.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE and my.CheckRelationship(self, entity) != D_LI then
+			my.SCHEDULE_COVER_ORIGIN(self, "TASK_RUN_PATH")
+			my.PlaySoundSystem(self, "Alert")
+			my.TakingCoverT = CurTime() + math.Rand(3, 4)
 			return
 		end
-	elseif selfData.EnemyTouchDetection and !selfData.IsFollowing and entity.VJ_ID_Living and !IsValid(fGetEnemy(self)) and self:CheckRelationship(entity) != D_LI and !self:IsBusy() then
+	elseif my.EnemyTouchDetection and !my.IsFollowing and entity.VJ_ID_Living and !IsValid(fGetEnemy(self)) and my.CheckRelationship(self, entity) != D_LI and !my.IsBusy(self) then
 		self:StopMoving()
 		self:SetTarget(entity)
-		self:SCHEDULE_FACE("TASK_FACE_TARGET")
+		my.SCHEDULE_FACE(self, "TASK_FACE_TARGET")
 		return
 	end
 	
 	-- Handle "YieldToAlliedPlayers" system
-	if selfData.YieldToAlliedPlayers and !selfData.IsGuard then
+	if my.YieldToAlliedPlayers and !my.IsGuard then
 		-- entity is player
 		if entity:IsPlayer() then
-			if self:CheckRelationship(entity) == D_LI then
+			if my.CheckRelationship(self, entity) == D_LI then
 				self:SetCondition(COND_PLAYER_PUSHING)
 				if !IsValid(self:GetTarget()) then -- Only set the target if it does NOT have one to not interfere with other behaviors!
 					self:SetTarget(entity)
@@ -1660,7 +1661,7 @@ function ENT:Touch(entity)
 				if !IsValid(findPly) then return end -- No physics attacker found, return it
 			end
 			-- Player was found, check if we are allied
-			if self:CheckRelationship(findPly) == D_LI then
+			if my.CheckRelationship(self, findPly) == D_LI then
 				self:SetCondition(COND_PLAYER_PUSHING)
 				if !IsValid(self:GetTarget()) then -- Only set the target if it does NOT have one to not interfere with other behaviors!
 					self:SetTarget(findPly)
@@ -1702,70 +1703,72 @@ end
 			3 = NPC is hostile or neutral towards ent
 -----------------------------------------------------------]]
 function ENT:Follow(ent, doToggle)
-	if !IsValid(ent) or self.Dead or !VJ_CVAR_AI_ENABLED or self == ent then return false, 0 end
+	local my = fGetTable(self)
+	if !IsValid(ent) or my.Dead or !VJ_CVAR_AI_ENABLED or self == ent then return false, 0 end
 	
 	local isPly = ent:IsPlayer()
 	local isLiving = ent.VJ_ID_Living
 	if (!isLiving) or (ent:Alive() and (!isPly or !VJ_CVAR_IGNOREPLAYERS)) then
 		-- Refusals
-		local followData = self.FollowData
+		local followData = my.FollowData
 		-- Check for enemy/neutral
 		if isLiving and fGetClass(self) != fGetClass(ent) and (fDisposition(self, ent) == D_HT or fDisposition(self, ent) == D_NU) then
-			if isPly and self.CanChatMessage then
+			if isPly and my.CanChatMessage then
 				ent:PrintMessage(HUD_PRINTTALK, VJ.GetName(self) .. " isn't friendly so it won't follow you.")
 			end
 			return false, 3
 		-- Check if it's already following another entity
-		elseif self.IsFollowing and ent != followData.Target then
-			if isPly and self.CanChatMessage then
+		elseif my.IsFollowing and ent != followData.Target then
+			if isPly and my.CanChatMessage then
 				ent:PrintMessage(HUD_PRINTTALK, VJ.GetName(self) .. " is following another entity so it won't follow you.")
 			end
 			return false, 2
 		-- Check for invalid move types
-		elseif self.MovementType == VJ_MOVETYPE_STATIONARY or self.MovementType == VJ_MOVETYPE_PHYSICS then
-			if isPly and self.CanChatMessage then
+		elseif my.MovementType == VJ_MOVETYPE_STATIONARY or my.MovementType == VJ_MOVETYPE_PHYSICS then
+			if isPly and my.CanChatMessage then
 				ent:PrintMessage(HUD_PRINTTALK, VJ.GetName(self) .. " is currently stationary so it can't follow you.")
 			end
 			return false, 1
 		end
 		
-		if !self.IsFollowing then
+		if !my.IsFollowing then
 			if isPly then
-				if self.CanChatMessage then
+				if my.CanChatMessage then
 					ent:PrintMessage(HUD_PRINTTALK, VJ.GetName(self) .. " is now following you.")
 				end
-				self:PlaySoundSystem("FollowPlayer")
+				my.PlaySoundSystem(self, "FollowPlayer")
 				-- Reset the guarding data
-				self.GuardData.Position = false
-				self.GuardData.Direction = false
+				my.GuardData.Position = false
+				my.GuardData.Direction = false
 			end
 			followData.Target = ent
-			followData.MinDist = self.FollowMinDistance + self:OBBMaxs().y + ent:OBBMaxs().y
-			self.IsFollowing = true
+			followData.MinDist = my.FollowMinDistance + self:OBBMaxs().y + ent:OBBMaxs().y
+			my.IsFollowing = true
 			self:SetTarget(ent)
-			if !self:IsBusy("Activities") then -- Face the entity and then move to it
+			if !my.IsBusy(self, "Activities") then -- Face the entity and then move to it
 				self:StopMoving()
-				self:SCHEDULE_FACE("TASK_FACE_TARGET", function(x)
+				my.SCHEDULE_FACE(self, "TASK_FACE_TARGET", function(x)
 					x.RunCode_OnFinish = function()
-						if IsValid(self.FollowData.Target) then
-							self:SCHEDULE_GOTO_TARGET(((fGetPos(self):Distance(self.FollowData.Target:GetPos()) < (followData.MinDist * 1.5)) and "TASK_WALK_PATH") or "TASK_RUN_PATH", function(y) y.CanShootWhenMoving = true y.TurnData = {Type = VJ.FACE_ENEMY} end)
+						local my2 = fGetTable(self)
+						if IsValid(my2.FollowData.Target) then
+							my2.SCHEDULE_GOTO_TARGET(self, ((fGetPos(self):Distance(my2.FollowData.Target:GetPos()) < (followData.MinDist * 1.5)) and "TASK_WALK_PATH") or "TASK_RUN_PATH", function(y) y.CanShootWhenMoving = true y.TurnData = {Type = VJ.FACE_ENEMY} end)
 						end
 					end
 				end)
 			end
-			self:OnFollow("Start", ent)
+			my.OnFollow(self, "Start", ent)
 			return true, 0
 		elseif doToggle then -- Unfollow the entity
 			if isPly then
-				self:PlaySoundSystem("UnFollowPlayer")
+				my.PlaySoundSystem(self, "UnFollowPlayer")
 			end
 			self:StopMoving()
-			self.NextWanderTime = CurTime() + 2
-			if !self:IsBusy("Activities") then
-				self:SCHEDULE_FACE("TASK_FACE_TARGET")
+			my.NextWanderTime = CurTime() + 2
+			if !my.IsBusy(self, "Activities") then
+				my.SCHEDULE_FACE(self, "TASK_FACE_TARGET")
 			end
-			self:ResetFollowBehavior()
-			self:OnFollow("Stop", ent)
+			my.ResetFollowBehavior(self)
+			my.OnFollow(self, "Stop", ent)
 		end
 	end
 	return false, 0
@@ -1783,42 +1786,42 @@ function ENT:ResetMedicBehavior()
 end
 
 function ENT:MaintainMedicBehavior()
-	local selfData = fGetTable(self)
-	if selfData.Weapon_UnarmedBehavior_Active then return end -- Do NOT heal if playing scared animations!
-	local medicData = selfData.MedicData
+	local my = fGetTable(self)
+	if my.Weapon_UnarmedBehavior_Active then return end -- Do NOT heal if playing scared animations!
+	local medicData = my.MedicData
 	
 	-- Not healing anyone, check around for allies
 	if !medicData.Status then
 		if CurTime() < medicData.Cooldown then return end
-		for _, ent in ipairs(ents.FindInSphere(fGetPos(self), selfData.Medic_CheckDistance)) do
+		for _, ent in ipairs(ents.FindInSphere(fGetPos(self), my.Medic_CheckDistance)) do
 			local entData = fGetTable(ent)
-			if ent != self and ((entData.IsVJBaseSNPC and !entData.VJ_ID_Vehicle and !IsValid(fGetEnemy(self)) and (!IsValid(fGetEnemy(ent)) or entData.VJ_Controlled)) or (ent:IsPlayer() and !VJ_CVAR_IGNOREPLAYERS)) and entData.VJ_ID_Healable and !entData.VJ_ST_Healing and ent:Health() <= (ent:GetMaxHealth() * 0.75) and self:CheckRelationship(ent) == D_LI then
+			if ent != self and ((entData.IsVJBaseSNPC and !entData.VJ_ID_Vehicle and !IsValid(fGetEnemy(self)) and (!IsValid(fGetEnemy(ent)) or entData.VJ_Controlled)) or (ent:IsPlayer() and !VJ_CVAR_IGNOREPLAYERS)) and entData.VJ_ID_Healable and !entData.VJ_ST_Healing and ent:Health() <= (ent:GetMaxHealth() * 0.75) and my.CheckRelationship(self, ent) == D_LI then
 				medicData.Target = ent
 				medicData.Status = "Active"
 				entData.VJ_ST_Healing = true
 				self:StopMoving()
-				self:MaintainMedicBehavior()
+				my.MaintainMedicBehavior(self)
 				return
 			end
 		end
 	elseif medicData.Status != "Healing" then
 		local ally = medicData.Target
-		if !IsValid(ally) or !ally:Alive() or (ally:Health() > ally:GetMaxHealth() * 0.75) or self:CheckRelationship(ally) != D_LI then self:ResetMedicBehavior() return end
+		if !IsValid(ally) or !ally:Alive() or (ally:Health() > ally:GetMaxHealth() * 0.75) or my.CheckRelationship(self, ally) != D_LI then my.ResetMedicBehavior(self) return end
 		
 		-- Heal them!
-		if fVisible(self, ally) and VJ.GetNearestDistance(self, ally) <= selfData.Medic_HealDistance then
+		if fVisible(self, ally) and VJ.GetNearestDistance(self, ally) <= my.Medic_HealDistance then
 			medicData.Status = "Healing"
-			self:OnMedicBehavior("BeforeHeal")
-			self:PlaySoundSystem("MedicBeforeHeal")
+			my.OnMedicBehavior(self, "BeforeHeal")
+			my.PlaySoundSystem(self, "MedicBeforeHeal")
 			
 			-- Spawn the prop
-			if selfData.Medic_SpawnPropOnHeal and self:LookupAttachment(selfData.Medic_SpawnPropOnHealAttachment) != 0 then
+			if my.Medic_SpawnPropOnHeal and self:LookupAttachment(my.Medic_SpawnPropOnHealAttachment) != 0 then
 				local prop = ents.Create("prop_physics")
-				prop:SetModel(selfData.Medic_SpawnPropOnHeal)
+				prop:SetModel(my.Medic_SpawnPropOnHeal)
 				prop:SetLocalPos(fGetPos(self))
 				prop:SetOwner(self)
 				prop:SetParent(self)
-				prop:Fire("SetParentAttachment", selfData.Medic_SpawnPropOnHealAttachment)
+				prop:Fire("SetParentAttachment", my.Medic_SpawnPropOnHealAttachment)
 				prop:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
 				prop:Spawn()
 				prop:Activate()
@@ -1830,22 +1833,22 @@ function ENT:MaintainMedicBehavior()
 			end
 			
 			-- Handle the heal time and animation
-			local timeUntilHeal = selfData.Medic_TimeUntilHeal
-			local anims = selfData.AnimTbl_Medic_GiveHealth
+			local timeUntilHeal = my.Medic_TimeUntilHeal
+			local anims = my.AnimTbl_Medic_GiveHealth
 			if anims then
-				local _, animTime = self:PlayAnim(anims, true, false)
+				local _, animTime = my.PlayAnim(self, anims, true, false)
 				if !timeUntilHeal then -- Only change the heal time if "self.Medic_TimeUntilHeal" is set to false!
 					timeUntilHeal = animTime
 				end
 			end
 			timeUntilHeal = timeUntilHeal or 0 -- In case both "self.Medic_TimeUntilHeal" and "self.AnimTbl_Medic_GiveHealth" are set to false
 			
-			self:SetTurnTarget(ally, timeUntilHeal)
+			my.SetTurnTarget(self, ally, timeUntilHeal)
 			
 			-- Make the ally turn and look at me
 			if !ally:IsPlayer() and (ally.MovementType != VJ_MOVETYPE_STATIONARY or (ally.MovementType == VJ_MOVETYPE_STATIONARY and ally.CanTurnWhileStationary)) then
-				selfData.NextWanderTime = CurTime() + 2
-				selfData.NextChaseTime = CurTime() + 2
+				my.NextWanderTime = CurTime() + 2
+				my.NextChaseTime = CurTime() + 2
 				ally:StopMoving()
 				ally:SetTarget(self)
 				ally:SCHEDULE_FACE("TASK_FACE_TARGET")
@@ -1853,50 +1856,51 @@ function ENT:MaintainMedicBehavior()
 			
 			timer.Create("medic_heal" .. self:EntIndex(), timeUntilHeal, 1, function()
 				if IsValid(self) and self:Alive() then
+					local my2 = fGetTable(self)
 					if !IsValid(ally) or !ally:Alive() then -- Ally doesn't exist anymore or has died, reset
-						self:ResetMedicBehavior()
+						my2.ResetMedicBehavior(self)
 					else -- If it exists...
-						if self:CheckRelationship(ally) != D_LI then self:ResetMedicBehavior() return end -- I no longer like them, stop healing them!
-						if VJ.GetNearestDistance(self, ally) <= (selfData.Medic_HealDistance + 20) then -- Are we still in healing distance?
-							if self:OnMedicBehavior("OnHeal", ally) != false then
+						if my2.CheckRelationship(self, ally) != D_LI then my2.ResetMedicBehavior(self) return end -- I no longer like them, stop healing them!
+						if VJ.GetNearestDistance(self, ally) <= (my.Medic_HealDistance + 20) then -- Are we still in healing distance?
+							if my2.OnMedicBehavior(self, "OnHeal", ally) != false then
 								local friCurHP = ally:Health()
-								ally:SetHealth(math_max(friCurHP, math_min(friCurHP + selfData.Medic_HealAmount, ally:GetMaxHealth())))
+								ally:SetHealth(math_max(friCurHP, math_min(friCurHP + my.Medic_HealAmount, ally:GetMaxHealth())))
 								timer.Remove("timer_melee_bleed" .. ally:EntIndex())
 								timer.Adjust("timer_melee_slowply" .. ally:EntIndex(), 0)
 								ally.VJ_SpeedEffectT = 0
 								ally:RemoveAllDecals()
 							end
-							self:PlaySoundSystem("MedicOnHeal")
+							my2.PlaySoundSystem(self, "MedicOnHeal")
 							if ally.IsVJBaseSNPC then
 								ally:PlaySoundSystem("MedicReceiveHeal")
 							end
-							self:ResetMedicBehavior()
+							my2.ResetMedicBehavior(self)
 						else -- If we are no longer in healing distance, go after the ally again
 							medicData.Status = "Active"
 							if IsValid(medicData.Prop) then medicData.Prop:Remove() end
-							self:OnMedicBehavior("OnReset", "Retry")
+							my2.OnMedicBehavior(self, "OnReset", "Retry")
 						end
 					end
 				end
 			end)
 		 -- We aren't in healing distance, go after the ally!
-		elseif !self:IsBusy("Activities") then
-			selfData.NextIdleTime = CurTime() + 4
-			selfData.NextChaseTime = CurTime() + 4
+		elseif !my.IsBusy(self, "Activities") then
+			my.NextIdleTime = CurTime() + 4
+			my.NextChaseTime = CurTime() + 4
 			self:SetTarget(ally)
 			self:SetMovementActivity(ACT_RUN) -- We run this constantly, set the movement activity constantly in case it never reaches "TASK_RUN_PATH"
-			self:SCHEDULE_GOTO_TARGET("TASK_RUN_PATH")
+			my.SCHEDULE_GOTO_TARGET(self, "TASK_RUN_PATH")
 		end
 	end
 end
 
 function ENT:MaintainConstantlyFaceEnemy()
-	local selfData = fGetTable(self)
-	local eneData = selfData.EnemyData
-	if eneData.Distance < selfData.ConstantlyFaceEnemy_MinDistance and (!selfData.ConstantlyFaceEnemy_IfVisible or eneData.Visible) and (!selfData.AttackType or selfData.ConstantlyFaceEnemy_IfAttacking) then
-		local postures = selfData.ConstantlyFaceEnemy_Postures
+	local my = fGetTable(self)
+	local eneData = my.EnemyData
+	if eneData.Distance < my.ConstantlyFaceEnemy_MinDistance and (!my.ConstantlyFaceEnemy_IfVisible or eneData.Visible) and (!my.AttackType or my.ConstantlyFaceEnemy_IfAttacking) then
+		local postures = my.ConstantlyFaceEnemy_Postures
 		if (postures == "Both") or (postures == "Moving" and self:IsMoving()) or (postures == "Standing" and !self:IsMoving()) then
-			self:SetTurnTarget("Enemy")
+			my.SetTurnTarget(self, "Enemy")
 			return true
 		end
 	end
@@ -2006,20 +2010,20 @@ end
 
 -- Makes the NPC alerted but only as ready, useful when it's alerted by something unknown
 function ENT:DoReadyAlert()
-	local selfData = fGetTable(self)
-	selfData.EnemyData.Reset = false
-	selfData.Alerted = ALERT_STATE_READY
+	local my = fGetTable(self)
+	my.EnemyData.Reset = false
+	my.Alerted = ALERT_STATE_READY
 	self:SetNPCState(NPC_STATE_ALERT)
 end
 
 function ENT:DoEnemyAlert(ent)
 	//VJ.DEBUG_Print(self, "DoEnemyAlert", ent, fGetEnemy(self), self.Alerted)
-	local selfData = fGetTable(self)
-	local eneData = selfData.EnemyData
+	local my = fGetTable(self)
+	local eneData = my.EnemyData
 	eneData.Distance = fGetPos(self):Distance(fGetPos(ent))
-	if selfData.Alerted == ALERT_STATE_ENEMY then return end
+	if my.Alerted == ALERT_STATE_ENEMY then return end
 	local curTime = CurTime()
-	selfData.Alerted = ALERT_STATE_ENEMY
+	my.Alerted = ALERT_STATE_ENEMY
 	-- Fixes the NPC switching from combat to alert to combat after it sees an enemy because `DoEnemyAlert` is called after NPC_STATE_COMBAT is set
 	if self:GetNPCState() != NPC_STATE_COMBAT then
 		self:SetNPCState(NPC_STATE_ALERT)
@@ -2027,10 +2031,10 @@ function ENT:DoEnemyAlert(ent)
 	eneData.TimeAcquired = curTime
 	eneData.VisibleTime = curTime
 	eneData.DistanceNearest = VJ.GetNearestDistance(self, ent, true)
-	local fOnAlert = selfData.OnAlert; if fOnAlert then fOnAlert(self, ent) end
-	if curTime > selfData.NextAlertSoundT then
-		self:PlaySoundSystem("Alert")
-		selfData.NextAlertSoundT = curTime + math.Rand(selfData.NextSoundTime_Alert.a, selfData.NextSoundTime_Alert.b)
+	local fOnAlert = my.OnAlert; if fOnAlert then fOnAlert(self, ent) end
+	if curTime > my.NextAlertSoundT then
+		my.PlaySoundSystem(self, "Alert")
+		my.NextAlertSoundT = curTime + math.Rand(my.NextSoundTime_Alert.a, my.NextSoundTime_Alert.b)
 	end
 end
 
@@ -2056,8 +2060,7 @@ function ENT:CheckRelationship(ent)
 	if ent:IsFlagSet(FL_NOTARGET) or !ent:Alive() or (ent:IsPlayer() and VJ_CVAR_IGNOREPLAYERS) then return D_ER end
 	if fGetClass(self) == fGetClass(ent) then return D_LI end
 	local myDisp = fDisposition(self, ent)
-	if myDisp == D_VJ_INTEREST then return D_HT end
-	return myDisp
+	return myDisp == D_VJ_INTEREST and D_HT or myDisp
 end
 
 local cosRad20 = math.cos(math.rad(20))
@@ -2068,19 +2071,19 @@ local ENT_TYPE_NEXTBOT = 3
 --
 -- Returns: Whether or not it found an enemy
 function ENT:MaintainRelationships()
-	local selfData = fGetTable(self)
-	local myBehavior = selfData.Behavior
+	local my = fGetTable(self)
+	local myBehavior = my.Behavior
 	if myBehavior == VJ_BEHAVIOR_PASSIVE_NATURE then return false end
-	local entities = selfData.RelationshipEnts
+	local entities = my.RelationshipEnts
 	if !entities then return false end
-	local memories = selfData.RelationshipMemory
+	local memories = my.RelationshipMemory
 	//print("---------------------------------------")
 	//VJ.DEBUG_Print(self, "MaintainRelationships")
 	//PrintTable(entities)
 	//print("----------")
-	local myClasses = selfData.VJ_NPC_Class
-	if selfData.CacheRelationshipClasses != myClasses then
-		selfData.CacheRelationshipClasses = myClasses
+	local myClasses = my.VJ_NPC_Class
+	if my.CacheRelationshipClasses != myClasses then
+		my.CacheRelationshipClasses = myClasses
 		for _, memory in pairs(memories) do -- Clear caches otherwise stale data will be used and cause issues
 			memory[MEM_CACHE_CLASSES] = nil
 			memory[MEM_CACHE_DISPOSITION] = nil
@@ -2090,11 +2093,11 @@ function ENT:MaintainRelationships()
 	local eneVisCount = 0
 	local myPos = fGetPos(self)
 	local mySightDist = fGetMaxLookDistance(self)
-	local myHandlePerceived = selfData.HandlePerceivedRelationship
-	local myCanAlly = selfData.CanAlly and myClasses[1] != nil
-	local myFriPlyAllies = selfData.AlliedWithPlayerAllies
+	local myHandlePerceived = my.HandlePerceivedRelationship
+	local myCanAlly = my.CanAlly and myClasses[1] != nil
+	local myFriPlyAllies = my.AlliedWithPlayerAllies
 	local notIsNeutral = myBehavior != VJ_BEHAVIOR_NEUTRAL
-	local customFunc = selfData.OnMaintainRelationships
+	local customFunc = my.OnMaintainRelationships
 	local nearestDist = false
 	local it = 1
 	while it <= #entities do //for it = 1, #entities do
@@ -2110,7 +2113,7 @@ function ENT:MaintainRelationships()
 			if ent:IsFlagSet(FL_NOTARGET) or !ent:Alive() then
 				-- If ent is our current enemy then reset it!
 				if fGetEnemy(self) == ent then
-					self:ResetEnemy(true, false)
+					my.ResetEnemy(self, true, false)
 				end
 				fAddEntityRelationship(self, ent, D_NU, 0)
 				continue
@@ -2121,8 +2124,8 @@ function ENT:MaintainRelationships()
 			if distanceToEnt > mySightDist then
 				-- If ent is our current enemy then reset it!
 				if fGetEnemy(self) == ent then
-					self:PlaySoundSystem("LostEnemy")
-					self:ResetEnemy(true, false)
+					my.PlaySoundSystem(self, "LostEnemy")
+					my.ResetEnemy(self, true, false)
 				end
 				continue
 			end
@@ -2195,7 +2198,7 @@ function ENT:MaintainRelationships()
 				//print("MaintainRelationships 2 - friendly!")
 				-- Reset the enemy if it's currently this friendly ent
 				if fGetEnemy(self) == ent then
-					self:ResetEnemy(true, false)
+					my.ResetEnemy(self, true, false)
 				end
 				
 				//ent:AddEntityRelationship(self, D_LI, 0)
@@ -2209,7 +2212,7 @@ function ENT:MaintainRelationships()
 				-- YieldToAlliedPlayers system, Based on:
 					-- "CNPC_PlayerCompanion::PredictPlayerPush"	--> https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/hl2/npc_playercompanion.cpp#L548
 					-- "CAI_BaseNPC::TestPlayerPushing"				--> https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/ai_basenpc.cpp#L12676
-				if entType == ENT_TYPE_PLAYER and selfData.YieldToAlliedPlayers and !selfData.IsGuard and ent:GetMoveType() != MOVETYPE_NOCLIP then // and !self:IsBusy("Activities")
+				if entType == ENT_TYPE_PLAYER and my.YieldToAlliedPlayers and !my.IsGuard and ent:GetMoveType() != MOVETYPE_NOCLIP then // and !self:IsBusy("Activities")
 					local plyVel = ent:GetInternalVariable("m_vecSmoothedVelocity")
 					if plyVel:LengthSqr() >= 19600 then -- 140 * 140 = 19600
 						local delta = self:WorldSpaceCenter() - (ent:WorldSpaceCenter() + plyVel * 0.4)
@@ -2244,7 +2247,7 @@ function ENT:MaintainRelationships()
 						calculatedDisp = D_VJ_INTEREST
 					else
 						-- SetEnemy: In order - Can find enemy + Not neutral or Is alerted + Is visible + In sight cone
-						if selfData.EnemyDetection and (notIsNeutral or selfData.Alerted == ALERT_STATE_ENEMY) and fIsInViewCone(self, entPos) and (selfData.EnemyXRayDetection or fVisible(self, ent)) then
+						if my.EnemyDetection and (notIsNeutral or my.Alerted == ALERT_STATE_ENEMY) and fIsInViewCone(self, entPos) and (my.EnemyXRayDetection or fVisible(self, ent)) then
 							//print("MaintainRelationships 2 - set enemy")
 							fAddEntityRelationship(self, ent, D_HT, 0)
 							calculatedDisp = D_HT
@@ -2253,7 +2256,7 @@ function ENT:MaintainRelationships()
 							-- If the detected enemy is closer than the previous enemies, the set this as the enemy!
 							if !nearestDist or (distanceToEnt < nearestDist) then
 								nearestDist = distanceToEnt
-								self:ForceSetEnemy(ent, true, true, eneValid)
+								my.ForceSetEnemy(self, ent, true, true, eneValid)
 							end
 						-- If all else failed then check if we hate this entity
 						elseif fDisposition(self, ent) != D_HT then
@@ -2275,50 +2278,50 @@ function ENT:MaintainRelationships()
 				end
 				
 				-- Investigation detection: Sound and player flashlight systems
-				if !eneValid and selfData.CanInvestigate and selfData.NextInvestigationMove < CurTime() then
+				if !eneValid and my.CanInvestigate and my.NextInvestigationMove < CurTime() then
 					-- Investigation: Sound detection
-					if ent.VJ_SD_InvestLevel and distanceToEnt < (selfData.InvestigateSoundMultiplier * ent.VJ_SD_InvestLevel) and ((CurTime() - ent.VJ_SD_InvestTime) <= 1) then
-						self:DoReadyAlert()
+					if ent.VJ_SD_InvestLevel and distanceToEnt < (my.InvestigateSoundMultiplier * ent.VJ_SD_InvestLevel) and ((CurTime() - ent.VJ_SD_InvestTime) <= 1) then
+						my.DoReadyAlert(self)
 						if fVisible(self, ent) then
 							self:StopMoving()
 							self:SetTarget(ent)
-							self:SCHEDULE_FACE("TASK_FACE_TARGET")
-							selfData.NextInvestigationMove = CurTime() + 0.3 -- Short delay, since it's only turning
-						elseif !selfData.IsFollowing then
+							my.SCHEDULE_FACE(self, "TASK_FACE_TARGET")
+							my.NextInvestigationMove = CurTime() + 0.3 -- Short delay, since it's only turning
+						elseif !my.IsFollowing then
 							self:SetLastPosition(entPos)
-							self:SCHEDULE_GOTO_POSITION("TASK_WALK_PATH", function(schedule)
+							my.SCHEDULE_GOTO_POSITION(self, "TASK_WALK_PATH", function(schedule)
 								//if eneValid then schedule:EngTask("TASK_FORGET", ene) end
 								//schedule:EngTask("TASK_IGNORE_OLD_ENEMIES", 0)
 								schedule.CanShootWhenMoving = true
 								//schedule.CanBeInterrupted = true
 								schedule.TurnData = {Type = VJ.FACE_ENEMY}
 							end)
-							selfData.NextInvestigationMove = CurTime() + 2 -- Long delay, so it doesn't spam movement
+							my.NextInvestigationMove = CurTime() + 2 -- Long delay, so it doesn't spam movement
 						end
-						self:OnInvestigate(ent)
-						self:PlaySoundSystem("Investigate")
+						my.OnInvestigate(self, ent)
+						my.PlaySoundSystem(self, "Investigate")
 					-- Investigation: Player shining flashlight onto the NPC
 					elseif entType == ENT_TYPE_PLAYER and distanceToEnt < 350 and ent:FlashlightIsOn() and (ent:GetForward():Dot((myPos - entPos):GetNormalized()) > cosRad20) then
 						self:StopMoving()
 						self:SetTarget(ent)
-						self:SCHEDULE_FACE("TASK_FACE_TARGET")
-						selfData.NextInvestigationMove = CurTime() + 0.1 -- Short delay, since it's only turning
+						my.SCHEDULE_FACE(self, "TASK_FACE_TARGET")
+						my.NextInvestigationMove = CurTime() + 0.1 -- Short delay, since it's only turning
 					end
 				end
 			end
 			
 			-- HasOnPlayerSight system, used to do certain actions when it sees the player
-			if entType == ENT_TYPE_PLAYER and selfData.HasOnPlayerSight and distanceToEnt < selfData.OnPlayerSightDistance and CurTime() > selfData.NextOnPlayerSightT then
+			if entType == ENT_TYPE_PLAYER and my.HasOnPlayerSight and distanceToEnt < my.OnPlayerSightDistance and CurTime() > my.NextOnPlayerSightT then
 				-- 0 = Run it every time | 1 = Run it only when friendly to player | 2 = Run it only when enemy to player
-				local mode = selfData.OnPlayerSightDispositionLevel
+				local mode = my.OnPlayerSightDispositionLevel
 				local disp = (mode == 1 or mode == 2) and fDisposition(self, ent)
 				if ((mode == 0) or (mode == 1 and (disp == D_LI or disp == D_NU)) or (mode == 2 and disp != D_LI)) and fIsInViewCone(self, entPos) and fVisible(self, ent) then
-					self:OnPlayerSight(ent)
-					self:PlaySoundSystem("OnPlayerSight")
-					if selfData.OnPlayerSightOnlyOnce then -- If it's only suppose to play it once then turn the system off
-						selfData.HasOnPlayerSight = false
+					my.OnPlayerSight(self, ent)
+					my.PlaySoundSystem(self, "OnPlayerSight")
+					if my.OnPlayerSightOnlyOnce then -- If it's only suppose to play it once then turn the system off
+						my.HasOnPlayerSight = false
 					else
-						selfData.NextOnPlayerSightT = CurTime() + math.Rand(selfData.OnPlayerSightNextTime.a, selfData.OnPlayerSightNextTime.b)
+						my.NextOnPlayerSightT = CurTime() + math.Rand(my.OnPlayerSightNextTime.a, my.OnPlayerSightNextTime.b)
 					end
 				end
 			end
@@ -2326,7 +2329,7 @@ function ENT:MaintainRelationships()
 			if customFunc then customFunc(self, ent, calculatedDisp, distanceToEnt) end
 		end
 	end
-	selfData.EnemyData.VisibleCount = eneVisCount
+	my.EnemyData.VisibleCount = eneVisCount
 	//print("---------------------------------------")
 	return eneVisCount > 0
 end
@@ -2336,7 +2339,7 @@ end
 		- dist = Radius of the call | DEFAULT: 800
 -----------------------------------------------------------]]
 function ENT:Allies_CallHelp(dist)
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	local myClass = fGetClass(self)
 	local myPos = fGetPos(self)
 	local ene = fGetEnemy(self)
@@ -2380,14 +2383,14 @@ function ENT:Allies_CallHelp(dist)
 					end
 				end
 				
-				local fOnCallForHelp = selfData.OnCallForHelp; if fOnCallForHelp then fOnCallForHelp(self, ent, isFirst) end
+				local fOnCallForHelp = my.OnCallForHelp; if fOnCallForHelp then fOnCallForHelp(self, ent, isFirst) end
 				if isFirst then
-					selfData.PlaySoundSystem(self, "CallForHelp")
-					if curTime > selfData.AnimLockTime and curTime > selfData.NextCallForHelpAnimationT then
-						local anims = selfData.AnimTbl_CallForHelp
+					my.PlaySoundSystem(self, "CallForHelp")
+					if curTime > my.AnimLockTime and curTime > my.NextCallForHelpAnimationT then
+						local anims = my.AnimTbl_CallForHelp
 						if anims then
-							selfData.PlayAnim(self, anims, true, false, selfData.CallForHelpAnimFaceEnemy)
-							selfData.NextCallForHelpAnimationT = curTime + selfData.CallForHelpAnimCooldown
+							my.PlayAnim(self, anims, true, false, my.CallForHelpAnimFaceEnemy)
+							my.NextCallForHelpAnimationT = curTime + my.CallForHelpAnimCooldown
 						end
 					end
 				end
@@ -2461,13 +2464,13 @@ function ENT:Allies_Bring(formType, dist, entsTbl, limit, onlyVis)
 						ent:SetLastPosition(myPos + self:GetForward() * math.random(-50, -20))
 					end
 				elseif formType == "Diamond" then
-					ent:DoGroupFormation("Diamond", self, it)
+					entData.DoGroupFormation(ent, "Diamond", self, it)
 				end
 				-- Move type
 				if entData.IsVJBaseSNPC_Human and !IsValid(ent:GetActiveWeapon()) then
-					ent:SCHEDULE_COVER_ORIGIN("TASK_RUN_PATH", function(x) x.CanBeInterrupted = true end)
+					entData.SCHEDULE_COVER_ORIGIN(ent, "TASK_RUN_PATH", function(x) x.CanBeInterrupted = true end)
 				else
-					ent:SCHEDULE_GOTO_POSITION("TASK_WALK_PATH", function(x) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
+					entData.SCHEDULE_GOTO_POSITION(ent, "TASK_WALK_PATH", function(x) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
 				end
 			end
 			if limit != 0 and it >= limit then return true end -- Reached the limit
@@ -2492,18 +2495,18 @@ end
 --
 function ENT:Flinch(dmginfo, hitgroup)
 	local curTime = CurTime()
-	local selfData = fGetTable(self)
-	local flinchType = selfData.CanFlinch
-	if !flinchType or flinchType == 0 or (!selfData.Flinching and selfData.AnimLockTime > curTime) or selfData.NextFlinchT > curTime or self:GetNavType() == NAV_JUMP or self:GetNavType() == NAV_CLIMB or selfData.AttackType == VJ.ATTACK_TYPE_GRENADE or (selfData.AttackType == VJ.ATTACK_TYPE_LEAP and !self:IsOnGround()) then return end
+	local my = fGetTable(self)
+	local flinchType = my.CanFlinch
+	if !flinchType or flinchType == 0 or (!my.Flinching and my.AnimLockTime > curTime) or my.NextFlinchT > curTime or self:GetNavType() == NAV_JUMP or self:GetNavType() == NAV_CLIMB or my.AttackType == VJ.ATTACK_TYPE_GRENADE or (my.AttackType == VJ.ATTACK_TYPE_LEAP and !self:IsOnGround()) then return end
 	
 	-- DMG_FORCE_FLINCH: Skip secondary checks, flinch chance, and damage types!
 	local customDmgType = dmginfo:GetDamageCustom()
-	if customDmgType == VJ.DMG_FORCE_FLINCH or (customDmgType != VJ.DMG_BLEED and selfData.TakingCoverT < curTime and math.random(1, selfData.FlinchChance) == 1 and (flinchType == true or flinchType == 1 or ((flinchType == "DamageTypes" or flinchType == 2) and flinchDamageTypeCheck(selfData.FlinchDamageTypes, dmginfo:GetDamageType())))) then
-		if self:OnFlinch(dmginfo, hitgroup, "Init") then return end
-		local pickedAnim = selfData.AnimTbl_Flinch
+	if customDmgType == VJ.DMG_FORCE_FLINCH or (customDmgType != VJ.DMG_BLEED and my.TakingCoverT < curTime and math.random(1, my.FlinchChance) == 1 and (flinchType == true or flinchType == 1 or ((flinchType == "DamageTypes" or flinchType == 2) and flinchDamageTypeCheck(my.FlinchDamageTypes, dmginfo:GetDamageType())))) then
+		if my.OnFlinch(self, dmginfo, hitgroup, "Init") then return end
+		local pickedAnim = my.AnimTbl_Flinch
 		
 		-- Handle HitGroup flinching
-		local hitGroupMap = selfData.FlinchHitGroupMap
+		local hitGroupMap = my.FlinchHitGroupMap
 		if hitGroupMap then
 			for _, v in ipairs(hitGroupMap) do
 				if VJ.HasValue(v.HitGroup, hitgroup) then -- Handles both sub-tables and single values
@@ -2514,13 +2517,13 @@ function ENT:Flinch(dmginfo, hitgroup)
 		end
 		
 		if !pickedAnim then return end
-		selfData.Flinching = true
-		self:StopAttacks(true)
-		selfData.AttackAnimTime = 0
-		local _, animDur = self:PlayAnim(pickedAnim, true, false, false)
+		my.Flinching = true
+		my.StopAttacks(self, true)
+		my.AttackAnimTime = 0
+		local _, animDur = my.PlayAnim(self, pickedAnim, true, false, false)
 		timer.Create("flinch_reset" .. self:EntIndex(), animDur, 1, function() self.Flinching = false end)
-		self:OnFlinch(dmginfo, hitgroup, "Execute")
-		selfData.NextFlinchT = curTime + (selfData.FlinchCooldown or animDur)
+		my.OnFlinch(self, dmginfo, hitgroup, "Execute")
+		my.NextFlinchT = curTime + (my.FlinchCooldown or animDur)
 	end
 end
 
@@ -2609,16 +2612,16 @@ function ENT:SetupBloodColor(blColor)
 	if !isstring(blColor) then return end -- Only strings allowed!
 	local blood = bloodNames[blColor]
 	if blood then
-		local selfData = fGetTable(self)
-		if !PICK(selfData.BloodParticle) then
-			selfData.BloodParticle = blood.particle
+		local my = fGetTable(self)
+		if !PICK(my.BloodParticle) then
+			my.BloodParticle = blood.particle
 		end
-		if !PICK(selfData.BloodDecal) then
-			selfData.BloodDecal = vj_npc_blood_gmod:GetInt() == 1 and blood.decal_gmod or blood.decal
+		if !PICK(my.BloodDecal) then
+			my.BloodDecal = vj_npc_blood_gmod:GetInt() == 1 and blood.decal_gmod or blood.decal
 		end
-		if !PICK(selfData.BloodPool) then
+		if !PICK(my.BloodPool) then
 			local size = self:OBBMaxs():Distance(self:OBBMins())
-			selfData.BloodPool = blood.pool[((size < 25 and 0) or size < 50 and 1) or 2]  -- 0 = tiny | 1 = small | 2 = normal
+			my.BloodPool = blood.pool[((size < 25 and 0) or size < 50 and 1) or 2]  -- 0 = tiny | 1 = small | 2 = normal
 		end
 	end
 end
@@ -2691,84 +2694,84 @@ function ENT:SpawnBloodPool(dmginfo, hitgroup, corpse)
 end
 
 function ENT:PlayFootstepSound(customSD)
-	local selfData = fGetTable(self)
-	if !selfData.HasSounds or !selfData.HasFootstepSounds or selfData.MovementType == VJ_MOVETYPE_STATIONARY or !self:IsOnGround() then return end
+	local my = fGetTable(self)
+	if !my.HasSounds or !my.HasFootstepSounds or my.MovementType == VJ_MOVETYPE_STATIONARY or !self:IsOnGround() then return end
 	local footstepType = false
-	if selfData.DisableFootStepSoundTimer then
+	if my.DisableFootStepSoundTimer then
 		footstepType = "Event"
-	elseif self:IsMoving() and CurTime() > selfData.NextFootstepSoundT and self:GetMoveDelay() <= 0 then
+	elseif self:IsMoving() and CurTime() > my.NextFootstepSoundT and self:GetMoveDelay() <= 0 then
 		local movementAct = self:GetMovementActivity()
 		if movementAct == ACT_RUN then
 			footstepType = "Run"
-			selfData.NextFootstepSoundT = CurTime() + selfData.FootstepSoundTimerRun
+			my.NextFootstepSoundT = CurTime() + my.FootstepSoundTimerRun
 		elseif movementAct == ACT_WALK then
 			footstepType = "Walk"
-			selfData.NextFootstepSoundT = CurTime() + selfData.FootstepSoundTimerWalk
+			my.NextFootstepSoundT = CurTime() + my.FootstepSoundTimerWalk
 		end
 	end
 	if footstepType then
-		local pickedSD = customSD and PICK(customSD) or PICK(selfData.SoundTbl_FootStep)
+		local pickedSD = customSD and PICK(customSD) or PICK(my.SoundTbl_FootStep)
 		if pickedSD then
-			VJ.EmitSound(self, pickedSD, selfData.FootstepSoundLevel, self:GetSoundPitch(selfData.FootstepSoundPitch))
-			local funcCustom = selfData.OnFootstepSound; if funcCustom then funcCustom(self, footstepType, pickedSD) end
+			VJ.EmitSound(self, pickedSD, my.FootstepSoundLevel, my.GetSoundPitch(self, my.FootstepSoundPitch))
+			local funcCustom = my.OnFootstepSound; if funcCustom then funcCustom(self, footstepType, pickedSD) end
 		end
 	end
 end
 
 -- combatIdle = Play combat idle if possible
 function ENT:PlayIdleSound(combatIdle)
-	local selfData = fGetTable(self)
-	if !selfData.HasSounds or !selfData.HasIdleSounds then return end
+	local my = fGetTable(self)
+	if !my.HasSounds or !my.HasIdleSounds then return end
 	local curTime = CurTime()
-	if selfData.IdleSoundBlockTime > curTime or selfData.NextIdleSoundT > curTime then return end
+	if my.IdleSoundBlockTime > curTime or my.NextIdleSoundT > curTime then return end
 	
-	combatIdle = combatIdle and PICK(selfData.SoundTbl_CombatIdle)
+	combatIdle = combatIdle and PICK(my.SoundTbl_CombatIdle)
 	if combatIdle then
-		if math.random(1, selfData.CombatIdleSoundChance) == 1 then
-			StopSD(selfData.CurrentIdleSound)
-			selfData.CurrentIdleSound = VJ.CreateSound(self, combatIdle, selfData.CombatIdleSoundLevel, self:GetSoundPitch(selfData.CombatIdleSoundPitch))
+		if math.random(1, my.CombatIdleSoundChance) == 1 then
+			StopSD(my.CurrentIdleSound)
+			my.CurrentIdleSound = VJ.CreateSound(self, combatIdle, my.CombatIdleSoundLevel, my.GetSoundPitch(self, my.CombatIdleSoundPitch))
 		end
-	elseif math.random(1, selfData.IdleSoundChance) == 1 then
+	elseif math.random(1, my.IdleSoundChance) == 1 then
 		local foundEnt;
-		local pickedSD = PICK(selfData.SoundTbl_IdleDialogue)
-		if pickedSD and selfData.HasIdleDialogueSounds and math.random(1, 2) == 1 then
+		local pickedSD = PICK(my.SoundTbl_IdleDialogue)
+		if pickedSD and my.HasIdleDialogueSounds and math.random(1, 2) == 1 then
 			local canAnswer = false
 			-- Don't break the loop unless we hit a VJ NPC that can answer back otherwise just return a living entity that is friendly
-			for _, ent in ipairs(ents.FindInSphere(fGetPos(self), selfData.IdleDialogueDistance)) do
+			for _, ent in ipairs(ents.FindInSphere(fGetPos(self), my.IdleDialogueDistance)) do
 				local entData = fGetTable(ent)
-				if ent != self and entData.VJ_ID_Living and self:CheckRelationship(ent) == D_LI and fVisible(self, ent) then
+				if ent != self and entData.VJ_ID_Living and my.CheckRelationship(self, ent) == D_LI and fVisible(self, ent) then
 					if entData.IsVJBaseSNPC then
 						local hasDialogueAnswer = PICK(entData.SoundTbl_IdleDialogueAnswer)
-						if !self:OnIdleDialogue(ent, "CheckEnt", hasDialogueAnswer) then
+						if !my.OnIdleDialogue(self, ent, "CheckEnt", hasDialogueAnswer) then
 							foundEnt = ent
 							if hasDialogueAnswer and !entData.VJ_Controlled then
 								canAnswer = true
 								break
 							end
 						end
-					elseif !self:OnIdleDialogue(ent, "CheckEnt", false) then
+					elseif !my.OnIdleDialogue(self, ent, "CheckEnt", false) then
 						foundEnt = ent
 					end
 				end
 			end
 			if foundEnt then
-				StopSD(selfData.CurrentIdleSound)
-				selfData.CurrentIdleSound = VJ.CreateSound(self, pickedSD, selfData.IdleDialogueSoundLevel, self:GetSoundPitch(selfData.IdleDialogueSoundPitch))
+				StopSD(my.CurrentIdleSound)
+				my.CurrentIdleSound = VJ.CreateSound(self, pickedSD, my.IdleDialogueSoundLevel, my.GetSoundPitch(self, my.IdleDialogueSoundPitch))
 				if canAnswer then -- If we have a VJ NPC that can answer
 					local dur = SoundDuration(pickedSD)
 					if dur == 0 then dur = 3 end -- For non-WAV sound files
 					local talkTime = curTime + (dur + 0.5)
-					selfData.NextIdleSoundT = talkTime
-					selfData.NextWanderTime = talkTime
+					my.NextIdleSoundT = talkTime
+					my.NextWanderTime = talkTime
 					foundEnt.NextIdleSoundT = talkTime
 					foundEnt.NextWanderTime = talkTime
-					self:OnIdleDialogue(foundEnt, "Speak", talkTime)
+					my.OnIdleDialogue(self, foundEnt, "Speak", talkTime)
 					
 					-- Stop moving and face each other
-					if selfData.IdleDialogueCanTurn then
+					if my.IdleDialogueCanTurn then
 						self:StopMoving()
 						self:SetTarget(foundEnt)
-						self:SCHEDULE_FACE("TASK_FACE_TARGET")
+						my.SCHEDULE_FACE(self, "TASK_FACE_TARGET")
 					end
 					if foundEnt.IdleDialogueCanTurn and foundEnt:GetNPCState() == NPC_STATE_IDLE then
 						foundEnt:StopMoving()
@@ -2782,8 +2785,8 @@ function ENT:PlayIdleSound(combatIdle)
 							local response = foundEnt:PlaySoundSystem("IdleDialogueAnswer") or 0
 							if response > 0 then -- If the ally responded, then make sure both NPCs stand still & don't play another idle sound until the whole conversation is finished!
 								local curTime2 = CurTime()
-								selfData.NextIdleSoundT = curTime2 + response + 0.5
-								selfData.NextWanderTime = curTime2 + response + 1
+								my.NextIdleSoundT = curTime2 + response + 0.5
+								my.NextWanderTime = curTime2 + response + 1
 								foundEnt.NextIdleSoundT = curTime2 + response + 0.5
 								foundEnt.NextWanderTime = curTime2 + response + 1
 							end
@@ -2795,304 +2798,303 @@ function ENT:PlayIdleSound(combatIdle)
 		end
 		-- Didn't play a dialogue so play regular
 		if !foundEnt then
-			pickedSD = PICK(selfData.SoundTbl_Idle)
+			pickedSD = PICK(my.SoundTbl_Idle)
 			if pickedSD then
-				StopSD(selfData.CurrentIdleSound)
-				selfData.CurrentIdleSound = VJ.CreateSound(self, pickedSD, selfData.IdleSoundLevel, self:GetSoundPitch(selfData.IdleSoundPitch))
+				StopSD(my.CurrentIdleSound)
+				my.CurrentIdleSound = VJ.CreateSound(self, pickedSD, my.IdleSoundLevel, my.GetSoundPitch(self, my.IdleSoundPitch))
 			end
 		end
 	end
-	selfData.NextIdleSoundT = curTime + math.Rand(selfData.NextSoundTime_Idle.a, selfData.NextSoundTime_Idle.b)
+	my.NextIdleSoundT = curTime + math.Rand(my.NextSoundTime_Idle.a, my.NextSoundTime_Idle.b)
 end
 
 function ENT:PlaySoundSystem(sdSet, customSD, sdType)
-	local selfData = fGetTable(self)
-	if !selfData.HasSounds or !sdSet then return false end
+	local my = fGetTable(self)
+	if !my.HasSounds or !sdSet then return false end
 	if customSD then
 		customSD = PICK(customSD)
 	end
 	
 	if sdSet == "IdleDialogueAnswer" then
-		if selfData.HasIdleDialogueAnswerSounds then
-			local pickedSD = PICK(selfData.SoundTbl_IdleDialogueAnswer)
-			if (pickedSD and math.random(1, selfData.IdleDialogueAnswerSoundChance) == 1) or customSD then
+		if my.HasIdleDialogueAnswerSounds then
+			local pickedSD = PICK(my.SoundTbl_IdleDialogueAnswer)
+			if (pickedSD and math.random(1, my.IdleDialogueAnswerSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentExtraSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.IdleSoundBlockTime = CurTime() + math.random(2, 3)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.IdleDialogueSoundLevel, self:GetSoundPitch(selfData.IdleDialogueSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentExtraSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.IdleSoundBlockTime = CurTime() + math.random(2, 3)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.IdleDialogueSoundLevel, my.GetSoundPitch(self, my.IdleDialogueSoundPitch))
 				return SoundDuration(pickedSD) -- Return the duration of the sound, which will be used to make the other NPC stand still
 			end
 			return 0
 		end
 		return 0
 	elseif sdSet == "FollowPlayer" or sdSet == "UnFollowPlayer" then
-		if selfData.HasFollowPlayerSounds then
-			local pickedSD = PICK(sdSet == "FollowPlayer" and selfData.SoundTbl_FollowPlayer or selfData.SoundTbl_UnFollowPlayer)
-			if (pickedSD and math.random(1, selfData.FollowPlayerSoundChance) == 1) or customSD then
+		if my.HasFollowPlayerSounds then
+			local pickedSD = PICK(sdSet == "FollowPlayer" and my.SoundTbl_FollowPlayer or my.SoundTbl_UnFollowPlayer)
+			if (pickedSD and math.random(1, my.FollowPlayerSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.IdleSoundBlockTime = CurTime() + math.random(3, 4)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.FollowPlayerSoundLevel, self:GetSoundPitch(selfData.FollowPlayerSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.IdleSoundBlockTime = CurTime() + math.random(3, 4)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.FollowPlayerSoundLevel, my.GetSoundPitch(self, my.FollowPlayerSoundPitch))
 			end
 		end
 	elseif sdSet == "ReceiveOrder" then
-		if selfData.HasReceiveOrderSounds then
-			local pickedSD = PICK(selfData.SoundTbl_ReceiveOrder)
-			if (pickedSD and math.random(1, selfData.ReceiveOrderSoundChance) == 1) or customSD then
+		if my.HasReceiveOrderSounds then
+			local pickedSD = PICK(my.SoundTbl_ReceiveOrder)
+			if (pickedSD and math.random(1, my.ReceiveOrderSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.NextIdleSoundT = selfData.NextIdleSoundT + 2
-				selfData.NextAlertSoundT = CurTime() + 2
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.ReceiveOrderSoundLevel, self:GetSoundPitch(selfData.ReceiveOrderSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.NextIdleSoundT = my.NextIdleSoundT + 2
+				my.NextAlertSoundT = CurTime() + 2
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.ReceiveOrderSoundLevel, my.GetSoundPitch(self, my.ReceiveOrderSoundPitch))
 			end
 		end
 	elseif sdSet == "YieldToPlayer" then
-		if selfData.HasYieldToPlayerSounds then
-			local pickedSD = PICK(selfData.SoundTbl_YieldToPlayer)
-			if (pickedSD and math.random(1, selfData.YieldToPlayerSoundChance) == 1) or customSD then
+		if my.HasYieldToPlayerSounds then
+			local pickedSD = PICK(my.SoundTbl_YieldToPlayer)
+			if (pickedSD and math.random(1, my.YieldToPlayerSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.IdleSoundBlockTime = CurTime() + math.random(3, 4)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.YieldToPlayerSoundLevel, self:GetSoundPitch(selfData.YieldToPlayerSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.IdleSoundBlockTime = CurTime() + math.random(3, 4)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.YieldToPlayerSoundLevel, my.GetSoundPitch(self, my.YieldToPlayerSoundPitch))
 			end
 		end
 	elseif sdSet == "MedicBeforeHeal" then
-		if selfData.HasMedicSounds then
-			local pickedSD = PICK(selfData.SoundTbl_MedicBeforeHeal)
-			if (pickedSD and math.random(1, selfData.MedicBeforeHealSoundChance) == 1) or customSD then
+		if my.HasMedicSounds then
+			local pickedSD = PICK(my.SoundTbl_MedicBeforeHeal)
+			if (pickedSD and math.random(1, my.MedicBeforeHealSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.IdleSoundBlockTime = CurTime() + math.random(3, 4)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.MedicBeforeHealSoundLevel, self:GetSoundPitch(selfData.MedicBeforeHealSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.IdleSoundBlockTime = CurTime() + math.random(3, 4)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.MedicBeforeHealSoundLevel, my.GetSoundPitch(self, my.MedicBeforeHealSoundPitch))
 			end
 		end
 	elseif sdSet == "MedicOnHeal" then
-		if selfData.HasMedicSounds then
-			local pickedSD = PICK(selfData.SoundTbl_MedicOnHeal)
-			if (pickedSD and math.random(1, selfData.MedicOnHealSoundChance) == 1) or customSD then
+		if my.HasMedicSounds then
+			local pickedSD = PICK(my.SoundTbl_MedicOnHeal)
+			if (pickedSD and math.random(1, my.MedicOnHealSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				selfData.IdleSoundBlockTime = CurTime() + math.random(3, 4)
-				selfData.CurrentMedicAfterHealSound = (sdType or VJ.EmitSound)(self, pickedSD, selfData.MedicOnHealSoundLevel, self:GetSoundPitch(selfData.MedicOnHealSoundPitch))
+				my.IdleSoundBlockTime = CurTime() + math.random(3, 4)
+				my.CurrentMedicAfterHealSound = (sdType or VJ.EmitSound)(self, pickedSD, my.MedicOnHealSoundLevel, my.GetSoundPitch(self, my.MedicOnHealSoundPitch))
 			end
 		end
 	elseif sdSet == "MedicReceiveHeal" then
-		if selfData.HasMedicSounds then
-			local pickedSD = PICK(selfData.SoundTbl_MedicReceiveHeal)
-			if (pickedSD and math.random(1, selfData.MedicReceiveHealSoundChance) == 1) or customSD then
+		if my.HasMedicSounds then
+			local pickedSD = PICK(my.SoundTbl_MedicReceiveHeal)
+			if (pickedSD and math.random(1, my.MedicReceiveHealSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.IdleSoundBlockTime = CurTime() + math.random(3, 4)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.MedicReceiveHealSoundLevel, self:GetSoundPitch(selfData.MedicReceiveHealSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.IdleSoundBlockTime = CurTime() + math.random(3, 4)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.MedicReceiveHealSoundLevel, my.GetSoundPitch(self, my.MedicReceiveHealSoundPitch))
 			end
 		end
 	elseif sdSet == "OnPlayerSight" then
-		if selfData.HasOnPlayerSightSounds then
-			local pickedSD = PICK(selfData.SoundTbl_OnPlayerSight)
-			if (pickedSD and math.random(1, selfData.OnPlayerSightSoundChance) == 1) or customSD then
+		if my.HasOnPlayerSightSounds then
+			local pickedSD = PICK(my.SoundTbl_OnPlayerSight)
+			if (pickedSD and math.random(1, my.OnPlayerSightSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
 				local durLen = SoundDuration(pickedSD)
-				local dur = CurTime() + ((((durLen > 0) and durLen) or 3.5) + 1)
-				selfData.IdleSoundBlockTime = dur
-				selfData.NextAlertSoundT = CurTime() + math.random(1, 2)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.OnPlayerSightSoundLevel, self:GetSoundPitch(selfData.OnPlayerSightSoundPitch))
+				my.IdleSoundBlockTime = CurTime() + (((durLen > 0 and durLen) or 3.5) + 1)
+				my.NextAlertSoundT = CurTime() + math.random(1, 2)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.OnPlayerSightSoundLevel, my.GetSoundPitch(self, my.OnPlayerSightSoundPitch))
 			end
 		end
 	elseif sdSet == "Investigate" then
-		if selfData.HasInvestigateSounds and CurTime() > selfData.NextInvestigateSoundT then
-			local pickedSD = PICK(selfData.SoundTbl_Investigate)
-			if (pickedSD and math.random(1, selfData.InvestigateSoundChance) == 1) or customSD then
+		if my.HasInvestigateSounds and CurTime() > my.NextInvestigateSoundT then
+			local pickedSD = PICK(my.SoundTbl_Investigate)
+			if (pickedSD and math.random(1, my.InvestigateSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.NextIdleSoundT = selfData.NextIdleSoundT + 2
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.InvestigateSoundLevel, self:GetSoundPitch(selfData.InvestigateSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.NextIdleSoundT = my.NextIdleSoundT + 2
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.InvestigateSoundLevel, my.GetSoundPitch(self, my.InvestigateSoundPitch))
 			end
-			selfData.NextInvestigateSoundT = CurTime() + math.Rand(selfData.NextSoundTime_Investigate.a, selfData.NextSoundTime_Investigate.b)
+			my.NextInvestigateSoundT = CurTime() + math.Rand(my.NextSoundTime_Investigate.a, my.NextSoundTime_Investigate.b)
 		end
 	elseif sdSet == "LostEnemy" then
-		if selfData.HasLostEnemySounds and CurTime() > selfData.NextLostEnemySoundT then
-			local pickedSD = PICK(selfData.SoundTbl_LostEnemy)
-			if (pickedSD and math.random(1, selfData.LostEnemySoundChance) == 1) or customSD then
+		if my.HasLostEnemySounds and CurTime() > my.NextLostEnemySoundT then
+			local pickedSD = PICK(my.SoundTbl_LostEnemy)
+			if (pickedSD and math.random(1, my.LostEnemySoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.NextIdleSoundT = selfData.NextIdleSoundT + 2
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.LostEnemySoundLevel, self:GetSoundPitch(selfData.LostEnemySoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.NextIdleSoundT = my.NextIdleSoundT + 2
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.LostEnemySoundLevel, my.GetSoundPitch(self, my.LostEnemySoundPitch))
 			end
-			selfData.NextLostEnemySoundT = CurTime() + math.Rand(selfData.NextSoundTime_LostEnemy.a, selfData.NextSoundTime_LostEnemy.b)
+			my.NextLostEnemySoundT = CurTime() + math.Rand(my.NextSoundTime_LostEnemy.a, my.NextSoundTime_LostEnemy.b)
 		end
 	elseif sdSet == "Alert" then
-		if selfData.HasAlertSounds then
-			local pickedSD = PICK(selfData.SoundTbl_Alert)
-			if (pickedSD and math.random(1, selfData.AlertSoundChance) == 1) or customSD then
+		if my.HasAlertSounds then
+			local pickedSD = PICK(my.SoundTbl_Alert)
+			if (pickedSD and math.random(1, my.AlertSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
 				local curTime = CurTime()
 				local durLen = SoundDuration(pickedSD)
-				local dur = curTime + (((durLen > 0) and durLen) or 2) + 1
-				selfData.NextIdleSoundT = dur
-				selfData.NextPainSoundT = dur
-				selfData.NextSuppressingSoundT = curTime + 4
-				selfData.NextAlertSoundT = curTime + math.Rand(selfData.NextSoundTime_Alert.a, selfData.NextSoundTime_Alert.b)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.AlertSoundLevel, self:GetSoundPitch(selfData.AlertSoundPitch))
+				local dur = curTime + ((durLen > 0 and durLen) or 2) + 1
+				my.NextIdleSoundT = dur
+				my.NextPainSoundT = dur
+				my.NextSuppressingSoundT = curTime + 4
+				my.NextAlertSoundT = curTime + math.Rand(my.NextSoundTime_Alert.a, my.NextSoundTime_Alert.b)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.AlertSoundLevel, my.GetSoundPitch(self, my.AlertSoundPitch))
 			end
 		end
 	elseif sdSet == "CallForHelp" then
-		if selfData.HasCallForHelpSounds then
-			local pickedSD = PICK(selfData.SoundTbl_CallForHelp)
-			if (pickedSD and math.random(1, selfData.CallForHelpSoundChance) == 1) or customSD then
+		if my.HasCallForHelpSounds then
+			local pickedSD = PICK(my.SoundTbl_CallForHelp)
+			if (pickedSD and math.random(1, my.CallForHelpSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.NextIdleSoundT = selfData.NextIdleSoundT + 2
-				selfData.NextSuppressingSoundT = CurTime() + math.random(2.5, 4)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.CallForHelpSoundLevel, self:GetSoundPitch(selfData.CallForHelpSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.NextIdleSoundT = my.NextIdleSoundT + 2
+				my.NextSuppressingSoundT = CurTime() + math.random(2.5, 4)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.CallForHelpSoundLevel, my.GetSoundPitch(self, my.CallForHelpSoundPitch))
 			end
 		end
 	elseif sdSet == "BeforeMeleeAttack" then
-		if selfData.HasMeleeAttackSounds then
-			local pickedSD = PICK(selfData.SoundTbl_BeforeMeleeAttack)
-			if (pickedSD and math.random(1, selfData.BeforeMeleeAttackSoundChance) == 1) or customSD then
+		if my.HasMeleeAttackSounds then
+			local pickedSD = PICK(my.SoundTbl_BeforeMeleeAttack)
+			if (pickedSD and math.random(1, my.BeforeMeleeAttackSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentExtraSpeechSound)
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				selfData.IdleSoundBlockTime = CurTime() + 1
-				selfData.CurrentExtraSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.BeforeMeleeAttackSoundLevel, self:GetSoundPitch(selfData.BeforeMeleeAttackSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentExtraSpeechSound)
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				my.IdleSoundBlockTime = CurTime() + 1
+				my.CurrentExtraSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.BeforeMeleeAttackSoundLevel, my.GetSoundPitch(self, my.BeforeMeleeAttackSoundPitch))
 			end
 		end
 	elseif sdSet == "MeleeAttack" then
-		if selfData.HasMeleeAttackSounds then
-			local pickedSD = PICK(selfData.SoundTbl_MeleeAttack)
-			if (pickedSD and math.random(1, selfData.MeleeAttackSoundChance) == 1) or customSD then
+		if my.HasMeleeAttackSounds then
+			local pickedSD = PICK(my.SoundTbl_MeleeAttack)
+			if (pickedSD and math.random(1, my.MeleeAttackSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				selfData.IdleSoundBlockTime = CurTime() + 1
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.MeleeAttackSoundLevel, self:GetSoundPitch(selfData.MeleeAttackSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				my.IdleSoundBlockTime = CurTime() + 1
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.MeleeAttackSoundLevel, my.GetSoundPitch(self, my.MeleeAttackSoundPitch))
 			end
-			if selfData.HasExtraMeleeAttackSounds then
-				pickedSD = PICK(selfData.SoundTbl_MeleeAttackExtra)
-				if (pickedSD and math.random(1, selfData.ExtraMeleeSoundChance) == 1) or customSD then
-					if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-					VJ.EmitSound(self, pickedSD, selfData.ExtraMeleeAttackSoundLevel, self:GetSoundPitch(selfData.ExtraMeleeSoundPitch))
+			if my.HasExtraMeleeAttackSounds then
+				pickedSD = PICK(my.SoundTbl_MeleeAttackExtra)
+				if (pickedSD and math.random(1, my.ExtraMeleeSoundChance) == 1) or customSD then
+					if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+					VJ.EmitSound(self, pickedSD, my.ExtraMeleeAttackSoundLevel, my.GetSoundPitch(self, my.ExtraMeleeSoundPitch))
 				end
 			end
 		end
 	elseif sdSet == "MeleeAttackMiss" then
-		if selfData.HasMeleeAttackMissSounds then
-			local pickedSD = PICK(selfData.SoundTbl_MeleeAttackMiss)
-			if (pickedSD and math.random(1, selfData.MeleeAttackMissSoundChance) == 1) or customSD then
+		if my.HasMeleeAttackMissSounds then
+			local pickedSD = PICK(my.SoundTbl_MeleeAttackMiss)
+			if (pickedSD and math.random(1, my.MeleeAttackMissSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				StopSD(selfData.CurrentMeleeAttackMissSound)
-				selfData.IdleSoundBlockTime = CurTime() + 1
-				selfData.CurrentMeleeAttackMissSound = (sdType or VJ.EmitSound)(self, pickedSD, selfData.MeleeAttackMissSoundLevel, self:GetSoundPitch(selfData.MeleeAttackMissSoundPitch))
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				StopSD(my.CurrentMeleeAttackMissSound)
+				my.IdleSoundBlockTime = CurTime() + 1
+				my.CurrentMeleeAttackMissSound = (sdType or VJ.EmitSound)(self, pickedSD, my.MeleeAttackMissSoundLevel, my.GetSoundPitch(self, my.MeleeAttackMissSoundPitch))
 			end
 		end
 	elseif sdSet == "BecomeEnemyToPlayer" then
-		if selfData.HasBecomeEnemyToPlayerSounds then
-			local pickedSD = PICK(selfData.SoundTbl_BecomeEnemyToPlayer)
-			if (pickedSD and math.random(1, selfData.BecomeEnemyToPlayerChance) == 1) or customSD then
+		if my.HasBecomeEnemyToPlayerSounds then
+			local pickedSD = PICK(my.SoundTbl_BecomeEnemyToPlayer)
+			if (pickedSD and math.random(1, my.BecomeEnemyToPlayerChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
 				local durLen = SoundDuration(pickedSD)
 				local curTime = CurTime()
-				local dur = curTime + (((durLen > 0) and durLen) or 2) + 1
-				selfData.NextPainSoundT = dur
-				selfData.NextAlertSoundT = dur
-				selfData.NextInvestigateSoundT = curTime + 2
-				selfData.IdleSoundBlockTime = curTime + math.random(2, 3)
-				selfData.NextSuppressingSoundT = curTime + math.random(2.5, 4)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.BecomeEnemyToPlayerSoundLevel, self:GetSoundPitch(selfData.BecomeEnemyToPlayerSoundPitch))
+				local dur = curTime + ((durLen > 0 and durLen) or 2) + 1
+				my.NextPainSoundT = dur
+				my.NextAlertSoundT = dur
+				my.NextInvestigateSoundT = curTime + 2
+				my.IdleSoundBlockTime = curTime + math.random(2, 3)
+				my.NextSuppressingSoundT = curTime + math.random(2.5, 4)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.BecomeEnemyToPlayerSoundLevel, my.GetSoundPitch(self, my.BecomeEnemyToPlayerSoundPitch))
 			end
 		end
 	elseif sdSet == "KilledEnemy" then
-		if selfData.HasKilledEnemySounds and CurTime() > selfData.NextKilledEnemySoundT then
-			local pickedSD = PICK(selfData.SoundTbl_KilledEnemy)
-			if (pickedSD and math.random(1, selfData.KilledEnemySoundChance) == 1) or customSD then
+		if my.HasKilledEnemySounds and CurTime() > my.NextKilledEnemySoundT then
+			local pickedSD = PICK(my.SoundTbl_KilledEnemy)
+			if (pickedSD and math.random(1, my.KilledEnemySoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.NextIdleSoundT = selfData.NextIdleSoundT + 2
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.KilledEnemySoundLevel, self:GetSoundPitch(selfData.KilledEnemySoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.NextIdleSoundT = my.NextIdleSoundT + 2
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.KilledEnemySoundLevel, my.GetSoundPitch(self, my.KilledEnemySoundPitch))
 			end
-			selfData.NextKilledEnemySoundT = CurTime() + math.Rand(selfData.NextSoundTime_KilledEnemy.a, selfData.NextSoundTime_KilledEnemy.b)
+			my.NextKilledEnemySoundT = CurTime() + math.Rand(my.NextSoundTime_KilledEnemy.a, my.NextSoundTime_KilledEnemy.b)
 		end
 	elseif sdSet == "AllyDeath" then
-		if selfData.HasAllyDeathSounds and CurTime() > selfData.NextAllyDeathSoundT then
-			local pickedSD = PICK(selfData.SoundTbl_AllyDeath)
-			if (pickedSD and math.random(1, selfData.AllyDeathSoundChance) == 1) or customSD then
+		if my.HasAllyDeathSounds and CurTime() > my.NextAllyDeathSoundT then
+			local pickedSD = PICK(my.SoundTbl_AllyDeath)
+			if (pickedSD and math.random(1, my.AllyDeathSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.NextIdleSoundT = selfData.NextIdleSoundT + 2
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.AllyDeathSoundLevel, self:GetSoundPitch(selfData.AllyDeathSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.NextIdleSoundT = my.NextIdleSoundT + 2
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.AllyDeathSoundLevel, my.GetSoundPitch(self, my.AllyDeathSoundPitch))
 			end
-			selfData.NextAllyDeathSoundT = CurTime() + math.Rand(selfData.NextSoundTime_AllyDeath.a, selfData.NextSoundTime_AllyDeath.b)
+			my.NextAllyDeathSoundT = CurTime() + math.Rand(my.NextSoundTime_AllyDeath.a, my.NextSoundTime_AllyDeath.b)
 		end
 	elseif sdSet == "Pain" then
 		local curTime = CurTime()
-		if selfData.HasPainSounds and curTime > selfData.NextPainSoundT then
-			local pickedSD = PICK(selfData.SoundTbl_Pain)
+		if my.HasPainSounds and curTime > my.NextPainSoundT then
+			local pickedSD = PICK(my.SoundTbl_Pain)
 			local sdDur = 2
-			if (pickedSD and math.random(1, selfData.PainSoundChance) == 1) or customSD then
+			if (pickedSD and math.random(1, my.PainSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.IdleSoundBlockTime = curTime + 1
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.PainSoundLevel, self:GetSoundPitch(selfData.PainSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.IdleSoundBlockTime = curTime + 1
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.PainSoundLevel, my.GetSoundPitch(self, my.PainSoundPitch))
 				local durLen = SoundDuration(pickedSD)
 				sdDur = (durLen > 0 and durLen) or sdDur
 			end
-			selfData.NextPainSoundT = curTime + sdDur
+			my.NextPainSoundT = curTime + sdDur
 		end
 	elseif sdSet == "Impact" then
-		if selfData.HasImpactSounds then
-			local pickedSD = PICK(selfData.SoundTbl_Impact)
-			if (pickedSD and math.random(1, selfData.ImpactSoundChance) == 1) or customSD then
+		if my.HasImpactSounds then
+			local pickedSD = PICK(my.SoundTbl_Impact)
+			if (pickedSD and math.random(1, my.ImpactSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				(sdType or VJ.EmitSound)(self, pickedSD, selfData.ImpactSoundLevel, self:GetSoundPitch(selfData.ImpactSoundPitch))
+				(sdType or VJ.EmitSound)(self, pickedSD, my.ImpactSoundLevel, my.GetSoundPitch(self, my.ImpactSoundPitch))
 			end
 		end
 	elseif sdSet == "DamageByPlayer" then
-		//if selfData.HasDamageByPlayerSounds and CurTime() > selfData.NextDamageByPlayerSoundT then -- This is done in the call instead
-			local pickedSD = PICK(selfData.SoundTbl_DamageByPlayer)
+		//if my.HasDamageByPlayerSounds and CurTime() > my.NextDamageByPlayerSoundT then -- This is done in the call instead
+			local pickedSD = PICK(my.SoundTbl_DamageByPlayer)
 			local curTime = CurTime()
 			local sdDur = 2
-			if (pickedSD and math.random(1, selfData.DamageByPlayerSoundChance) == 1) or customSD then
+			if (pickedSD and math.random(1, my.DamageByPlayerSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
 				local durLen = SoundDuration(pickedSD)
 				sdDur = (durLen > 0 and durLen) or sdDur
-				selfData.NextPainSoundT = curTime + sdDur
-				selfData.IdleSoundBlockTime = curTime + sdDur
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.DamageByPlayerSoundLevel, self:GetSoundPitch(selfData.DamageByPlayerSoundPitch))
+				my.NextPainSoundT = curTime + sdDur
+				my.IdleSoundBlockTime = curTime + sdDur
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.DamageByPlayerSoundLevel, my.GetSoundPitch(self, my.DamageByPlayerSoundPitch))
 			end
-			selfData.NextDamageByPlayerSoundT = curTime + sdDur
+			my.NextDamageByPlayerSoundT = curTime + sdDur
 		//end
 	elseif sdSet == "Death" then
-		if selfData.HasDeathSounds then
-			local pickedSD = PICK(selfData.SoundTbl_Death)
-			if (pickedSD and math.random(1, selfData.DeathSoundChance) == 1) or customSD then
+		if my.HasDeathSounds then
+			local pickedSD = PICK(my.SoundTbl_Death)
+			if (pickedSD and math.random(1, my.DeathSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				(sdType or VJ.EmitSound)(self, pickedSD, selfData.DeathSoundLevel, self:GetSoundPitch(selfData.DeathSoundPitch))
+				(sdType or VJ.EmitSound)(self, pickedSD, my.DeathSoundLevel, my.GetSoundPitch(self, my.DeathSoundPitch))
 			end
 		end
 	elseif sdSet == "Gib" then
-		if selfData.HasGibOnDeathSounds then
+		if my.HasGibOnDeathSounds then
 			sdType = VJ.EmitSound
 			if customSD then
 				sdType(self, customSD, 80, math.random(80, 100))
@@ -3105,134 +3107,134 @@ function ENT:PlaySoundSystem(sdSet, customSD, sdType)
 		end
 	--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-- Creature Base Sound Systems --=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--
 	elseif sdSet == "BeforeRangeAttack" then
-		if selfData.HasRangeAttackSounds then
-			local pickedSD = PICK(selfData.SoundTbl_BeforeRangeAttack)
-			if (pickedSD and math.random(1, selfData.BeforeRangeAttackSoundChance) == 1) or customSD then
+		if my.HasRangeAttackSounds then
+			local pickedSD = PICK(my.SoundTbl_BeforeRangeAttack)
+			if (pickedSD and math.random(1, my.BeforeRangeAttackSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentExtraSpeechSound)
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				selfData.IdleSoundBlockTime = CurTime() + 1
-				selfData.CurrentExtraSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.BeforeRangeAttackSoundLevel, self:GetSoundPitch(selfData.BeforeRangeAttackSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentExtraSpeechSound)
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				my.IdleSoundBlockTime = CurTime() + 1
+				my.CurrentExtraSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.BeforeRangeAttackSoundLevel, my.GetSoundPitch(self, my.BeforeRangeAttackSoundPitch))
 			end
 		end
 	elseif sdSet == "RangeAttack" then
-		if selfData.HasRangeAttackSounds then
-			local pickedSD = PICK(selfData.SoundTbl_RangeAttack)
-			if (pickedSD and math.random(1, selfData.RangeAttackSoundChance) == 1) or customSD then
+		if my.HasRangeAttackSounds then
+			local pickedSD = PICK(my.SoundTbl_RangeAttack)
+			if (pickedSD and math.random(1, my.RangeAttackSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				selfData.IdleSoundBlockTime = CurTime() + 1
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.RangeAttackSoundLevel, self:GetSoundPitch(selfData.RangeAttackSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				my.IdleSoundBlockTime = CurTime() + 1
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.RangeAttackSoundLevel, my.GetSoundPitch(self, my.RangeAttackSoundPitch))
 			end
 		end
 	elseif sdSet == "BeforeLeapAttack" then
-		if selfData.HasLeapAttackSounds then
-			local pickedSD = PICK(selfData.SoundTbl_BeforeLeapAttack)
-			if (pickedSD and math.random(1, selfData.BeforeLeapAttackSoundChance) == 1) or customSD then
+		if my.HasLeapAttackSounds then
+			local pickedSD = PICK(my.SoundTbl_BeforeLeapAttack)
+			if (pickedSD and math.random(1, my.BeforeLeapAttackSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentExtraSpeechSound)
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				selfData.IdleSoundBlockTime = CurTime() + 1
-				selfData.CurrentExtraSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.BeforeLeapAttackSoundLevel, self:GetSoundPitch(selfData.BeforeLeapAttackSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentExtraSpeechSound)
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				my.IdleSoundBlockTime = CurTime() + 1
+				my.CurrentExtraSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.BeforeLeapAttackSoundLevel, my.GetSoundPitch(self, my.BeforeLeapAttackSoundPitch))
 			end
 		end
 	elseif sdSet == "LeapAttackJump" then
-		if selfData.HasLeapAttackSounds then
-			local pickedSD = PICK(selfData.SoundTbl_LeapAttackJump)
-			if (pickedSD and math.random(1, selfData.LeapAttackJumpSoundChance) == 1) or customSD then
+		if my.HasLeapAttackSounds then
+			local pickedSD = PICK(my.SoundTbl_LeapAttackJump)
+			if (pickedSD and math.random(1, my.LeapAttackJumpSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				selfData.IdleSoundBlockTime = CurTime() + 1
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.LeapAttackJumpSoundLevel, self:GetSoundPitch(selfData.LeapAttackJumpSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				my.IdleSoundBlockTime = CurTime() + 1
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.LeapAttackJumpSoundLevel, my.GetSoundPitch(self, my.LeapAttackJumpSoundPitch))
 			end
 		end
 	elseif sdSet == "LeapAttackDamage" then
-		if selfData.HasLeapAttackSounds then
-			local pickedSD = PICK(selfData.SoundTbl_LeapAttackDamage)
-			if (pickedSD and math.random(1, selfData.LeapAttackDamageSoundChance) == 1) or customSD then
+		if my.HasLeapAttackSounds then
+			local pickedSD = PICK(my.SoundTbl_LeapAttackDamage)
+			if (pickedSD and math.random(1, my.LeapAttackDamageSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				StopSD(selfData.CurrentSpeechSound)
-				selfData.IdleSoundBlockTime = CurTime() + 1
-				selfData.CurrentSpeechSound = (sdType or VJ.EmitSound)(self, pickedSD, selfData.LeapAttackDamageSoundLevel, self:GetSoundPitch(selfData.LeapAttackDamageSoundPitch))
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				StopSD(my.CurrentSpeechSound)
+				my.IdleSoundBlockTime = CurTime() + 1
+				my.CurrentSpeechSound = (sdType or VJ.EmitSound)(self, pickedSD, my.LeapAttackDamageSoundLevel, my.GetSoundPitch(self, my.LeapAttackDamageSoundPitch))
 			end
 		end
 	elseif sdSet == "LeapAttackDamageMiss" then
-		if selfData.HasLeapAttackSounds then
-			local pickedSD = PICK(selfData.SoundTbl_LeapAttackDamageMiss)
-			if (pickedSD and math.random(1, selfData.LeapAttackDamageMissSoundChance) == 1) or customSD then
+		if my.HasLeapAttackSounds then
+			local pickedSD = PICK(my.SoundTbl_LeapAttackDamageMiss)
+			if (pickedSD and math.random(1, my.LeapAttackDamageMissSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				selfData.IdleSoundBlockTime = CurTime() + 1
-				(sdType or VJ.EmitSound)(self, pickedSD, selfData.LeapAttackDamageMissSoundLevel, self:GetSoundPitch(selfData.LeapAttackDamageMissSoundPitch))
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				my.IdleSoundBlockTime = CurTime() + 1
+				(sdType or VJ.EmitSound)(self, pickedSD, my.LeapAttackDamageMissSoundLevel, my.GetSoundPitch(self, my.LeapAttackDamageMissSoundPitch))
 			end
 		end
 	--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-- Human Base Sound Systems --=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--
 	elseif sdSet == "Suppressing" then
 		local curTime = CurTime()
-		if selfData.HasSuppressingSounds and curTime > selfData.NextSuppressingSoundT then
-			local pickedSD = PICK(selfData.SoundTbl_Suppressing)
-			if (pickedSD and math.random(1, selfData.SuppressingSoundChance) == 1) or customSD then
+		if my.HasSuppressingSounds and curTime > my.NextSuppressingSoundT then
+			local pickedSD = PICK(my.SoundTbl_Suppressing)
+			if (pickedSD and math.random(1, my.SuppressingSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
-				selfData.IdleSoundBlockTime = curTime + 2
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.SuppressingSoundLevel, self:GetSoundPitch(selfData.SuppressingSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
+				my.IdleSoundBlockTime = curTime + 2
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.SuppressingSoundLevel, my.GetSoundPitch(self, my.SuppressingSoundPitch))
 			end
-			selfData.NextSuppressingSoundT = curTime + math.Rand(selfData.NextSoundTime_Suppressing.a, selfData.NextSoundTime_Suppressing.b)
+			my.NextSuppressingSoundT = curTime + math.Rand(my.NextSoundTime_Suppressing.a, my.NextSoundTime_Suppressing.b)
 		end
 	elseif sdSet == "WeaponReload" then
-		if selfData.HasWeaponReloadSounds then
-			local pickedSD = PICK(selfData.SoundTbl_WeaponReload)
-			if (pickedSD and math.random(1, selfData.WeaponReloadSoundChance) == 1) or customSD then
+		if my.HasWeaponReloadSounds then
+			local pickedSD = PICK(my.SoundTbl_WeaponReload)
+			if (pickedSD and math.random(1, my.WeaponReloadSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
 				local durLen = SoundDuration(pickedSD)
-				selfData.IdleSoundBlockTime = CurTime() + ((durLen > 0 and durLen) or 3.5)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.WeaponReloadSoundLevel, self:GetSoundPitch(selfData.WeaponReloadSoundPitch))
+				my.IdleSoundBlockTime = CurTime() + ((durLen > 0 and durLen) or 3.5)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.WeaponReloadSoundLevel, my.GetSoundPitch(self, my.WeaponReloadSoundPitch))
 			end
 		end
 	elseif sdSet == "GrenadeAttack" then
-		if selfData.HasGrenadeAttackSounds and CurTime() > selfData.NextGrenadeAttackSoundT then
-			local pickedSD = PICK(selfData.SoundTbl_GrenadeAttack)
-			if (pickedSD and math.random(1, selfData.GrenadeAttackSoundChance) == 1) or customSD then
+		if my.HasGrenadeAttackSounds and CurTime() > my.NextGrenadeAttackSoundT then
+			local pickedSD = PICK(my.SoundTbl_GrenadeAttack)
+			if (pickedSD and math.random(1, my.GrenadeAttackSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				if selfData.IdleSoundsWhileAttacking == false then StopSD(selfData.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
-				selfData.IdleSoundBlockTime = CurTime() + math.random(3, 4)
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.GrenadeAttackSoundLevel, self:GetSoundPitch(selfData.GrenadeAttackSoundPitch))
+				StopSD(my.CurrentSpeechSound)
+				if my.IdleSoundsWhileAttacking == false then StopSD(my.CurrentIdleSound) end -- Don't stop idle sounds if we aren't suppose to
+				my.IdleSoundBlockTime = CurTime() + math.random(3, 4)
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.GrenadeAttackSoundLevel, my.GetSoundPitch(self, my.GrenadeAttackSoundPitch))
 			end
 		end
 	elseif sdSet == "DangerSight" or sdSet == "GrenadeSight" then
-		if selfData.HasDangerSightSounds and CurTime() > selfData.NextDangerSightSoundT then
-			local pickedSD = PICK(selfData.SoundTbl_DangerSight)
+		if my.HasDangerSightSounds and CurTime() > my.NextDangerSightSoundT then
+			local pickedSD = PICK(my.SoundTbl_DangerSight)
 			if sdSet == "GrenadeSight" then
-				pickedSD = PICK(selfData.SoundTbl_GrenadeSight) or pickedSD
+				pickedSD = PICK(my.SoundTbl_GrenadeSight) or pickedSD
 			end
 			local sdDur = 3
-			if (pickedSD and math.random(1, selfData.DangerSightSoundChance) == 1) or customSD then
+			if (pickedSD and math.random(1, my.DangerSightSoundChance) == 1) or customSD then
 				if customSD then pickedSD = customSD end
-				StopSD(selfData.CurrentSpeechSound)
-				StopSD(selfData.CurrentIdleSound)
+				StopSD(my.CurrentSpeechSound)
+				StopSD(my.CurrentIdleSound)
 				local durLen = SoundDuration(pickedSD)
 				sdDur = (durLen > 0 and durLen) or sdDur
-				selfData.IdleSoundBlockTime = CurTime() + sdDur
-				selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, selfData.DangerSightSoundLevel, self:GetSoundPitch(selfData.DangerSightSoundPitch))
+				my.IdleSoundBlockTime = CurTime() + sdDur
+				my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, pickedSD, my.DangerSightSoundLevel, my.GetSoundPitch(self, my.DangerSightSoundPitch))
 			end
-			selfData.NextDangerSightSoundT = CurTime() + sdDur
+			my.NextDangerSightSoundT = CurTime() + sdDur
 		end
 	else -- Such as "Speech"
 		if customSD then
-			StopSD(selfData.CurrentSpeechSound)
-			StopSD(selfData.CurrentIdleSound)
+			StopSD(my.CurrentSpeechSound)
+			StopSD(my.CurrentIdleSound)
 			local durLen = SoundDuration(customSD)
-			selfData.IdleSoundBlockTime = CurTime() + ((((durLen > 0) and durLen) or 2) + 1)
-			selfData.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, customSD, 80, self:GetSoundPitch(false))
+			my.IdleSoundBlockTime = CurTime() + ((((durLen > 0) and durLen) or 2) + 1)
+			my.CurrentSpeechSound = (sdType or VJ.CreateSound)(self, customSD, 80, my.GetSoundPitch(self, false))
 		end
 	end
 end
@@ -3285,10 +3287,10 @@ function ENT:OnTakeDamage(dmginfo)
 	-- Attempt to avoid taking damage when walking on ragdolls
 	if dmgInflictor and fGetClass(dmgInflictor) == "prop_ragdoll" and dmgInflictor:GetVelocity():Length() <= 100 then return 0 end
 	
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	local hitgroup = self:GetLastDamageHitGroup()
-	self:OnDamaged(dmginfo, hitgroup, "Init")
-	if selfData.GodMode or dmginfo:GetDamage() <= 0 then return 0 end
+	my.OnDamaged(self, dmginfo, hitgroup, "Init")
+	if my.GodMode or dmginfo:GetDamage() <= 0 then return 0 end
 	
 	local dmgType = dmginfo:GetDamageType()
 	local curTime = CurTime()
@@ -3299,21 +3301,21 @@ function ENT:OnTakeDamage(dmginfo)
 	end
 	
 	-- If it should always take damage from huge monsters, then skip immunity checks!
-	if dmgAttacker and selfData.ForceDamageFromBosses and dmgAttacker.VJ_ID_Boss then
+	if dmgAttacker and my.ForceDamageFromBosses and dmgAttacker.VJ_ID_Boss then
 		goto skip_immunity
 	end
 	
 	-- Immunity checks
-	if isFireEnt and !selfData.AllowIgnition then self:Extinguish() return 0 end
-	if (selfData.Immune_Fire and (dmgType == DMG_BURN or dmgType == DMG_SLOWBURN or isFireEnt)) or (selfData.Immune_Toxic and (dmgType == DMG_ACID or dmgType == DMG_RADIATION or dmgType == DMG_POISON or dmgType == DMG_NERVEGAS or dmgType == DMG_PARALYZE)) or (selfData.Immune_Bullet and (dmginfo:IsBulletDamage() or dmgType == DMG_BULLET or dmgType == DMG_AIRBOAT or dmgType == DMG_BUCKSHOT or dmgType == DMG_SNIPER)) or (selfData.Immune_Explosive and (dmgType == DMG_BLAST or dmgType == DMG_BLAST_SURFACE or dmgType == DMG_MISSILEDEFENSE)) or (selfData.Immune_Dissolve and dmginfo:IsDamageType(DMG_DISSOLVE)) or (selfData.Immune_Electricity and (dmgType == DMG_SHOCK or dmgType == DMG_ENERGYBEAM or dmgType == DMG_PHYSGUN)) or (selfData.Immune_Melee and (dmgType == DMG_CLUB or dmgType == DMG_SLASH)) or (selfData.Immune_Sonic and dmgType == DMG_SONIC) then return 0 end
+	if isFireEnt and !my.AllowIgnition then self:Extinguish() return 0 end
+	if (my.Immune_Fire and (dmgType == DMG_BURN or dmgType == DMG_SLOWBURN or isFireEnt)) or (my.Immune_Toxic and (dmgType == DMG_ACID or dmgType == DMG_RADIATION or dmgType == DMG_POISON or dmgType == DMG_NERVEGAS or dmgType == DMG_PARALYZE)) or (my.Immune_Bullet and (dmginfo:IsBulletDamage() or dmgType == DMG_BULLET or dmgType == DMG_AIRBOAT or dmgType == DMG_BUCKSHOT or dmgType == DMG_SNIPER)) or (my.Immune_Explosive and (dmgType == DMG_BLAST or dmgType == DMG_BLAST_SURFACE or dmgType == DMG_MISSILEDEFENSE)) or (my.Immune_Dissolve and dmginfo:IsDamageType(DMG_DISSOLVE)) or (my.Immune_Electricity and (dmgType == DMG_SHOCK or dmgType == DMG_ENERGYBEAM or dmgType == DMG_PHYSGUN)) or (my.Immune_Melee and (dmgType == DMG_CLUB or dmgType == DMG_SLASH)) or (my.Immune_Sonic and dmgType == DMG_SONIC) then return 0 end
 	
 	-- Make sure combine ball does reasonable damage and doesn't spam!
 	if (dmgInflictor and fGetClass(dmgInflictor) == "prop_combine_ball") or (dmgAttacker and fGetClass(dmgAttacker) == "prop_combine_ball") then
-		if selfData.Immune_Dissolve then return 0 end
-		if curTime > selfData.NextCombineBallDmgT then
+		if my.Immune_Dissolve then return 0 end
+		if curTime > my.NextCombineBallDmgT then
 			dmginfo:SetDamage(math.random(400, 500))
 			dmginfo:SetDamageType(DMG_DISSOLVE)
-			selfData.NextCombineBallDmgT = curTime + 0.2
+			my.NextCombineBallDmgT = curTime + 0.2
 		else
 			return 0
 		end
@@ -3321,38 +3323,39 @@ function ENT:OnTakeDamage(dmginfo)
 	::skip_immunity::
 	
 	local function DoBleed()
-		if selfData.Bleeds then
-			local fOnBleed = selfData.OnBleed; if fOnBleed then fOnBleed(self, dmginfo, hitgroup) end
+		if my.Bleeds then
+			local fOnBleed = my.OnBleed; if fOnBleed then fOnBleed(self, dmginfo, hitgroup) end
 			-- Spawn the blood particle only if it's not caused by the default fire entity [Causes the damage position to be at Vector()]
-			if selfData.HasBloodParticle and !isFireEnt then self:SpawnBloodParticles(dmginfo, hitgroup) end
-			if selfData.HasBloodDecal then self:SpawnBloodDecals(dmginfo, hitgroup) end
-			self:PlaySoundSystem("Impact")
+			if my.HasBloodParticle and !isFireEnt then my.SpawnBloodParticles(self, dmginfo, hitgroup) end
+			if my.HasBloodDecal then my.SpawnBloodDecals(self, dmginfo, hitgroup) end
+			my.PlaySoundSystem(self, "Impact")
 		end
 	end
-	if selfData.Dead then DoBleed() return 0 end -- If dead then just bleed but take no damage
+	if my.Dead then DoBleed() return 0 end -- If dead then just bleed but take no damage
 	
-	self:OnDamaged(dmginfo, hitgroup, "PreDamage")
-	if dmginfo:GetDamage() <= 0 then return 0 end -- Only take damage if it's above 0!
+	my.OnDamaged(self, dmginfo, hitgroup, "PreDamage")
+	local damage = dmginfo:GetDamage()
+	if damage <= 0 then return 0 end -- Only take damage if it's above 0!
 	-- Why? Because GMod resets/randomizes dmginfo after a tick...
-	selfData.SavedDmgInfo = {
+	my.SavedDmgInfo = {
 		dmginfo = dmginfo, -- The actual CTakeDamageInfo object | WARNING: Can be corrupted after a tick, recommended not to use this!
 		attacker = dmginfo:GetAttacker(),
 		inflictor = dmginfo:GetInflictor(),
-		amount = dmginfo:GetDamage(),
+		amount = damage,
 		pos = dmginfo:GetDamagePosition(),
 		type = dmginfo:GetDamageType(),
 		force = dmginfo:GetDamageForce(),
 		ammoType = dmginfo:GetAmmoType(),
 		hitgroup = hitgroup,
 	}
-	self:SetHealth(self:Health() - dmginfo:GetDamage())
-	if selfData.VJ_DEBUG and GetConVar("vj_npc_debug_damage"):GetInt() == 1 then VJ.DEBUG_Print(self, "OnTakeDamage", "Amount = ", dmginfo:GetDamage(), " | Attacker = ", dmgAttacker, " | Inflictor = ", dmgInflictor) end
-	local healthRegen = selfData.HealthRegenParams
+	self:SetHealth(self:Health() - damage)
+	if my.VJ_DEBUG and GetConVar("vj_npc_debug_damage"):GetInt() == 1 then VJ.DEBUG_Print(self, "OnTakeDamage", "Amount = ", damage, " | Attacker = ", dmgAttacker, " | Inflictor = ", dmgInflictor) end
+	local healthRegen = my.HealthRegenParams
 	if healthRegen.Enabled and healthRegen.ResetOnDmg then
-		selfData.HealthRegenDelayT = curTime + (math.Rand(healthRegen.Delay.a, healthRegen.Delay.b) * 1.5)
+		my.HealthRegenDelayT = curTime + (math.Rand(healthRegen.Delay.a, healthRegen.Delay.b) * 1.5)
 	end
 	self:SetSaveValue("m_iDamageCount", self:GetTotalDamageCount() + 1)
-	self:OnDamaged(dmginfo, hitgroup, "PostDamage")
+	my.OnDamaged(self, dmginfo, hitgroup, "PostDamage")
 	DoBleed()
 	
 	-- I/O events, from: https://github.com/ValveSoftware/source-sdk-2013/blob/0d8dceea4310fde5706b3ce1c70609d72a38efdf/sp/src/game/server/ai_basenpc.cpp#L764
@@ -3364,35 +3367,34 @@ function ENT:OnTakeDamage(dmginfo)
 	end
 	
 	local stillAlive = self:Health() > 0
-	if stillAlive then self:PlaySoundSystem("Pain") end
+	if stillAlive then my.PlaySoundSystem(self, "Pain") end
 
-	if VJ_CVAR_AI_ENABLED and self:GetState() != VJ_STATE_FREEZE then
-		local isPassive = selfData.Behavior == VJ_BEHAVIOR_PASSIVE or selfData.Behavior == VJ_BEHAVIOR_PASSIVE_NATURE
+	if VJ_CVAR_AI_ENABLED and my.GetState(self) != VJ_STATE_FREEZE then
+		local isPassive = my.Behavior == VJ_BEHAVIOR_PASSIVE or my.Behavior == VJ_BEHAVIOR_PASSIVE_NATURE
 		if stillAlive then
 			if !isFireEnt then
-				self:Flinch(dmginfo, hitgroup)
+				my.Flinch(self, dmginfo, hitgroup)
 			end
 			
 			-- Player attackers
 			if dmgAttacker and dmgAttacker:IsPlayer() then
 				-- Become enemy to a friendly player | RESULT: May become hostile to an allied player
-				if selfData.BecomeEnemyToPlayer and self:CheckRelationship(dmgAttacker) == D_LI then
-					local relationMemory = selfData.RelationshipMemory[dmgAttacker]
-					local hostility = (relationMemory[VJ.MEM_HOSTILITY_LEVEL] or 0) + 1
-					self:SetRelationshipMemory(dmgAttacker, VJ.MEM_HOSTILITY_LEVEL, hostility)
-					if hostility > selfData.BecomeEnemyToPlayer and fDisposition(self, dmgAttacker) != D_HT then
-						self:OnBecomeEnemyToPlayer(dmginfo, hitgroup)
-						if selfData.IsFollowing and selfData.FollowData.Target == dmgAttacker then self:ResetFollowBehavior() end
-						self:SetRelationshipMemory(dmgAttacker, VJ.MEM_OVERRIDE_DISPOSITION, D_HT)
+				if my.BecomeEnemyToPlayer and my.CheckRelationship(self, dmgAttacker) == D_LI then
+					local hostility = (my.RelationshipMemory[dmgAttacker][VJ.MEM_HOSTILITY_LEVEL] or 0) + 1
+					my.SetRelationshipMemory(self, dmgAttacker, VJ.MEM_HOSTILITY_LEVEL, hostility)
+					if hostility > my.BecomeEnemyToPlayer and fDisposition(self, dmgAttacker) != D_HT then
+						my.OnBecomeEnemyToPlayer(self, dmginfo, hitgroup)
+						if my.IsFollowing and my.FollowData.Target == dmgAttacker then my.ResetFollowBehavior(self) end
+						my.SetRelationshipMemory(self, dmgAttacker, VJ.MEM_OVERRIDE_DISPOSITION, D_HT)
 						fAddEntityRelationship(self, dmgAttacker, D_HT, 2)
-						selfData.TakingCoverT = curTime + 2
-						self:PlaySoundSystem("BecomeEnemyToPlayer")
+						my.TakingCoverT = curTime + 2
+						my.PlaySoundSystem(self, "BecomeEnemyToPlayer")
 						if !IsValid(fGetEnemy(self)) then
 							self:StopMoving()
 							self:SetTarget(dmgAttacker)
-							self:SCHEDULE_FACE("TASK_FACE_TARGET")
+							my.SCHEDULE_FACE(self, "TASK_FACE_TARGET")
 						end
-						if selfData.CanChatMessage then
+						if my.CanChatMessage then
 							dmgAttacker:PrintMessage(HUD_PRINTTALK, VJ.GetName(self) .. " no longer likes you.")
 						end
 					end
@@ -3400,34 +3402,34 @@ function ENT:OnTakeDamage(dmginfo)
 			
 				-- React to damage by a player
 					-- 0 = Run it every time | 1 = Run it only when friendly to player | 2 = Run it only when enemy to player
-				if selfData.HasDamageByPlayerSounds and curTime > selfData.NextDamageByPlayerSoundT and self:Visible(dmgAttacker) then
-					local dispLvl = selfData.DamageByPlayerDispositionLevel
-					if (dispLvl == 0 or (dispLvl == 1 and self:CheckRelationship(dmgAttacker) == D_LI) or (dispLvl == 2 and self:CheckRelationship(dmgAttacker) == D_HT)) then
-						self:PlaySoundSystem("DamageByPlayer")
+				if my.HasDamageByPlayerSounds and curTime > my.NextDamageByPlayerSoundT and self:Visible(dmgAttacker) then
+					local dispLvl = my.DamageByPlayerDispositionLevel
+					if (dispLvl == 0 or (dispLvl == 1 and my.CheckRelationship(self, dmgAttacker) == D_LI) or (dispLvl == 2 and my.CheckRelationship(self, dmgAttacker) == D_HT)) then
+						my.PlaySoundSystem(self, "DamageByPlayer")
 					end
 				end
 			end
 			
-			if self.IsVJBaseSNPC_Human then
+			if my.IsVJBaseSNPC_Human then
 				-- Move away or hide behind object when damaged while enemy is valid | RESULT: May play a hiding animation OR move to take cover from enemy
-				local eneData = selfData.EnemyData
-				if !isPassive and selfData.CombatDamageResponse and IsValid(eneData.Target) and curTime > selfData.NextCombatDamageResponseT and !selfData.IsFollowing and !selfData.AttackType and !self:IsBusy() and curTime > selfData.TakingCoverT and eneData.Visible and self:GetWeaponState() != VJ.WEP_STATE_RELOADING and eneData.Distance < selfData.Weapon_MaxDistance then
+				local eneData = my.EnemyData
+				if !isPassive and my.CombatDamageResponse and IsValid(eneData.Target) and curTime > my.NextCombatDamageResponseT and !my.IsFollowing and !my.AttackType and !my.IsBusy(self) and curTime > my.TakingCoverT and eneData.Visible and my.GetWeaponState(self) != VJ.WEP_STATE_RELOADING and eneData.Distance < my.Weapon_MaxDistance then
 					local wep = self:GetActiveWeapon()
 					local canMove = true
-					if self:DoCoverTrace(fGetPos(self) + self:OBBCenter(), eneData.Target:EyePos()) then
-						local hideTime = math.Rand(selfData.CombatDamageResponse_CoverTime.a, selfData.CombatDamageResponse_CoverTime.b)
-						local anim = self:PlayAnim(selfData.AnimTbl_TakingCover, false, hideTime, false) -- Don't set lockAnim because we want it to shoot if an enemy is suddenly visible!
+					if my.DoCoverTrace(self, fGetPos(self) + self:OBBCenter(), eneData.Target:EyePos()) then
+						local hideTime = math.Rand(my.CombatDamageResponse_CoverTime.a, my.CombatDamageResponse_CoverTime.b)
+						local anim = my.PlayAnim(self, my.AnimTbl_TakingCover, false, hideTime, false) -- Don't set lockAnim because we want it to shoot if an enemy is suddenly visible!
 						if anim != ACT_INVALID then
-							selfData.NextChaseTime = curTime + hideTime
-							selfData.TakingCoverT = curTime + hideTime
-							selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
-							selfData.NextCombatDamageResponseT = curTime + math.Rand(selfData.CombatDamageResponse_Cooldown.a, selfData.CombatDamageResponse_Cooldown.b)
+							my.NextChaseTime = curTime + hideTime
+							my.TakingCoverT = curTime + hideTime
+							my.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
+							my.NextCombatDamageResponseT = curTime + math.Rand(my.CombatDamageResponse_Cooldown.a, my.CombatDamageResponse_Cooldown.b)
 							canMove = false
 						end
 					end
 					if canMove and !self:IsMoving() and (!IsValid(wep) or !wep.IsMeleeWeapon) then -- Run away if not moving AND has a non-melee weapon
-						self:SCHEDULE_COVER_ENEMY("TASK_RUN_PATH", function(x) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
-						selfData.NextCombatDamageResponseT = curTime + math.Rand(selfData.CombatDamageResponse_Cooldown.a, selfData.CombatDamageResponse_Cooldown.b)
+						my.SCHEDULE_COVER_ENEMY(self, "TASK_RUN_PATH", function(x) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
+						my.NextCombatDamageResponseT = curTime + math.Rand(my.CombatDamageResponse_Cooldown.a, my.CombatDamageResponse_Cooldown.b)
 					end
 				end
 			end
@@ -3436,66 +3438,66 @@ function ENT:OnTakeDamage(dmginfo)
 				local canMove = true
 				
 				-- How allies respond when it's damaged | RESULT: May become alerted and may play an animation
-				if selfData.DamageAllyResponse and curTime > selfData.NextDamageAllyResponseT and !selfData.IsFollowing then
+				if my.DamageAllyResponse and curTime > my.NextDamageAllyResponseT and !my.IsFollowing then
 					local responseDist = math_max(800, self:OBBMaxs():Distance(self:OBBMins()) * 12)
-					local allies = self:Allies_Check(responseDist)
+					local allies = my.Allies_Check(self, responseDist)
 					if allies then
 						if !isFireEnt then
-							self:Allies_Bring("Diamond", responseDist, allies, 4)
+							my.Allies_Bring(self, "Diamond", responseDist, allies, 4)
 						end
 						for _, ally in ipairs(allies) do
 							ally:DoReadyAlert()
 						end
-						if !isFireEnt and !self:IsBusy("Activities") then
-							self:DoReadyAlert()
-							local anim = self:PlayAnim(selfData.AnimTbl_DamageAllyResponse, true, false, true)
+						if !isFireEnt and !my.IsBusy(self, "Activities") then
+							my.DoReadyAlert(self)
+							local anim = my.PlayAnim(self, my.AnimTbl_DamageAllyResponse, true, false, true)
 							if anim != ACT_INVALID then
 								canMove = false
-								selfData.NextFlinchT = math.max(selfData.NextFlinchT, curTime + 1)
+								my.NextFlinchT = math.max(my.NextFlinchT, curTime + 1)
 							end
 						end
-						selfData.NextDamageAllyResponseT = curTime + math.Rand(selfData.DamageAllyResponse_Cooldown.a, selfData.DamageAllyResponse_Cooldown.b)
+						my.NextDamageAllyResponseT = curTime + math.Rand(my.DamageAllyResponse_Cooldown.a, my.DamageAllyResponse_Cooldown.b)
 					end
 				end
 				
-				local dmgResponse = selfData.DamageResponse
-				if dmgResponse and curTime > selfData.TakingCoverT and !self:IsBusy("Activities") then
+				local dmgResponse = my.DamageResponse
+				if dmgResponse and curTime > my.TakingCoverT and !my.IsBusy(self, "Activities") then
 					-- Attempt to find who damaged me | RESULT: May become alerted and set its enemy if attacker is visible
 					if dmgAttacker and dmgAttacker.VJ_ID_Living and (dmgResponse == true or dmgResponse == "OnlySearch") then
 						local sightDist = fGetMaxLookDistance(self)
 						sightDist = math_min(sightDist, math_max(1000, sightDist / 2))
 						-- IF normal sight dist is less than 1000 then change nothing, OR ELSE use half the distance with 1000 as minimum
 						if fGetPos(self):Distance(fGetPos(dmgAttacker)) <= sightDist and self:Visible(dmgAttacker) then
-							local dispLvl = self:CheckRelationship(dmgAttacker)
+							local dispLvl = my.CheckRelationship(self, dmgAttacker)
 							if dispLvl == D_HT or dispLvl == D_NU then
 								//fAddEntityRelationship(self, dmgAttacker, D_HT, 10)
-								self:OnSetEnemyFromDamage(dmginfo, hitgroup)
-								selfData.NextCallForHelpT = curTime + 1
-								self:ForceSetEnemy(dmgAttacker, true)
-								self:MaintainAlertBehavior()
+								my.OnSetEnemyFromDamage(self, dmginfo, hitgroup)
+								my.NextCallForHelpT = curTime + 1
+								my.ForceSetEnemy(self, dmgAttacker, true)
+								my.MaintainAlertBehavior(self)
 								canMove = false
 							end
 						end
 					end
 					
 					-- If all else failed then take cover! | RESULT: May move away from its current position
-					if canMove and (dmgResponse == true or dmgResponse == "OnlyMove") and !selfData.IsFollowing and selfData.MovementType != VJ_MOVETYPE_STATIONARY and dmginfo:GetDamageCustom() != VJ.DMG_BLEED then
-						self:SCHEDULE_COVER_ORIGIN("TASK_RUN_PATH", function(x) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
-						selfData.TakingCoverT = curTime + 5
+					if canMove and (dmgResponse == true or dmgResponse == "OnlyMove") and !my.IsFollowing and my.MovementType != VJ_MOVETYPE_STATIONARY and dmginfo:GetDamageCustom() != VJ.DMG_BLEED then
+						my.SCHEDULE_COVER_ORIGIN(self, "TASK_RUN_PATH", function(x) x.CanShootWhenMoving = true x.TurnData = {Type = VJ.FACE_ENEMY} end)
+						my.TakingCoverT = curTime + 5
 					end
 				end
 			-- Make passive NPCs run away | RESULT: May move away from its current position
-			elseif isPassive and curTime > selfData.TakingCoverT then
-				if selfData.DamageResponse and !self:IsBusy() then
-					self:SCHEDULE_COVER_ORIGIN("TASK_RUN_PATH")
+			elseif isPassive and curTime > my.TakingCoverT then
+				if my.DamageResponse and !my.IsBusy(self) then
+					my.SCHEDULE_COVER_ORIGIN(self, "TASK_RUN_PATH")
 				end
 			end
 		end
 		
 		-- Signal other passive NPCs of possible danger | RESULT: May cause other passive NPCs to move away from their current positions
-		if isPassive and curTime > selfData.TakingCoverT then
-			if selfData.Passive_AlliesRunOnDamage then -- Make passive allies run too!
-				local allies = self:Allies_Check(math_max(800, self:OBBMaxs():Distance(self:OBBMins()) * 20))
+		if isPassive and curTime > my.TakingCoverT then
+			if my.Passive_AlliesRunOnDamage then -- Make passive allies run too!
+				local allies = my.Allies_Check(self, math_max(800, self:OBBMaxs():Distance(self:OBBMins()) * 20))
 				if allies then
 					for _, ally in ipairs(allies) do
 						ally.TakingCoverT = curTime + math.Rand(6, 7)
@@ -3504,17 +3506,17 @@ function ENT:OnTakeDamage(dmginfo)
 					end
 				end
 			end
-			selfData.TakingCoverT = curTime + math.Rand(6, 7)
+			my.TakingCoverT = curTime + math.Rand(6, 7)
 		end
 	end
 	
 	-- If eating, stop!
-	if selfData.CanEat and selfData.VJ_ST_Eating then
-		selfData.EatingData.NextCheck = curTime + 15
-		self:ResetEatingBehavior("Injured")
+	if my.CanEat and my.VJ_ST_Eating then
+		my.EatingData.NextCheck = curTime + 15
+		my.ResetEatingBehavior(self, "Injured")
 	end
 	
-	if self:Health() <= 0 and !selfData.Dead then
+	if self:Health() <= 0 and !my.Dead then
 		self:RemoveEFlags(EFL_NO_DISSOLVE)
 		if (dmginfo:IsDamageType(DMG_DISSOLVE)) or (dmgInflictor and fGetClass(dmgInflictor) == "prop_combine_ball") then
 			local dissolve = DamageInfo()
@@ -3523,7 +3525,7 @@ function ENT:OnTakeDamage(dmginfo)
 			dissolve:SetDamageType(DMG_DISSOLVE)
 			self:TakeDamageInfo(dissolve)
 		end
-		self:BeginDeath(dmginfo, hitgroup)
+		my.BeginDeath(self, dmginfo, hitgroup)
 	end
 	return dmginfo:GetDamage()
 end
@@ -3575,8 +3577,7 @@ function ENT:BeginDeath(dmginfo, hitgroup)
 				
 				-- BecomeEnemyToPlayer
 				if doBecomeEnemyToPlayer and ally.BecomeEnemyToPlayer and fDisposition(ally, dmgAttacker) == D_LI then
-					local relationMemory = ally.RelationshipMemory[dmgAttacker]
-					local hostility = (relationMemory[VJ.MEM_HOSTILITY_LEVEL] or 0) + 1
+					local hostility = (ally.RelationshipMemory[dmgAttacker][VJ.MEM_HOSTILITY_LEVEL] or 0) + 1
 					ally:SetRelationshipMemory(dmgAttacker, VJ.MEM_HOSTILITY_LEVEL, hostility)
 					if hostility > ally.BecomeEnemyToPlayer then
 						if fDisposition(ally, dmgAttacker) != D_HT then
@@ -3693,15 +3694,15 @@ function ENT:IsGibDamage(dmgType)
 end
 
 function ENT:GibOnDeath(dmginfo, hitgroup)
-	local selfData = fGetTable(self)
-	if !selfData.CanGib or !selfData.CanGibOnDeath or selfData.GibbedOnDeath then return false end
-	if !selfData.GibOnDeathFilter or self:IsGibDamage(dmginfo:GetDamageType()) then
-		local gibbed, overrides = self:HandleGibOnDeath(dmginfo, hitgroup)
+	local my = fGetTable(self)
+	if !my.CanGib or !my.CanGibOnDeath or my.GibbedOnDeath then return false end
+	if !my.GibOnDeathFilter or my.IsGibDamage(self, dmginfo:GetDamageType()) then
+		local gibbed, overrides = my.HandleGibOnDeath(self, dmginfo, hitgroup)
 		if gibbed then
-			selfData.GibbedOnDeath = true
-			if !overrides or !overrides.AllowCorpse then selfData.HasDeathCorpse = false end
-			if !overrides or !overrides.AllowAnim then selfData.HasDeathAnimation = false end
-			if !overrides or overrides.AllowSound != false then self:PlaySoundSystem("Gib") end -- nil/true = Play gib sound
+			my.GibbedOnDeath = true
+			if !overrides or !overrides.AllowCorpse then my.HasDeathCorpse = false end
+			if !overrides or !overrides.AllowAnim then my.HasDeathAnimation = false end
+			if !overrides or overrides.AllowSound != false then my.PlaySoundSystem(self, "Gib") end -- nil/true = Play gib sound
 			return true
 		end
 	end
@@ -3709,9 +3710,9 @@ function ENT:GibOnDeath(dmginfo, hitgroup)
 end
 
 function ENT:CreateDeathLoot(dmginfo, hitgroup)
-	local selfData = fGetTable(self)
-	if math.random(1, selfData.DeathLootChance) != 1 then return end
-	local pickedEnt = PICK(selfData.DeathLoot)
+	local my = fGetTable(self)
+	if math.random(1, my.DeathLootChance) != 1 then return end
+	local pickedEnt = PICK(my.DeathLoot)
 	if !pickedEnt then return end
 	local ent = ents.Create(pickedEnt)
 	ent:SetPos(fGetPos(self) + self:OBBCenter())
@@ -3720,7 +3721,7 @@ function ENT:CreateDeathLoot(dmginfo, hitgroup)
 	ent:Activate()
 	local phys = ent:GetPhysicsObject()
 	if IsValid(phys) then
-		local dmgForce = selfData.DeathAnimationCodeRan and self:GetGroundSpeedVelocity() or ((selfData.SavedDmgInfo.force / 40) + self:GetMoveVelocity() + self:GetVelocity())
+		local dmgForce = my.DeathAnimationCodeRan and self:GetGroundSpeedVelocity() or ((my.SavedDmgInfo.force / 40) + self:GetMoveVelocity() + self:GetVelocity())
 		phys:SetMass(1)
 		phys:ApplyForceCenter(dmgForce)
 	end
@@ -3770,8 +3771,7 @@ function ENT:CreateDeathCorpse(dmginfo, hitgroup)
 		corpse:SetColor(self:GetColor())
 		corpse:SetMaterial(self:GetMaterial())
 		if !corpseMdlCustom then -- Handle sub-materials
-			local materials = self:GetMaterials()
-			for index = 0, #materials - 1 do
+			for index = 0, #self:GetMaterials() - 1 do
 				local subMaterial = self:GetSubMaterial(index)
 				if subMaterial != "" then
 					corpse:SetSubMaterial(index, subMaterial)
@@ -3899,16 +3899,16 @@ function ENT:OnRemove()
 end
 
 function ENT:StartSoundTrack()
-	local selfData = fGetTable(self)
-	if !selfData.HasSounds or !selfData.HasSoundTrack or math.random(1, selfData.SoundTrackChance) != 1 then return end
-	local pickedSD = PICK(selfData.SoundTbl_SoundTrack)
+	local my = fGetTable(self)
+	if !my.HasSounds or !my.HasSoundTrack or math.random(1, my.SoundTrackChance) != 1 then return end
+	local pickedSD = PICK(my.SoundTbl_SoundTrack)
 	if !pickedSD then return end
-	selfData.VJ_SD_PlayingMusic = true
+	my.VJ_SD_PlayingMusic = true
 	net.Start("vj_cl_music")
 		net.WriteEntity(self)
 		net.WriteString(pickedSD)
-		net.WriteFloat(selfData.SoundTrackVolume)
-		net.WriteFloat(selfData.SoundTrackPlaybackRate)
+		net.WriteFloat(my.SoundTrackVolume)
+		net.WriteFloat(my.SoundTrackPlaybackRate)
 	net.Broadcast()
 end
 
@@ -3984,101 +3984,101 @@ local menuCVs = {
 --
 function ENT:InitConvars()
 	local c = menuCVs
-	local selfData = fGetTable(self)
-	if c.debug:GetInt() == 1 then selfData.VJ_DEBUG = true end
-	if c.poseparams:GetInt() == 0 and !selfData.OnUpdatePoseParamTracking then selfData.HasPoseParameterLooking = false end
+	local my = fGetTable(self)
+	if c.debug:GetInt() == 1 then my.VJ_DEBUG = true end
+	if c.poseparams:GetInt() == 0 and !my.OnUpdatePoseParamTracking then my.HasPoseParameterLooking = false end
 	if c.shadows:GetInt() == 0 then self:DrawShadow(false) end
-	if c.snd:GetInt() == 0 then selfData.HasSounds = false end
-	if c.fri_base:GetInt() == 1 then selfData.VJ_NPC_Class[#selfData.VJ_NPC_Class + 1] = "CLASS_VJ_BASE" end
-	if c.fri_player:GetInt() == 1 then selfData.VJ_NPC_Class[#selfData.VJ_NPC_Class + 1] = "CLASS_PLAYER_ALLY" end
-	if c.fri_antlion:GetInt() == 1 then selfData.VJ_NPC_Class[#selfData.VJ_NPC_Class + 1] = "CLASS_ANTLION" end
-	if c.fri_combine:GetInt() == 1 then selfData.VJ_NPC_Class[#selfData.VJ_NPC_Class + 1] = "CLASS_COMBINE" end
-	if c.fri_zombie:GetInt() == 1 then selfData.VJ_NPC_Class[#selfData.VJ_NPC_Class + 1] = "CLASS_ZOMBIE" end
-	if c.allies:GetInt() == 0 then selfData.CanAlly = false end
-	if c.anim_death:GetInt() == 0 then selfData.HasDeathAnimation = false end
-	if c.corpse:GetInt() == 0 then selfData.HasDeathCorpse = false end
-	if c.loot:GetInt() == 0 then selfData.DropDeathLoot = false end
-	if c.wander:GetInt() == 0 then selfData.DisableWandering = true end
-	if c.chase:GetInt() == 0 then selfData.DisableChasingEnemy = true end
-	if c.flinch:GetInt() == 0 then selfData.CanFlinch = false end
-	if c.melee:GetInt() == 0 then selfData.HasMeleeAttack = false end
-	if c.blood:GetInt() == 0 then selfData.Bleeds = false end
-	if c.god:GetInt() == 1 then selfData.GodMode = true end
-	if c.ply_betray:GetInt() == 0 then selfData.BecomeEnemyToPlayer = false end
-	if c.callhelp:GetInt() == 0 then selfData.CallForHelp = false end
-	if c.investigate:GetInt() == 0 then selfData.CanInvestigate = false end
-	if c.eat:GetInt() == 0 then selfData.CanEat = false end
-	if c.ply_follow:GetInt() == 0 then selfData.FollowPlayer = false end
-	if c.ply_chat:GetInt() == 0 then selfData.CanChatMessage = false end
-	if c.medic:GetInt() == 0 then selfData.IsMedic = false end
-	if c.gib_vfx:GetInt() == 0 then selfData.HasGibOnDeathEffects = false end
-	if c.gib:GetInt() == 0 then selfData.CanGib = false selfData.CanGibOnDeath = false end
-	if c.sight_xray:GetInt() == 1 then selfData.SightAngle = 360 selfData.EnemyXRayDetection = true end
-	if c.snd_gib:GetInt() == 0 then selfData.HasGibOnDeathSounds = false end
-	if c.snd_track:GetInt() == 0 then selfData.HasSoundTrack = false end
-	if c.snd_footstep:GetInt() == 0 then selfData.HasFootstepSounds = false end
-	if c.snd_idle:GetInt() == 0 then selfData.HasIdleSounds = false end
-	if c.snd_breath:GetInt() == 0 then selfData.HasBreathSound = false end
-	if c.snd_alert:GetInt() == 0 then selfData.HasAlertSounds = false end
-	if c.snd_melee:GetInt() == 0 then selfData.HasMeleeAttackSounds = false selfData.HasExtraMeleeAttackSounds = false selfData.HasMeleeAttackMissSounds = false end
-	if c.snd_pain:GetInt() == 0 then selfData.HasPainSounds = false end
-	if c.snd_death:GetInt() == 0 then selfData.HasDeathSounds = false end
-	if c.snd_plyfollow:GetInt() == 0 then selfData.HasFollowPlayerSounds = false end
-	if c.snd_plybetrayal:GetInt() == 0 then selfData.HasBecomeEnemyToPlayerSounds = false end
-	if c.snd_plydamage:GetInt() == 0 then selfData.HasDamageByPlayerSounds = false end
-	if c.snd_plysight:GetInt() == 0 then selfData.HasOnPlayerSightSounds = false end
-	if c.snd_medic:GetInt() == 0 then selfData.HasMedicSounds = false end
-	if c.snd_callhelp:GetInt() == 0 then selfData.HasCallForHelpSounds = false end
-	if c.snd_receiveorder:GetInt() == 0 then selfData.HasReceiveOrderSounds = false end
+	if c.snd:GetInt() == 0 then my.HasSounds = false end
+	if c.fri_base:GetInt() == 1 then my.VJ_NPC_Class[#my.VJ_NPC_Class + 1] = "CLASS_VJ_BASE" end
+	if c.fri_player:GetInt() == 1 then my.VJ_NPC_Class[#my.VJ_NPC_Class + 1] = "CLASS_PLAYER_ALLY" end
+	if c.fri_antlion:GetInt() == 1 then my.VJ_NPC_Class[#my.VJ_NPC_Class + 1] = "CLASS_ANTLION" end
+	if c.fri_combine:GetInt() == 1 then my.VJ_NPC_Class[#my.VJ_NPC_Class + 1] = "CLASS_COMBINE" end
+	if c.fri_zombie:GetInt() == 1 then my.VJ_NPC_Class[#my.VJ_NPC_Class + 1] = "CLASS_ZOMBIE" end
+	if c.allies:GetInt() == 0 then my.CanAlly = false end
+	if c.anim_death:GetInt() == 0 then my.HasDeathAnimation = false end
+	if c.corpse:GetInt() == 0 then my.HasDeathCorpse = false end
+	if c.loot:GetInt() == 0 then my.DropDeathLoot = false end
+	if c.wander:GetInt() == 0 then my.DisableWandering = true end
+	if c.chase:GetInt() == 0 then my.DisableChasingEnemy = true end
+	if c.flinch:GetInt() == 0 then my.CanFlinch = false end
+	if c.melee:GetInt() == 0 then my.HasMeleeAttack = false end
+	if c.blood:GetInt() == 0 then my.Bleeds = false end
+	if c.god:GetInt() == 1 then my.GodMode = true end
+	if c.ply_betray:GetInt() == 0 then my.BecomeEnemyToPlayer = false end
+	if c.callhelp:GetInt() == 0 then my.CallForHelp = false end
+	if c.investigate:GetInt() == 0 then my.CanInvestigate = false end
+	if c.eat:GetInt() == 0 then my.CanEat = false end
+	if c.ply_follow:GetInt() == 0 then my.FollowPlayer = false end
+	if c.ply_chat:GetInt() == 0 then my.CanChatMessage = false end
+	if c.medic:GetInt() == 0 then my.IsMedic = false end
+	if c.gib_vfx:GetInt() == 0 then my.HasGibOnDeathEffects = false end
+	if c.gib:GetInt() == 0 then my.CanGib = false my.CanGibOnDeath = false end
+	if c.sight_xray:GetInt() == 1 then my.SightAngle = 360 my.EnemyXRayDetection = true end
+	if c.snd_gib:GetInt() == 0 then my.HasGibOnDeathSounds = false end
+	if c.snd_track:GetInt() == 0 then my.HasSoundTrack = false end
+	if c.snd_footstep:GetInt() == 0 then my.HasFootstepSounds = false end
+	if c.snd_idle:GetInt() == 0 then my.HasIdleSounds = false end
+	if c.snd_breath:GetInt() == 0 then my.HasBreathSound = false end
+	if c.snd_alert:GetInt() == 0 then my.HasAlertSounds = false end
+	if c.snd_melee:GetInt() == 0 then my.HasMeleeAttackSounds = false my.HasExtraMeleeAttackSounds = false my.HasMeleeAttackMissSounds = false end
+	if c.snd_pain:GetInt() == 0 then my.HasPainSounds = false end
+	if c.snd_death:GetInt() == 0 then my.HasDeathSounds = false end
+	if c.snd_plyfollow:GetInt() == 0 then my.HasFollowPlayerSounds = false end
+	if c.snd_plybetrayal:GetInt() == 0 then my.HasBecomeEnemyToPlayerSounds = false end
+	if c.snd_plydamage:GetInt() == 0 then my.HasDamageByPlayerSounds = false end
+	if c.snd_plysight:GetInt() == 0 then my.HasOnPlayerSightSounds = false end
+	if c.snd_medic:GetInt() == 0 then my.HasMedicSounds = false end
+	if c.snd_callhelp:GetInt() == 0 then my.HasCallForHelpSounds = false end
+	if c.snd_receiveorder:GetInt() == 0 then my.HasReceiveOrderSounds = false end
 	local corpseCollision = c.corpse_collision:GetInt()
-	if corpseCollision != 0 and selfData.DeathCorpseCollisionType == COLLISION_GROUP_DEBRIS then
+	if corpseCollision != 0 and my.DeathCorpseCollisionType == COLLISION_GROUP_DEBRIS then
 		if corpseCollision == 1 then
-			selfData.DeathCorpseCollisionType = COLLISION_GROUP_NONE
+			my.DeathCorpseCollisionType = COLLISION_GROUP_NONE
 		elseif corpseCollision == 2 then
-			selfData.DeathCorpseCollisionType = COLLISION_GROUP_WORLD
+			my.DeathCorpseCollisionType = COLLISION_GROUP_WORLD
 		elseif corpseCollision == 3 then
-			selfData.DeathCorpseCollisionType = COLLISION_GROUP_INTERACTIVE
+			my.DeathCorpseCollisionType = COLLISION_GROUP_INTERACTIVE
 		elseif corpseCollision == 4 then
-			selfData.DeathCorpseCollisionType = COLLISION_GROUP_WEAPON
+			my.DeathCorpseCollisionType = COLLISION_GROUP_WEAPON
 		elseif corpseCollision == 5 then
-			selfData.DeathCorpseCollisionType = COLLISION_GROUP_PASSABLE_DOOR
+			my.DeathCorpseCollisionType = COLLISION_GROUP_PASSABLE_DOOR
 		end
 	end
 	-- Enables source engine debug overlays (some commands like 'npc_conditions' need it)
-	if selfData.VJ_DEBUG and c.debug_engine:GetInt() == 1 then
+	if my.VJ_DEBUG and c.debug_engine:GetInt() == 1 then
 		self:SetSaveValue("m_debugOverlays", bit.bor(0x00000001, 0x00000002, 0x00000004, 0x00000008, 0x00000010, 0x00000020, 0x00000040, 0x00000080, 0x00000100, 0x00000200, 0x00001000, 0x00002000, 0x00004000, 0x00008000, 0x00020000, 0x00040000, 0x00080000, 0x00100000, 0x00200000, 0x00400000, 0x04000000, 0x08000000, 0x10000000, 0x20000000, 0x40000000))
 	end
 	
 	-- Base specific
-	if selfData.IsVJBaseSNPC_Creature then
-		if c.creature_opendoor:GetInt() == 0 then selfData.CanOpenDoors = false end
-		if c.melee_bleed:GetInt() == 0 then selfData.MeleeAttackBleedEnemy = false end
-		if c.melee_ply_dsp:GetInt() == 0 then selfData.MeleeAttackDSP = false end
-		if c.melee_ply_speed:GetInt() == 0 then selfData.MeleeAttackPlayerSpeed = false end
-		if c.range:GetInt() == 0 then selfData.HasRangeAttack = false end
-		if c.leap:GetInt() == 0 then selfData.HasLeapAttack = false end
-		if c.snd_plyspeed:GetInt() == 0 then selfData.HasMeleeAttackPlayerSpeedSounds = false end
-		if c.snd_range:GetInt() == 0 then selfData.HasRangeAttackSounds = false end
-		if c.snd_leap:GetInt() == 0 then selfData.HasLeapAttackSounds = false end
+	if my.IsVJBaseSNPC_Creature then
+		if c.creature_opendoor:GetInt() == 0 then my.CanOpenDoors = false end
+		if c.melee_bleed:GetInt() == 0 then my.MeleeAttackBleedEnemy = false end
+		if c.melee_ply_dsp:GetInt() == 0 then my.MeleeAttackDSP = false end
+		if c.melee_ply_speed:GetInt() == 0 then my.MeleeAttackPlayerSpeed = false end
+		if c.range:GetInt() == 0 then my.HasRangeAttack = false end
+		if c.leap:GetInt() == 0 then my.HasLeapAttack = false end
+		if c.snd_plyspeed:GetInt() == 0 then my.HasMeleeAttackPlayerSpeedSounds = false end
+		if c.snd_range:GetInt() == 0 then my.HasRangeAttackSounds = false end
+		if c.snd_leap:GetInt() == 0 then my.HasLeapAttackSounds = false end
 		local propAPType = c.melee_propint:GetInt()
 		if propAPType == 0 then -- Disable
-			selfData.PropInteraction = false
-		elseif propAPType == 2 and selfData.PropInteraction != "OnlyPush" then -- Only damage
-			selfData.PropInteraction = selfData.PropInteraction != "OnlyDamage" and "OnlyDamage" or false
-		elseif propAPType == 3 and selfData.PropInteraction != "OnlyDamage" then -- Only push
-			selfData.PropInteraction = selfData.PropInteraction != "OnlyPush" and "OnlyPush" or false
+			my.PropInteraction = false
+		elseif propAPType == 2 and my.PropInteraction != "OnlyPush" then -- Only damage
+			my.PropInteraction = my.PropInteraction != "OnlyDamage" and "OnlyDamage" or false
+		elseif propAPType == 3 and my.PropInteraction != "OnlyDamage" then -- Only push
+			my.PropInteraction = my.PropInteraction != "OnlyPush" and "OnlyPush" or false
 		end
-	elseif selfData.IsVJBaseSNPC_Human then
-		if c.wep:GetInt() == 0 then selfData.Weapon_Disabled = true end
-		if c.wep_secondary:GetInt() == 0 then selfData.Weapon_CanSecondaryFire = false end
-		if c.wep_reload:GetInt() == 0 then selfData.Weapon_CanReload = false end
-		if c.wep_drop:GetInt() == 0 then selfData.DropWeaponOnDeath = false end
-		if c.grenade:GetInt() == 0 then selfData.HasGrenadeAttack = false end
-		if c.dangerdetection:GetInt() == 0 then selfData.CanDetectDangers = false end
-		if c.snd_danger:GetInt() == 0 then selfData.HasDangerSightSounds = false end
-		if c.snd_wep_reload:GetInt() == 0 then selfData.HasWeaponReloadSounds = false end
-		if c.snd_wep_suppressing:GetInt() == 0 then selfData.HasSuppressingSounds = false end
-		if c.snd_grenade:GetInt() == 0 then selfData.HasGrenadeAttackSounds = false end
+	elseif my.IsVJBaseSNPC_Human then
+		if c.wep:GetInt() == 0 then my.Weapon_Disabled = true end
+		if c.wep_secondary:GetInt() == 0 then my.Weapon_CanSecondaryFire = false end
+		if c.wep_reload:GetInt() == 0 then my.Weapon_CanReload = false end
+		if c.wep_drop:GetInt() == 0 then my.DropWeaponOnDeath = false end
+		if c.grenade:GetInt() == 0 then my.HasGrenadeAttack = false end
+		if c.dangerdetection:GetInt() == 0 then my.CanDetectDangers = false end
+		if c.snd_danger:GetInt() == 0 then my.HasDangerSightSounds = false end
+		if c.snd_wep_reload:GetInt() == 0 then my.HasWeaponReloadSounds = false end
+		if c.snd_wep_suppressing:GetInt() == 0 then my.HasSuppressingSounds = false end
+		if c.snd_grenade:GetInt() == 0 then my.HasGrenadeAttackSounds = false end
 	end
 end
 

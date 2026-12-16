@@ -77,17 +77,17 @@ end
 
 function ENT:PhysicsCollide(data, phys)
 	if data.OurOldVelocity:Length() < 18 then return end
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	
 	-- Collision Sound
-	local collideSD = VJ.PICK(selfData.CollisionSound)
+	local collideSD = VJ.PICK(my.CollisionSound)
 	if collideSD then
-		self:EmitSound(collideSD, selfData.CollisionSoundLevel, math.random(selfData.CollisionSoundPitch.a, selfData.CollisionSoundPitch.b))
+		self:EmitSound(collideSD, my.CollisionSoundLevel, math.random(my.CollisionSoundPitch.a, my.CollisionSoundPitch.b))
 	end
 
 	-- Collision Decal
-	local collideDecal = VJ.PICK(selfData.CollisionDecal)
-	if collideDecal and math.random(1, selfData.CollisionDecalChance) == 1 then
+	local collideDecal = VJ.PICK(my.CollisionDecal)
+	if collideDecal and math.random(1, my.CollisionDecalChance) == 1 then
 		local myPos = self:GetPos() + self:GetUp() * 4 -- Move it up to prevent it from being too close to the ground
 		local tr = util.TraceLine({
 			start = myPos,

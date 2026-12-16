@@ -1150,8 +1150,8 @@ function ENT:Initialize()
 end
 
 function ENT:SCHEDULE_ALERT_CHASE(doLOSChase)
-	local selfData = fGetTable(self)
-	local moveType = selfData.MovementType; if moveType == VJ_MOVETYPE_AERIAL or moveType == VJ_MOVETYPE_AQUATIC then self:AA_ChaseEnemy() return end
+	local my = fGetTable(self)
+	local moveType = my.MovementType; if moveType == VJ_MOVETYPE_AERIAL or moveType == VJ_MOVETYPE_AQUATIC then my.AA_ChaseEnemy(self) return end
 	local navType = self:GetNavType(); if navType == NAV_JUMP or navType == NAV_CLIMB then return end
 	if doLOSChase then
 		--[[ IMPLEMENTATION: LOS stall refresh
@@ -1159,8 +1159,8 @@ function ENT:SCHEDULE_ALERT_CHASE(doLOSChase)
 			1. Refresh after 6 seconds on the current task, even during a healthy execution, because the enemy may have moved away from the position used by the original LOS search
 			2. Refresh if "TASK_GET_PATH_TO_ENEMY_LOS" has lasted 3+ seconds and no movement is detected, which identifies the observed LOS stall
 		--]]
-		if selfData.CurrentScheduleName == "SCHEDULE_ALERT_CHASE_LOS" and self:TaskTime() < 6 and (selfData.CurrentTaskID != 1 or self:GetIdealMoveSpeed() > 0 or self:TaskTime() < 3) then return end
-		local cachedSchedule = selfData.CacheScheduleChaseLOS
+		if my.CurrentScheduleName == "SCHEDULE_ALERT_CHASE_LOS" and self:TaskTime() < 6 and (my.CurrentTaskID != 1 or self:GetIdealMoveSpeed() > 0 or self:TaskTime() < 3) then return end
+		local cachedSchedule = my.CacheScheduleChaseLOS
 		if !cachedSchedule then
 			local schedule_alert_chase = vj_ai_schedule.New("SCHEDULE_ALERT_CHASE_LOS")
 			schedule_alert_chase:EngTask("TASK_GET_PATH_TO_ENEMY_LOS", 0)
@@ -1171,26 +1171,27 @@ function ENT:SCHEDULE_ALERT_CHASE(doLOSChase)
 			schedule_alert_chase.CanShootWhenMoving = true
 			schedule_alert_chase.CanBeInterrupted = true
 			schedule_alert_chase.RunCode_OnFail = function()
+				local my2 = fGetTable(self)
 				local ene = fGetEnemy(self)
 				if IsValid(ene) then
 					self:SetCondition(COND_ENEMY_UNREACHABLE)
 					self:RememberUnreachable(ene)
 				end
-				selfData.NextChaseTime = CurTime() + 2 -- Prevent spam calling "SCHEDULE_ALERT_CHASE_LOS", especially enemy is further than "m_flDistTooFar"
-				self:SCHEDULE_IDLE_STAND()
+				my2.NextChaseTime = CurTime() + 2 -- Prevent spam calling "SCHEDULE_ALERT_CHASE_LOS", especially enemy is further than "m_flDistTooFar"
+				my2.SCHEDULE_IDLE_STAND(self)
 			end
 			cachedSchedule = schedule_alert_chase
-			selfData.CacheScheduleChaseLOS = cachedSchedule
+			my.CacheScheduleChaseLOS = cachedSchedule
 		end
 		-- IMPLEMENTATION: Temporarily cap "m_flDistTooFar" so "TASK_GET_PATH_TO_ENEMY_LOS" searches for a destination within the NPC's maximum range attack distance
 		local orgTooFar = self:GetInternalVariable("m_flDistTooFar")
-		self:SetSaveValue("m_flDistTooFar", math.min(orgTooFar, selfData.RangeAttackMaxDistance - 10)) -- Decrease it a little bit to act as a buffer
+		self:SetSaveValue("m_flDistTooFar", math.min(orgTooFar, my.RangeAttackMaxDistance - 10)) -- Decrease it a little bit to act as a buffer
 		self:StartSchedule(cachedSchedule)
 		self:SetSaveValue("m_flDistTooFar", orgTooFar)
 	else
-		if selfData.CurrentScheduleName == "SCHEDULE_ALERT_CHASE" then return end // and (self:GetEnemyLastKnownPos():Distance(fGetPos(fGetEnemy(self))) <= 12)
+		if my.CurrentScheduleName == "SCHEDULE_ALERT_CHASE" then return end // and (self:GetEnemyLastKnownPos():Distance(fGetPos(fGetEnemy(self))) <= 12)
 		self:ClearCondition(COND_ENEMY_UNREACHABLE)
-		local cachedSchedule = selfData.CacheScheduleChase
+		local cachedSchedule = my.CacheScheduleChase
 		if !cachedSchedule then
 			local schedule_alert_chase = vj_ai_schedule.New("SCHEDULE_ALERT_CHASE")
 			schedule_alert_chase:EngTask("TASK_GET_PATH_TO_ENEMY", 0)
@@ -1202,7 +1203,7 @@ function ENT:SCHEDULE_ALERT_CHASE(doLOSChase)
 			schedule_alert_chase.CanBeInterrupted = true
 			schedule_alert_chase.RunCode_OnFail = function() self:SCHEDULE_IDLE_STAND() end
 			cachedSchedule = schedule_alert_chase
-			selfData.CacheScheduleChase = cachedSchedule
+			my.CacheScheduleChase = cachedSchedule
 		end
 		self:StartSchedule(cachedSchedule)
 	end
@@ -1210,37 +1211,37 @@ end
 
 function ENT:MaintainAlertBehavior(alwaysChase) -- alwaysChase = Override to always make the NPC chase
 	local curTime = CurTime()
-	local selfData = fGetTable(self)
-	if selfData.NextChaseTime > curTime or selfData.Dead or selfData.VJ_Controlled or selfData.Flinching or self:GetState() == VJ_STATE_ONLY_ANIMATION_CONSTANT then return end
-	local eneData = selfData.EnemyData
+	local my = fGetTable(self)
+	if my.NextChaseTime > curTime or my.Dead or my.VJ_Controlled or my.Flinching or my.GetState(self) == VJ_STATE_ONLY_ANIMATION_CONSTANT then return end
+	local eneData = my.EnemyData
 	local ene = eneData.Target
-	local moveType = selfData.MovementType
-	if !IsValid(ene) or selfData.TakingCoverT > curTime or (selfData.AttackAnimTime > curTime and moveType != VJ_MOVETYPE_AERIAL and moveType != VJ_MOVETYPE_AQUATIC) then return end
+	local moveType = my.MovementType
+	if !IsValid(ene) or my.TakingCoverT > curTime or (my.AttackAnimTime > curTime and moveType != VJ_MOVETYPE_AERIAL and moveType != VJ_MOVETYPE_AQUATIC) then return end
 	
 	-- Not melee attacking yet but it is in range, so don't chase the enemy!
-	if selfData.HasMeleeAttack and eneData.DistanceNearest < selfData.MeleeAttackDistance and eneData.Visible and (self:GetHeadDirection():Dot((fGetPos(ene) - fGetPos(self)):GetNormalized()) > math_cos(math_rad(selfData.MeleeAttackAngleRadius))) then
+	if my.HasMeleeAttack and eneData.DistanceNearest < my.MeleeAttackDistance and eneData.Visible and (self:GetHeadDirection():Dot((fGetPos(ene) - fGetPos(self)):GetNormalized()) > math_cos(math_rad(my.MeleeAttackAngleRadius))) then
 		if moveType == VJ_MOVETYPE_AERIAL or moveType == VJ_MOVETYPE_AQUATIC then
-			self:AA_StopMoving()
+			my.AA_StopMoving(self)
 		end
-		self:SCHEDULE_IDLE_STAND()
+		my.SCHEDULE_IDLE_STAND(self)
 		return
 	end
 	
 	-- Things that override can't bypass, Forces the NPC to ONLY idle stand!
-	if moveType == VJ_MOVETYPE_STATIONARY or selfData.IsFollowing or selfData.MedicData.Status or self:GetState() == VJ_STATE_ONLY_ANIMATION then
-		self:SCHEDULE_IDLE_STAND()
+	if moveType == VJ_MOVETYPE_STATIONARY or my.IsFollowing or my.MedicData.Status or my.GetState(self) == VJ_STATE_ONLY_ANIMATION then
+		my.SCHEDULE_IDLE_STAND(self)
 		return
 	end
 	
 	-- Non-aggressive NPCs
-	local behaviorType = selfData.Behavior
+	local behaviorType = my.Behavior
 	if behaviorType == VJ_BEHAVIOR_PASSIVE or behaviorType == VJ_BEHAVIOR_PASSIVE_NATURE then
-		self:SCHEDULE_COVER_ENEMY("TASK_RUN_PATH")
-		selfData.NextChaseTime = curTime + 3
+		my.SCHEDULE_COVER_ENEMY(self, "TASK_RUN_PATH")
+		my.NextChaseTime = curTime + 3
 		return
 	end
 	
-	if !alwaysChase and (selfData.DisableChasingEnemy or selfData.IsGuard) then self:SCHEDULE_IDLE_STAND() return end
+	if !alwaysChase and (my.DisableChasingEnemy or my.IsGuard) then my.SCHEDULE_IDLE_STAND(self) return end
 	
 	if moveType == VJ_MOVETYPE_GROUND then
 		--[[ IMPLEMENTATION: Enemy reachability
@@ -1263,23 +1264,23 @@ function ENT:MaintainAlertBehavior(alwaysChase) -- alwaysChase = Override to alw
 			end
 		end
 		if !eneReachable then -- Remembered failure or failed route check; prevent direct chasing
-			if selfData.HasRangeAttack then -- Ranged: attempt to form an LOS
-				self:SCHEDULE_ALERT_CHASE(true)
+			if my.HasRangeAttack then -- Ranged: attempt to form an LOS
+				my.SCHEDULE_ALERT_CHASE(self, true)
 			elseif math.random(1, 30) == 1 and !self:IsMoving() then -- Melee: idle / wander around
-				selfData.NextWanderTime = 0
-				self:MaintainIdleBehavior(1)
+				my.NextWanderTime = 0
+				my.MaintainIdleBehavior(self, 1)
 			else
-				self:SCHEDULE_IDLE_STAND()
+				my.SCHEDULE_IDLE_STAND(self)
 			end
 		else -- Is reachable, chase the enemy!
-			self:SCHEDULE_ALERT_CHASE()
+			my.SCHEDULE_ALERT_CHASE(self)
 		end
 	else
-		self:SCHEDULE_ALERT_CHASE()
+		my.SCHEDULE_ALERT_CHASE(self)
 	end
 	
-	if selfData.NextChaseTime > curTime then return end -- Don't set it if it's already set!
-	selfData.NextChaseTime = curTime + (((eneData.Distance > 2000) and 1) or 0.1) -- If the enemy is far, increase the delay!
+	if my.NextChaseTime > curTime then return end -- Don't set it if it's already set!
+	my.NextChaseTime = curTime + (((eneData.Distance > 2000) and 1) or 0.1) -- If the enemy is far, increase the delay!
 end
 
 --[[---------------------------------------------------------
@@ -1351,100 +1352,100 @@ function ENT:Think()
 	//if self.MovementType == VJ_MOVETYPE_GROUND and self:GetVelocity():Length() <= 0 and !self:IsEFlagSet(EFL_IS_BEING_LIFTED_BY_BARNACLE) /*and curSchedule.HasMovement*/ then self:DropToFloor() end -- No need, now handled by the engine
 	
 	local curTime = CurTime()
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	
 	-- This is here to make sure the initialized process time stays in place...
 	-- otherwise if AI is disabled then reenabled, all the NPCs will now start processing at the same exact CurTime!
-	local doHeavyProcesses = curTime > selfData.NextProcessT
+	local doHeavyProcesses = curTime > my.NextProcessT
 	if doHeavyProcesses then
-		selfData.NextProcessT = curTime + selfData.NextProcessTime
+		my.NextProcessT = curTime + my.NextProcessTime
 	end
 	
 	-- Breath sound system
-	if !selfData.Dead and selfData.HasBreathSound and selfData.HasSounds and curTime > selfData.NextBreathSoundT then
-		local pickedSD = PICK(selfData.SoundTbl_Breath)
+	if !my.Dead and my.HasBreathSound and my.HasSounds and curTime > my.NextBreathSoundT then
+		local pickedSD = PICK(my.SoundTbl_Breath)
 		local dur = 10 -- Make the default value large so we don't check it too much!
 		if pickedSD then
-			StopSD(selfData.CurrentBreathSound)
-			local nextTime = selfData.NextSoundTime_Breath
+			StopSD(my.CurrentBreathSound)
+			local nextTime = my.NextSoundTime_Breath
 			dur = (nextTime == false and SoundDuration(pickedSD)) or math.Rand(nextTime.a, nextTime.b)
-			selfData.CurrentBreathSound = VJ.CreateSound(self, pickedSD, selfData.BreathSoundLevel, self:GetSoundPitch(selfData.BreathSoundPitch))
+			my.CurrentBreathSound = VJ.CreateSound(self, pickedSD, my.BreathSoundLevel, my.GetSoundPitch(self, my.BreathSoundPitch))
 		end
-		selfData.NextBreathSoundT = curTime + dur
+		my.NextBreathSoundT = curTime + dur
 	end
 	
-	local fOnThink = selfData.OnThink; if fOnThink then fOnThink(self) end
+	local fOnThink = my.OnThink; if fOnThink then fOnThink(self) end
 	--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--
-	local moveType = selfData.MovementType
+	local moveType = my.MovementType
 	local moveTypeAA = moveType == VJ_MOVETYPE_AERIAL or moveType == VJ_MOVETYPE_AQUATIC
-	if VJ_CVAR_AI_ENABLED and self:GetState() != VJ_STATE_FREEZE and !self:IsEFlagSet(EFL_IS_BEING_LIFTED_BY_BARNACLE) then
-		if selfData.VJ_DEBUG then
-			if GetConVar("vj_npc_debug_enemy"):GetInt() == 1 then VJ.DEBUG_Print(self, false, "Enemy -> " .. tostring(fGetEnemy(self) or "NULL") .. " | Alerted? " .. tostring(selfData.Alerted))  end
-			if GetConVar("vj_npc_debug_takingcover"):GetInt() == 1 then if curTime > selfData.TakingCoverT then VJ.DEBUG_Print(self, false, "NOT taking cover") else VJ.DEBUG_Print(self, false, "Taking cover (" .. selfData.TakingCoverT - curTime .. ")") end end
-			if GetConVar("vj_npc_debug_lastseenenemytime"):GetInt() == 1 then PrintMessage(HUD_PRINTTALK, (curTime - selfData.EnemyData.VisibleTime) .. " (" .. VJ.GetName(self) .. ")") end
+	if VJ_CVAR_AI_ENABLED and my.GetState(self) != VJ_STATE_FREEZE and !self:IsEFlagSet(EFL_IS_BEING_LIFTED_BY_BARNACLE) then
+		if my.VJ_DEBUG then
+			if GetConVar("vj_npc_debug_enemy"):GetInt() == 1 then VJ.DEBUG_Print(self, false, "Enemy -> " .. tostring(fGetEnemy(self) or "NULL") .. " | Alerted? " .. tostring(my.Alerted))  end
+			if GetConVar("vj_npc_debug_takingcover"):GetInt() == 1 then if curTime > my.TakingCoverT then VJ.DEBUG_Print(self, false, "NOT taking cover") else VJ.DEBUG_Print(self, false, "Taking cover (" .. my.TakingCoverT - curTime .. ")") end end
+			if GetConVar("vj_npc_debug_lastseenenemytime"):GetInt() == 1 then PrintMessage(HUD_PRINTTALK, (curTime - my.EnemyData.VisibleTime) .. " (" .. VJ.GetName(self) .. ")") end
 		end
 		
-		//self:SetPlaybackRate(selfData.AnimationPlaybackRate)
-		local fOnThinkActive = selfData.OnThinkActive; if fOnThinkActive then fOnThinkActive(self) end
+		//self:SetPlaybackRate(my.AnimationPlaybackRate)
+		local fOnThinkActive = my.OnThinkActive; if fOnThinkActive then fOnThinkActive(self) end
 		
 		-- For AA move types
 		if moveTypeAA then
 			local myVelLen = self:GetVelocity():Length()
 			if myVelLen > 0 then
-				if selfData.AA_CurrentMovePos then
-					local dist = selfData.AA_CurrentMovePos:Distance(fGetPos(self))
+				if my.AA_CurrentMovePos then
+					local dist = my.AA_CurrentMovePos:Distance(fGetPos(self))
 					-- Make sure we are making progress so we don't get stuck in a infinite movement!
-					if selfData.AA_CurrentMoveDist == -1 or selfData.AA_CurrentMoveDist >= dist then
-						selfData.AA_CurrentMoveDist = dist
-						local moveSpeed = selfData.AA_CurrentMoveMaxSpeed
+					if my.AA_CurrentMoveDist == -1 or my.AA_CurrentMoveDist >= dist then
+						my.AA_CurrentMoveDist = dist
+						local moveSpeed = my.AA_CurrentMoveMaxSpeed
 						-- Only decelerate if the distance is smaller than the max speed!
-						if selfData.AA_MoveDecelerate > 1 and dist < moveSpeed then
-							moveSpeed = math_max(dist, moveSpeed / selfData.AA_MoveDecelerate)
-						elseif selfData.AA_MoveAccelerate > 0 then
-							moveSpeed = Lerp(FrameTime() * selfData.AA_MoveAccelerate, myVelLen, moveSpeed)
+						if my.AA_MoveDecelerate > 1 and dist < moveSpeed then
+							moveSpeed = math_max(dist, moveSpeed / my.AA_MoveDecelerate)
+						elseif my.AA_MoveAccelerate > 0 then
+							moveSpeed = Lerp(FrameTime() * my.AA_MoveAccelerate, myVelLen, moveSpeed)
 						end
-						local velPos = selfData.AA_CurrentMovePosDir
+						local velPos = my.AA_CurrentMovePosDir
 						velPos:Normalize()
 						velPos:Mul(moveSpeed)
 						//local velTimeCur = curTime + (dist / velPos:Length())
 						//if velTimeCur == velTimeCur then -- Check for NaN
-						//	selfData.AA_CurrentMoveTime = velTimeCur
+						//	my.AA_CurrentMoveTime = velTimeCur
 						//end
 						-- Time ran out but we are not there yet, extend it based on current speed
-						if curTime >= selfData.AA_CurrentMoveTime then
-							selfData.AA_CurrentMoveTime = curTime + (dist / math_max(myVelLen, 1))
+						if curTime >= my.AA_CurrentMoveTime then
+							my.AA_CurrentMoveTime = curTime + (dist / math_max(myVelLen, 1))
 						end
 						self:SetLocalVelocity(velPos)
 					-- We are NOT making any progress, stop the movement
 					else
-						self:AA_StopMoving()
+						my.AA_StopMoving(self)
 					end
 				end
 				-- Is aquatic and is NOT completely in water then attempt to go down!
 				if moveType == VJ_MOVETYPE_AQUATIC and self:WaterLevel() <= 2 then
-					self:AA_IdleWander()
+					my.AA_IdleWander(self)
 				end
-				if selfData.AA_CurrentMoveAnim != -1 then
-					self:AA_MoveAnimation()
+				if my.AA_CurrentMoveAnim != -1 then
+					my.AA_MoveAnimation(self)
 				end
 			-- Not moving, reset its move time!
 			else
-				selfData.AA_CurrentMoveTime = 0
+				my.AA_CurrentMoveTime = 0
 			end
 		end
 		
 		-- Update follow system's data
 		//print("------------------")
-		//PrintTable(selfData.FollowData)
-		if selfData.IsFollowing and self:GetNavType() != NAV_JUMP and self:GetNavType() != NAV_CLIMB then
-			local followData = selfData.FollowData
+		//PrintTable(my.FollowData)
+		if my.IsFollowing and self:GetNavType() != NAV_JUMP and self:GetNavType() != NAV_CLIMB then
+			local followData = my.FollowData
 			local followEnt = followData.Target
 			local followIsLiving = followEnt.VJ_ID_Living
 			//print(self:GetTarget())
 			if IsValid(followEnt) and (!followIsLiving or ((self:Disposition(followEnt) == D_LI or fGetClass(self) == fGetClass(followEnt)) and followEnt:Alive())) then
-				if curTime > followData.NextUpdateT and !selfData.VJ_ST_Healing then
+				if curTime > followData.NextUpdateT and !my.VJ_ST_Healing then
 					local distToPly = fGetPos(self):Distance(fGetPos(followEnt))
-					local busy = self:IsBusy("Activities")
+					local busy = my.IsBusy(self, "Activities")
 					self:SetTarget(followEnt)
 					followData.StopAct = false
 					if distToPly > followData.MinDist then -- Entity is far away, move towards it!
@@ -1457,7 +1458,7 @@ function ENT:Think()
 								followData.StopAct = true
 							end
 							if moveTypeAA then
-								self:AA_MoveTo(followEnt, true, (distToPly < (followData.MinDist * 1.5) and "Calm") or "Alert", {FaceDestTarget = true})
+								my.AA_MoveTo(self, followEnt, true, (distToPly < (followData.MinDist * 1.5) and "Calm") or "Alert", {FaceDestTarget = true})
 							elseif !self:IsMoving() or self:GetCurGoalType() != 1 then
 								//self:NavSetGoalTarget(followEnt) // local goalTarget = -- No longer works, a recent GMod commit broke it
 								-- Do NOT check for validity! Let it be sent to "OnTaskFailed" so an NPC can capture it! (Ex: HL1 scientist complaining to the player)
@@ -1494,112 +1495,112 @@ function ENT:Think()
 					followData.NextUpdateT = curTime + 0.5
 				end
 			else
-				self:ResetFollowBehavior()
+				my.ResetFollowBehavior(self)
 			end
 		end
 
 		
-		if !selfData.Dead then
+		if !my.Dead then
 			-- Health Regeneration System
-			local healthRegen = selfData.HealthRegenParams
-			if healthRegen.Enabled and curTime > selfData.HealthRegenDelayT then
+			local healthRegen = my.HealthRegenParams
+			if healthRegen.Enabled and curTime > my.HealthRegenDelayT then
 				local curHP = self:Health()
 				local maxHP = self:GetMaxHealth()
 				if curHP < maxHP then
 					self:SetHealth(math_min(curHP + healthRegen.Amount, maxHP))
 				end
-				selfData.HealthRegenDelayT = curTime + math.Rand(healthRegen.Delay.a, healthRegen.Delay.b)
+				my.HealthRegenDelayT = curTime + math.Rand(healthRegen.Delay.a, healthRegen.Delay.b)
 			end
 			
 			-- Run the heavy processes
 			if doHeavyProcesses then
-				self:MaintainRelationships()
-				if selfData.IsMedic then self:MaintainMedicBehavior() end
-				//selfData.NextProcessT = curTime + selfData.NextProcessTime
+				my.MaintainRelationships(self)
+				if my.IsMedic then my.MaintainMedicBehavior(self) end
+				//my.NextProcessT = curTime + my.NextProcessTime
 			end
 			
-			local plyControlled = selfData.VJ_Controlled
+			local plyControlled = my.VJ_Controlled
 			local myPos = fGetPos(self)
 			local ene = fGetEnemy(self)
 			local eneValid = IsValid(ene)
-			local eneData = selfData.EnemyData
+			local eneData = my.EnemyData
 			if !eneData.Reset then
 				-- Reset enemy if it doesn't exist or it's dead
 				if !eneValid then
-					self:ResetEnemy(true, true)
+					my.ResetEnemy(self, true, true)
 					ene = fGetEnemy(self)
 					eneValid = IsValid(ene)
 				-- Reset enemy if it has been unseen for a while
-				elseif (curTime - eneData.VisibleTime) > selfData.EnemyTimeout and !selfData.IsVJBaseSNPC_Tank then
-					self:PlaySoundSystem("LostEnemy")
-					self:ResetEnemy(true, true)
+				elseif (curTime - eneData.VisibleTime) > my.EnemyTimeout and !my.IsVJBaseSNPC_Tank then
+					my.PlaySoundSystem(self, "LostEnemy")
+					my.ResetEnemy(self, true, true)
 					ene = fGetEnemy(self)
 					eneValid = IsValid(ene)
 				end
 			end
 			
 			-- Eating system
-			if selfData.CanEat then
-				local eatingData = selfData.EatingData
+			if my.CanEat then
+				local eatingData = my.EatingData
 				if !eatingData then -- Eating data has NOT been initialized, so initialize it!
 					eatingData = {Target = NULL, NextCheck = 0, AnimStatus = "None"}
 						-- AnimStatus: "None" = Not prepared (Probably moving to food location) | "Prepared" = Prepared (Ex: Played crouch down anim) | "Eating" = Prepared and is actively eating
-					self.EatingData = eatingData
+					my.EatingData = eatingData
 				end
-				if eneValid or selfData.Alerted then
-					if selfData.VJ_ST_Eating then
+				if eneValid or my.Alerted then
+					if my.VJ_ST_Eating then
 						eatingData.NextCheck = curTime + 15
-						self:ResetEatingBehavior("Enemy")
+						my.ResetEatingBehavior(self, "Enemy")
 					end
 				elseif curTime > eatingData.NextCheck then
-					if selfData.VJ_ST_Eating then
+					if my.VJ_ST_Eating then
 						local food = eatingData.Target
 						if !IsValid(food) then -- Food no longer exists, reset!
 							eatingData.NextCheck = curTime + 10
-							self:ResetEatingBehavior("Unspecified")
+							my.ResetEatingBehavior(self, "Unspecified")
 						elseif !self:IsMoving() then
 							local foodDist = VJ.GetNearestDistance(self, food) // myPos:Distance(fGetPos(food))
 							if foodDist > 400 then -- Food too far away, reset!
 								eatingData.NextCheck = curTime + 10
-								self:ResetEatingBehavior("Unspecified")
+								my.ResetEatingBehavior(self, "Unspecified")
 							elseif foodDist > 30 then -- Food moved a bit, go to new location
-								if self:IsBusy() then -- Something else has come up, stop eating completely!
+								if my.IsBusy(self) then -- Something else has come up, stop eating completely!
 									eatingData.NextCheck = curTime + 15
-									self:ResetEatingBehavior("Unspecified")
+									my.ResetEatingBehavior(self, "Unspecified")
 								else
 									if eatingData.AnimStatus != "None" then -- We need to play get up anim first!
 										eatingData.AnimStatus = "None"
-										selfData.AnimationTranslations[ACT_IDLE] = eatingData.OrgIdle -- Reset the idle animation table in case it changed!
-										eatingData.NextCheck = curTime + (self:OnEat("StopEating", "HaltOnly") or 1)
+										my.AnimationTranslations[ACT_IDLE] = eatingData.OrgIdle -- Reset the idle animation table in case it changed!
+										eatingData.NextCheck = curTime + (my.OnEat(self, "StopEating", "HaltOnly") or 1)
 									else
-										selfData.NextWanderTime = CurTime() + math.Rand(3, 5)
-										self:SetState(VJ_STATE_NONE)
+										my.NextWanderTime = CurTime() + math.Rand(3, 5)
+										my.SetState(self, VJ_STATE_NONE)
 										self:SetLastPosition(select(2, VJ.GetNearestPositions(self, food)))
-										self:SCHEDULE_GOTO_POSITION("TASK_WALK_PATH")
+										my.SCHEDULE_GOTO_POSITION(self, "TASK_WALK_PATH")
 										//self:SetTarget(food)
-										//self:SCHEDULE_GOTO_TARGET("TASK_WALK_PATH")
+										//my.SCHEDULE_GOTO_TARGET(self, "TASK_WALK_PATH")
 										eatingData.NextCheck = curTime + 1
 									end
 								end
 							else -- No changes, continue eating
-								self:SetTurnTarget(food, 1)
-								self:SetState(VJ_STATE_ONLY_ANIMATION_NOATTACK)
+								my.SetTurnTarget(self, food, 1)
+								my.SetState(self, VJ_STATE_ONLY_ANIMATION_NOATTACK)
 								if eatingData.AnimStatus != "None" then -- We are already prepared, so eat!
 									eatingData.AnimStatus = "Eating"
-									eatingData.NextCheck = curTime + self:OnEat("Eat")
+									eatingData.NextCheck = curTime + my.OnEat(self, "Eat")
 									if food:Health() <= 0 then -- Finished eating!
-										eatingData.NextCheck = curTime + selfData.EatCooldown
-										self:ResetEatingBehavior("Devoured")
+										eatingData.NextCheck = curTime + my.EatCooldown
+										my.ResetEatingBehavior(self, "Devoured")
 										food:TakeDamage(100, self, self) -- For entities that react to dmg, Ex: HLR corpses
 										food:Remove()
 									end
 								else -- We need to first prepare before eating! (Ex: Crouch-down animation)
 									eatingData.AnimStatus = "Prepared"
-									eatingData.NextCheck = curTime + (self:OnEat("BeginEating") or 1)
+									eatingData.NextCheck = curTime + (my.OnEat(self, "BeginEating") or 1)
 								end
 							end
 						end
-					elseif fHasCondition(self, COND_SMELL) and !self:IsMoving() and !self:IsBusy() then
+					elseif fHasCondition(self, COND_SMELL) and !self:IsMoving() and !my.IsBusy(self) then
 						local hint = sound.GetLoudestSoundHint(SOUND_CARCASS, myPos)
 						if hint then
 							local food = hint.owner
@@ -1613,18 +1614,18 @@ function ENT:Think()
 									}
 								end
 								//print("food", food, self)
-								if food.FoodData.SizeRemaining > 0 and self:OnEat("CheckFood", hint) then
+								if food.FoodData.SizeRemaining > 0 and my.OnEat(self, "CheckFood", hint) then
 									local foodData = food.FoodData
 									foodData.NumConsumers = foodData.NumConsumers + 1
 									foodData.SizeRemaining = foodData.SizeRemaining - self:OBBMaxs():Distance(self:OBBMins())
 									//PrintTable(hint)
-									selfData.VJ_ST_Eating = true
+									my.VJ_ST_Eating = true
 									food.VJ_ST_BeingEaten = true
-									selfData.EatingData.OrgIdle = selfData.AnimationTranslations[ACT_IDLE] -- Save the current idle anim table in case we gonna change it while eating!
+									my.EatingData.OrgIdle = my.AnimationTranslations[ACT_IDLE] -- Save the current idle anim table in case we gonna change it while eating!
 									eatingData.Target = food
-									self:OnEat("StartBehavior")
-									self:SetState(VJ_STATE_ONLY_ANIMATION_NOATTACK)
-									selfData.NextWanderTime = curTime + math.Rand(3, 5)
+									my.OnEat(self, "StartBehavior")
+									my.SetState(self, VJ_STATE_ONLY_ANIMATION_NOATTACK)
+									my.NextWanderTime = curTime + math.Rand(3, 5)
 								end
 							end
 						end
@@ -1655,185 +1656,185 @@ function ENT:Think()
 				end
 				
 				-- Call for help
-				if selfData.CallForHelp and curTime > selfData.NextCallForHelpT and !selfData.AttackType then
-					self:Allies_CallHelp(selfData.CallForHelpDistance)
-					selfData.NextCallForHelpT = curTime + selfData.CallForHelpCooldown
+				if my.CallForHelp and curTime > my.NextCallForHelpT and !my.AttackType then
+					my.Allies_CallHelp(self, my.CallForHelpDistance)
+					my.NextCallForHelpT = curTime + my.CallForHelpCooldown
 				end
 				
 				-- Stop chasing at certain distance
-				local limitChase = selfData.LimitChaseDistance
-				if limitChase and eneIsVisible and ((limitChase == true) or (limitChase == "OnlyRange" and selfData.HasRangeAttack)) then
-					local minDist = selfData.LimitChaseDistance_Min
-					local maxDist = selfData.LimitChaseDistance_Max
-					if minDist == "UseRangeDistance" then minDist = selfData.RangeAttackMinDistance end
-					if maxDist == "UseRangeDistance" then maxDist = selfData.RangeAttackMaxDistance end
+				local limitChase = my.LimitChaseDistance
+				if limitChase and eneIsVisible and ((limitChase == true) or (limitChase == "OnlyRange" and my.HasRangeAttack)) then
+					local minDist = my.LimitChaseDistance_Min
+					local maxDist = my.LimitChaseDistance_Max
+					if minDist == "UseRangeDistance" then minDist = my.RangeAttackMinDistance end
+					if maxDist == "UseRangeDistance" then maxDist = my.RangeAttackMaxDistance end
 					if (eneDist < maxDist) and (eneDist > minDist) then
-						-- If the selfData.NextChaseTime is about to expire, then give it 0.5 delay so it does NOT chase!
+						-- If the my.NextChaseTime is about to expire, then give it 0.5 delay so it does NOT chase!
 						local chaseDelayed = false
-						if (selfData.NextChaseTime - curTime) < 0.1 then
+						if (my.NextChaseTime - curTime) < 0.1 then
 							chaseDelayed = true
-							selfData.NextChaseTime = curTime + 0.5
+							my.NextChaseTime = curTime + 0.5
 						end
-						self:MaintainIdleBehavior(2) -- Otherwise it won't play the idle animation and will loop the last PlayAct animation if range attack doesn't use animations!
-						if selfData.CurrentScheduleName == "SCHEDULE_ALERT_CHASE" or selfData.CurrentScheduleName == "SCHEDULE_ALERT_CHASE_LOS" then self:StopMoving() end -- Interrupt enemy chasing because we are in range!
+						my.MaintainIdleBehavior(self, 2) -- Otherwise it won't play the idle animation and will loop the last PlayAct animation if range attack doesn't use animations!
+						if my.CurrentScheduleName == "SCHEDULE_ALERT_CHASE" or my.CurrentScheduleName == "SCHEDULE_ALERT_CHASE_LOS" then self:StopMoving() end -- Interrupt enemy chasing because we are in range!
 						if moveType == VJ_MOVETYPE_GROUND then
 							if !self:IsMoving() and self:OnGround() then
-								self:SetTurnTarget("Enemy", 0.5)
+								my.SetTurnTarget(self, "Enemy", 0.5)
 							end
 						elseif moveTypeAA then
-							if selfData.AA_CurrentMoveType == 3 then self:AA_StopMoving() end -- Interrupt enemy chasing because we are in range!
-							if !selfData.AA_CurrentMovePos then
-								self:AA_IdleWander(true, "Calm", {FaceDest = !selfData.ConstantlyFaceEnemy}) -- Only face the position if ConstantlyFaceEnemy is false!
+							if my.AA_CurrentMoveType == 3 then my.AA_StopMoving(self) end -- Interrupt enemy chasing because we are in range!
+							if !my.AA_CurrentMovePos then
+								my.AA_IdleWander(self, true, "Calm", {FaceDest = !my.ConstantlyFaceEnemy}) -- Only face the position if ConstantlyFaceEnemy is false!
 								if chaseDelayed then
-									selfData.NextChaseTime = math_min(curTime + 6, selfData.AA_CurrentMoveTime) -- Clamp to 6 seconds max
+									my.NextChaseTime = math_min(curTime + 6, my.AA_CurrentMoveTime) -- Clamp to 6 seconds max
 								end
 							end
 						end
 					else
-						if selfData.CurrentScheduleName != "SCHEDULE_ALERT_CHASE" and selfData.CurrentScheduleName != "SCHEDULE_ALERT_CHASE_LOS" then self:MaintainAlertBehavior() end
+						if my.CurrentScheduleName != "SCHEDULE_ALERT_CHASE" and my.CurrentScheduleName != "SCHEDULE_ALERT_CHASE_LOS" then my.MaintainAlertBehavior(self) end
 					end
 				end
 				
-				self:UpdatePoseParamTracking()
+				my.UpdatePoseParamTracking(self)
 				
 				-- Attacks
-				if !selfData.PauseAttacks and !selfData.Flinching and !selfData.FollowData.StopAct and curTime > selfData.NextDoAnyAttackT and self:GetState() != VJ_STATE_ONLY_ANIMATION_NOATTACK and selfData.Behavior != VJ_BEHAVIOR_PASSIVE and selfData.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE then
+				if !my.PauseAttacks and !my.Flinching and !my.FollowData.StopAct and curTime > my.NextDoAnyAttackT and my.GetState(self) != VJ_STATE_ONLY_ANIMATION_NOATTACK and my.Behavior != VJ_BEHAVIOR_PASSIVE and my.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE then
 					-- Attack priority order: Custom --> Melee --> Range --> Leap
-					local fOnThinkAttack = selfData.OnThinkAttack; if fOnThinkAttack then fOnThinkAttack(self, !!selfData.AttackType, ene) end
+					local fOnThinkAttack = my.OnThinkAttack; if fOnThinkAttack then fOnThinkAttack(self, !!my.AttackType, ene) end
 					
 					-- Melee Attack
-					if selfData.HasMeleeAttack and selfData.IsAbleToMeleeAttack and !selfData.AttackType then
+					if my.HasMeleeAttack and my.IsAbleToMeleeAttack and !my.AttackType then
 						local atkType = false -- false = No attack | 1 = Normal attack | 2 = Prop attack
 						if plyControlled then
-							if selfData.VJ_Controller:GetPlayer():KeyDown(IN_ATTACK) then
+							if my.VJ_Controller:GetPlayer():KeyDown(IN_ATTACK) then
 								atkType = 1
 							end
 						else
 							-- Regular non-prop attack
-							if eneIsVisible and eneDistNear < selfData.MeleeAttackDistance and self:GetHeadDirection():Dot((enePos - myPos):GetNormalized()) > math_cos(math_rad(selfData.MeleeAttackAngleRadius)) then
+							if eneIsVisible and eneDistNear < my.MeleeAttackDistance and self:GetHeadDirection():Dot((enePos - myPos):GetNormalized()) > math_cos(math_rad(my.MeleeAttackAngleRadius)) then
 								atkType = 1
 							-- Check for possible props that we can target
-							elseif curTime > selfData.PropInteraction_NextCheckT then
-								local propCheck = self:MaintainPropInteraction()
+							elseif curTime > my.PropInteraction_NextCheckT then
+								local propCheck = my.MaintainPropInteraction(self)
 								if propCheck then
 									atkType = 2
 								end
-								selfData.MeleeAttack_IsPropAttack = propCheck
-								selfData.PropInteraction_NextCheckT = curTime + 0.5
+								my.MeleeAttack_IsPropAttack = propCheck
+								my.PropInteraction_NextCheckT = curTime + 0.5
 							end
 						end
-						if atkType and self:OnMeleeAttack("PreInit", ene) != true then
-							local seed = curTime; selfData.AttackSeed = seed
-							selfData.IsAbleToMeleeAttack = false
-							selfData.AttackType = VJ.ATTACK_TYPE_MELEE
-							selfData.AttackState = VJ.ATTACK_STATE_STARTED
-							selfData.AttackAnim = ACT_INVALID
-							selfData.AttackAnimDuration = 0
-							selfData.AttackAnimTime = 0
-							selfData.NextAlertSoundT = curTime + 0.4
+						if atkType and my.OnMeleeAttack(self, "PreInit", ene) != true then
+							local seed = curTime; my.AttackSeed = seed
+							my.IsAbleToMeleeAttack = false
+							my.AttackType = VJ.ATTACK_TYPE_MELEE
+							my.AttackState = VJ.ATTACK_STATE_STARTED
+							my.AttackAnim = ACT_INVALID
+							my.AttackAnimDuration = 0
+							my.AttackAnimTime = 0
+							my.NextAlertSoundT = curTime + 0.4
 							if atkType != 2 then
-								self:SetTurnTarget("Enemy") -- Always turn towards the enemy at the start
-								selfData.MeleeAttack_IsPropAttack = false
+								my.SetTurnTarget(self, "Enemy") -- Always turn towards the enemy at the start
+								my.MeleeAttack_IsPropAttack = false
 							end
-							self:OnMeleeAttack("Init", ene)
-							self:PlaySoundSystem("BeforeMeleeAttack")
-							if selfData.AnimTbl_MeleeAttack then
-								local anim, animDur, animType = self:PlayAnim(selfData.AnimTbl_MeleeAttack, false, 0, false)
+							my.OnMeleeAttack(self, "Init", ene)
+							my.PlaySoundSystem(self, "BeforeMeleeAttack")
+							if my.AnimTbl_MeleeAttack then
+								local anim, animDur, animType = my.PlayAnim(self, my.AnimTbl_MeleeAttack, false, 0, false)
 								if anim != ACT_INVALID then
-									selfData.AttackAnim = anim
-									selfData.AttackAnimDuration = animDur - (selfData.MeleeAttackAnimationDecreaseLengthAmount / selfData.AnimPlaybackRate)
+									my.AttackAnim = anim
+									my.AttackAnimDuration = animDur - (my.MeleeAttackAnimationDecreaseLengthAmount / my.AnimPlaybackRate)
 									if animType != VJ.ANIM_TYPE_GESTURE then -- Allow things like chasing to continue for gestures
-										selfData.AttackAnimTime = curTime + selfData.AttackAnimDuration
+										my.AttackAnimTime = curTime + my.AttackAnimDuration
 									end
 								end
 							end
-							if !selfData.TimeUntilMeleeAttackDamage then
+							if !my.TimeUntilMeleeAttackDamage then
 								attackTimers[VJ.ATTACK_TYPE_MELEE](self)
 							else -- NOT event based...
-								timer.Create("attack_melee_start" .. self:EntIndex(), selfData.TimeUntilMeleeAttackDamage / selfData.AnimPlaybackRate, selfData.MeleeAttackReps, function() if selfData.AttackSeed == seed then self:ExecuteMeleeAttack(atkType == 2) end end)
-								if selfData.MeleeAttackExtraTimers then
-									for k, t in ipairs(selfData.MeleeAttackExtraTimers) do
-										self:AddExtraAttackTimer("timer_melee_start_" .. curTime + k, t, function() if selfData.AttackSeed == seed then self:ExecuteMeleeAttack(atkType == 2) end end)
+								timer.Create("attack_melee_start" .. self:EntIndex(), my.TimeUntilMeleeAttackDamage / my.AnimPlaybackRate, my.MeleeAttackReps, function() local my2 = fGetTable(self); if my2.AttackSeed == seed then my2.ExecuteMeleeAttack(self, atkType == 2) end end)
+								if my.MeleeAttackExtraTimers then
+									for k, t in ipairs(my.MeleeAttackExtraTimers) do
+										my.AddExtraAttackTimer(self, "timer_melee_start_" .. curTime + k, t, function() local my2 = fGetTable(self); if my2.AttackSeed == seed then my2.ExecuteMeleeAttack(self, atkType == 2) end end)
 									end
 								end
 							end
-							self:OnMeleeAttack("PostInit", ene)
+							my.OnMeleeAttack(self, "PostInit", ene)
 						end
 					end
 					
 					-- Range Attack
-					if eneIsVisible and selfData.HasRangeAttack and selfData.IsAbleToRangeAttack and !selfData.AttackType and ((plyControlled and selfData.VJ_Controller:GetPlayer():KeyDown(IN_ATTACK2)) or (!plyControlled and (eneDist < selfData.RangeAttackMaxDistance) and (eneDist > selfData.RangeAttackMinDistance) and (self:GetHeadDirection():Dot((enePos - myPos):GetNormalized()) > math_cos(math_rad(selfData.RangeAttackAngleRadius))))) and self:OnRangeAttack("PreInit", ene) != true then
-						local seed = curTime; selfData.AttackSeed = seed
-						selfData.IsAbleToRangeAttack = false
-						selfData.AttackType = VJ.ATTACK_TYPE_RANGE
-						selfData.AttackState = VJ.ATTACK_STATE_STARTED
-						selfData.AttackAnim = ACT_INVALID
-						selfData.AttackAnimDuration = 0
-						selfData.AttackAnimTime = 0
-						self:OnRangeAttack("Init", ene)
-						self:PlaySoundSystem("BeforeRangeAttack")
-						if selfData.AnimTbl_RangeAttack then
-							local anim, animDur, animType = self:PlayAnim(selfData.AnimTbl_RangeAttack, false, 0, false, selfData.RangeAttackAnimationDelay)
+					if eneIsVisible and my.HasRangeAttack and my.IsAbleToRangeAttack and !my.AttackType and ((plyControlled and my.VJ_Controller:GetPlayer():KeyDown(IN_ATTACK2)) or (!plyControlled and (eneDist < my.RangeAttackMaxDistance) and (eneDist > my.RangeAttackMinDistance) and (self:GetHeadDirection():Dot((enePos - myPos):GetNormalized()) > math_cos(math_rad(my.RangeAttackAngleRadius))))) and my.OnRangeAttack(self, "PreInit", ene) != true then
+						local seed = curTime; my.AttackSeed = seed
+						my.IsAbleToRangeAttack = false
+						my.AttackType = VJ.ATTACK_TYPE_RANGE
+						my.AttackState = VJ.ATTACK_STATE_STARTED
+						my.AttackAnim = ACT_INVALID
+						my.AttackAnimDuration = 0
+						my.AttackAnimTime = 0
+						my.OnRangeAttack(self, "Init", ene)
+						my.PlaySoundSystem(self, "BeforeRangeAttack")
+						if my.AnimTbl_RangeAttack then
+							local anim, animDur, animType = my.PlayAnim(self, my.AnimTbl_RangeAttack, false, 0, false, my.RangeAttackAnimationDelay)
 							if anim != ACT_INVALID then
-								selfData.AttackAnim = anim
-								selfData.AttackAnimDuration = animDur - (selfData.RangeAttackAnimationDecreaseLengthAmount / selfData.AnimPlaybackRate)
+								my.AttackAnim = anim
+								my.AttackAnimDuration = animDur - (my.RangeAttackAnimationDecreaseLengthAmount / my.AnimPlaybackRate)
 								if animType != VJ.ANIM_TYPE_GESTURE then -- Allow things like chasing to continue for gestures
-									selfData.AttackAnimTime = curTime + selfData.AttackAnimDuration
+									my.AttackAnimTime = curTime + my.AttackAnimDuration
 								end
 							end
 						end
-						if !selfData.TimeUntilRangeAttackProjectileRelease then
+						if !my.TimeUntilRangeAttackProjectileRelease then
 							attackTimers[VJ.ATTACK_TYPE_RANGE](self)
 						else -- NOT event based...
-							timer.Create("attack_range_start" .. self:EntIndex(), selfData.TimeUntilRangeAttackProjectileRelease / selfData.AnimPlaybackRate, selfData.RangeAttackReps, function() if selfData.AttackSeed == seed then self:ExecuteRangeAttack() end end)
-							if selfData.RangeAttackExtraTimers then
-								for k, t in ipairs(selfData.RangeAttackExtraTimers) do
-									self:AddExtraAttackTimer("timer_range_start_" .. curTime + k, t, function() if selfData.AttackSeed == seed then self:ExecuteRangeAttack() end end)
+							timer.Create("attack_range_start" .. self:EntIndex(), my.TimeUntilRangeAttackProjectileRelease / my.AnimPlaybackRate, my.RangeAttackReps, function() local my2 = fGetTable(self); if my2.AttackSeed == seed then my2.ExecuteRangeAttack(self) end end)
+							if my.RangeAttackExtraTimers then
+								for k, t in ipairs(my.RangeAttackExtraTimers) do
+									my.AddExtraAttackTimer(self, "timer_range_start_" .. curTime + k, t, function() local my2 = fGetTable(self); if my2.AttackSeed == seed then my2.ExecuteRangeAttack(self) end end)
 								end
 							end
 						end
-						self:OnRangeAttack("PostInit", ene)
+						my.OnRangeAttack(self, "PostInit", ene)
 					end
 					
 					-- Leap Attack
-					if eneIsVisible and selfData.HasLeapAttack and selfData.IsAbleToLeapAttack and !selfData.AttackType and ((plyControlled and selfData.VJ_Controller:GetPlayer():KeyDown(IN_JUMP)) or (!plyControlled and (self:IsOnGround() and eneDist < selfData.LeapAttackMaxDistance) and (eneDist > selfData.LeapAttackMinDistance) and (self:GetHeadDirection():Dot((enePos - myPos):GetNormalized()) > math_cos(math_rad(selfData.LeapAttackAngleRadius))))) and self:OnLeapAttack("PreInit", ene) != true then
-						local seed = curTime; selfData.AttackSeed = seed
-						selfData.IsAbleToLeapAttack = false
-						selfData.LeapAttackHasJumped = false
-						selfData.AttackType = VJ.ATTACK_TYPE_LEAP
-						selfData.AttackState = VJ.ATTACK_STATE_STARTED
-						selfData.AttackAnim = ACT_INVALID
-						selfData.AttackAnimDuration = 0
-						selfData.AttackAnimTime = 0
-						self:OnLeapAttack("Init", ene)
-						self:PlaySoundSystem("BeforeLeapAttack")
-						timer.Create("attack_leap_jump" .. self:EntIndex(), selfData.TimeUntilLeapAttackVelocity / selfData.AnimPlaybackRate, 1, function() if selfData.AttackSeed == seed then self:LeapAttackJump() end end)
-						if selfData.AnimTbl_LeapAttack then
-							local anim, animDur, animType = self:PlayAnim(selfData.AnimTbl_LeapAttack, false, 0, false)
+					if eneIsVisible and my.HasLeapAttack and my.IsAbleToLeapAttack and !my.AttackType and ((plyControlled and my.VJ_Controller:GetPlayer():KeyDown(IN_JUMP)) or (!plyControlled and (self:IsOnGround() and eneDist < my.LeapAttackMaxDistance) and (eneDist > my.LeapAttackMinDistance) and (self:GetHeadDirection():Dot((enePos - myPos):GetNormalized()) > math_cos(math_rad(my.LeapAttackAngleRadius))))) and my.OnLeapAttack(self, "PreInit", ene) != true then
+						local seed = curTime; my.AttackSeed = seed
+						my.IsAbleToLeapAttack = false
+						my.LeapAttackHasJumped = false
+						my.AttackType = VJ.ATTACK_TYPE_LEAP
+						my.AttackState = VJ.ATTACK_STATE_STARTED
+						my.AttackAnim = ACT_INVALID
+						my.AttackAnimDuration = 0
+						my.AttackAnimTime = 0
+						my.OnLeapAttack(self, "Init", ene)
+						my.PlaySoundSystem(self, "BeforeLeapAttack")
+						timer.Create("attack_leap_jump" .. self:EntIndex(), my.TimeUntilLeapAttackVelocity / my.AnimPlaybackRate, 1, function() local my2 = fGetTable(self); if my2.AttackSeed == seed then my2.LeapAttackJump(self) end end)
+						if my.AnimTbl_LeapAttack then
+							local anim, animDur, animType = my.PlayAnim(self, my.AnimTbl_LeapAttack, false, 0, false)
 							if anim != ACT_INVALID then
-								selfData.AttackAnim = anim
-								selfData.AttackAnimDuration = animDur - (selfData.LeapAttackAnimationDecreaseLengthAmount / selfData.AnimPlaybackRate)
+								my.AttackAnim = anim
+								my.AttackAnimDuration = animDur - (my.LeapAttackAnimationDecreaseLengthAmount / my.AnimPlaybackRate)
 								if animType != VJ.ANIM_TYPE_GESTURE then -- Allow things like chasing to continue for gestures
-									selfData.AttackAnimTime = curTime + selfData.AttackAnimDuration
+									my.AttackAnimTime = curTime + my.AttackAnimDuration
 								end
 							end
 						end
-						if !selfData.TimeUntilLeapAttackDamage then
+						if !my.TimeUntilLeapAttackDamage then
 							attackTimers[VJ.ATTACK_TYPE_LEAP](self)
 						else -- NOT event based...
-							timer.Create("attack_leap_start" .. self:EntIndex(), selfData.TimeUntilLeapAttackDamage / selfData.AnimPlaybackRate, selfData.LeapAttackReps, function() if selfData.AttackSeed == seed then self:ExecuteLeapAttack() end end)
-							if selfData.LeapAttackExtraTimers then
-								for k, t in ipairs(selfData.LeapAttackExtraTimers) do
-									self:AddExtraAttackTimer("timer_leap_start_" .. curTime + k, t, function() if selfData.AttackSeed == seed then self:ExecuteLeapAttack() end end)
+							timer.Create("attack_leap_start" .. self:EntIndex(), my.TimeUntilLeapAttackDamage / my.AnimPlaybackRate, my.LeapAttackReps, function() local my2 = fGetTable(self); if my2.AttackSeed == seed then my2.ExecuteLeapAttack(self) end end)
+							if my.LeapAttackExtraTimers then
+								for k, t in ipairs(my.LeapAttackExtraTimers) do
+									my.AddExtraAttackTimer(self, "timer_leap_start_" .. curTime + k, t, function() local my2 = fGetTable(self); if my2.AttackSeed == seed then my2.ExecuteLeapAttack(self) end end)
 								end
 							end
 						end
-						self:OnLeapAttack("PostInit", ene)
+						my.OnLeapAttack(self, "PostInit", ene)
 					end
 				end
 			else -- No enemy
 				if !plyControlled then
-					self:UpdatePoseParamTracking(true)
+					my.UpdatePoseParamTracking(self, true)
 					//self:ClearPoseParameters()
 				end
 				eneData.Target = NULL
@@ -1841,32 +1842,33 @@ function ENT:Think()
 			end
 			
 			if moveTypeAA then
-				if eneValid and selfData.AttackAnimTime > curTime and eneData.DistanceNearest < selfData.MeleeAttackDistance then
-					self:AA_StopMoving()
+				if eneValid and my.AttackAnimTime > curTime and eneData.DistanceNearest < my.MeleeAttackDistance then
+					my.AA_StopMoving(self)
 				else
 					self:SelectSchedule()
 				end
 			end
 			
 			-- Guarding Behavior
-			if selfData.IsGuard and !selfData.IsFollowing and !selfData.IsVJBaseSNPC_Tank then
-				local guardData = selfData.GuardData
+			if my.IsGuard and !my.IsFollowing and !my.IsVJBaseSNPC_Tank then
+				local guardData = my.GuardData
 				if !guardData.Position then -- If we don't have a position, then set it!
 					guardData.Position = myPos
 					guardData.Direction = myPos + self:GetForward() * 51
 				end
 				-- If it's far from the guarding position, then go there!
-				if !self:IsMoving() and !self:IsBusy("Activities") then
+				if !self:IsMoving() and !my.IsBusy(self, "Activities") then
 					local dist = myPos:Distance(guardData.Position) -- Distance to the guard position
 					if dist > 50 then
 						self:SetLastPosition(guardData.Position)
-						self:SCHEDULE_GOTO_POSITION(dist <= 800 and "TASK_WALK_PATH" or "TASK_RUN_PATH", function(x)
+						my.SCHEDULE_GOTO_POSITION(self, dist <= 800 and "TASK_WALK_PATH" or "TASK_RUN_PATH", function(x)
 							x.CanShootWhenMoving = true
 							x.TurnData = {Type = VJ.FACE_ENEMY}
 							x.RunCode_OnFinish = function()
-								if !self:IsMoving() and !self:IsBusy("Activities") and selfData.IsGuard and guardData.Position then
+								local my2 = fGetTable(self)
+								if !self:IsMoving() and !my2.IsBusy(self, "Activities") and my2.IsGuard and guardData.Position then
 									self:SetLastPosition(guardData.Direction)
-									self:SCHEDULE_FACE("TASK_FACE_LASTPOSITION")
+									my2.SCHEDULE_FACE(self, "TASK_FACE_LASTPOSITION")
 								end
 							end
 						end)
@@ -1874,19 +1876,14 @@ function ENT:Think()
 				end
 			end
 		end
-		-- Handle the unique movement system for player models
-		if selfData.UsePoseParameterMovement and moveType == VJ_MOVETYPE_GROUND then
+		-- Handle the unique movement system for player models | Reset the pose parameters to 0 when not moving, otherwise it will run in place!
+		if my.UsePoseParameterMovement and moveType == VJ_MOVETYPE_GROUND then
 			local moveDir = VJ.GetMoveDirection(self, true)
-			if moveDir then
-				fSetPoseParameter(self, "move_x", moveDir.x)
-				fSetPoseParameter(self, "move_y", moveDir.y)
-			else -- I am not moving, reset the pose parameters, otherwise I will run in place!
-				fSetPoseParameter(self, "move_x", 0)
-				fSetPoseParameter(self, "move_y", 0)
-			end
+			fSetPoseParameter(self, "move_x", moveDir and moveDir.x or 0)
+			fSetPoseParameter(self, "move_y", moveDir and moveDir.y or 0)
 		end
 	else -- AI Not enabled
-		if moveTypeAA then self:AA_StopMoving() end
+		if moveTypeAA then my.AA_StopMoving(self) end
 	end
 	
 	//if aiEnabled then
@@ -1910,20 +1907,20 @@ end
 local propColBlacklist = {[COLLISION_GROUP_DEBRIS] = true, [COLLISION_GROUP_DEBRIS_TRIGGER] = true, [COLLISION_GROUP_DISSOLVING] = true, [COLLISION_GROUP_IN_VEHICLE] = true, [COLLISION_GROUP_WORLD] = true}
 --
 function ENT:MaintainPropInteraction(customEnts)
-	local selfData = fGetTable(self)
-	local behavior = selfData.PropInteraction
+	local my = fGetTable(self)
+	local behavior = my.PropInteraction
 	if !behavior then return false end
 	local myPos = fGetPos(self)
 	local myCenter = self:OBBCenter()
 	myCenter:Add(myPos)
-	for _, ent in ipairs(customEnts or ents.FindInSphere(myCenter, selfData.MeleeAttackDistance * 1.2)) do
+	for _, ent in ipairs(customEnts or ents.FindInSphere(myCenter, my.MeleeAttackDistance * 1.2)) do
 		if ent.VJ_ID_Attackable then
 			local vPhys = ent:GetPhysicsObject()
 			if !IsValid(vPhys) or propColBlacklist[ent:GetCollisionGroup()] then continue end
 			local entDir = fGetPos(ent)
 			entDir:Sub(myPos)
 			entDir:Normalize()
-			if customEnts or (self:GetHeadDirection():Dot(entDir) > math_cos(math_rad(selfData.MeleeAttackAngleRadius / 1.3))) then
+			if customEnts or (self:GetHeadDirection():Dot(entDir) > math_cos(math_rad(my.MeleeAttackAngleRadius / 1.3))) then
 				local tr = util.TraceLine({
 					start = myCenter,
 					endpos = ent:NearestPoint(myCenter),
@@ -1938,7 +1935,7 @@ function ENT:MaintainPropInteraction(customEnts)
 					local surfaceArea = vPhys:GetSurfaceArea() or 900
 					if (behavior == true or behavior == "OnlyPush") and ent:GetMoveType() != MOVETYPE_PUSH and surfaceArea > 800 then // and vPhys:GetMass() > 4
 						local myPhys = self:GetPhysicsObject()
-						if IsValid(myPhys) and (myPhys:GetSurfaceArea() * selfData.PropInteraction_MaxScale) >= surfaceArea then
+						if IsValid(myPhys) and (myPhys:GetSurfaceArea() * my.PropInteraction_MaxScale) >= surfaceArea then
 							return true
 						end
 					end
@@ -1950,30 +1947,30 @@ function ENT:MaintainPropInteraction(customEnts)
 end
 
 function ENT:ExecuteMeleeAttack(isPropAttack)
-	local selfData = fGetTable(self)
-	if selfData.Dead or selfData.PauseAttacks or selfData.Flinching or (selfData.MeleeAttackStopOnHit and selfData.AttackState == VJ.ATTACK_STATE_EXECUTED_HIT) then return end
-	isPropAttack = isPropAttack or selfData.MeleeAttack_IsPropAttack -- Is this a prop attack?
-	local skip = self:OnMeleeAttackExecute("Init")
+	local my = fGetTable(self)
+	if my.Dead or my.PauseAttacks or my.Flinching or (my.MeleeAttackStopOnHit and my.AttackState == VJ.ATTACK_STATE_EXECUTED_HIT) then return end
+	isPropAttack = isPropAttack or my.MeleeAttack_IsPropAttack -- Is this a prop attack?
+	local skip = my.OnMeleeAttackExecute(self, "Init")
 	local hitRegistered = false
 	if !skip then
 		local myPos = fGetPos(self)
 		local myClass = fGetClass(self)
 		//debugoverlay.Cross(self:MeleeAttackTraceOrigin(), 5, 3, VJ.COLOR_YELLOW)
 		//debugoverlay.EntityTextAtPosition(self:MeleeAttackTraceOrigin(), 0, "Melee damage origin", 3, VJ.COLOR_YELLOW)
-		//debugoverlay.Cross(self:MeleeAttackTraceOrigin() + self:GetForward()*selfData.MeleeAttackDamageDistance, 5, 3, Color(238, 119, 222))
-		//debugoverlay.EntityTextAtPosition(self:MeleeAttackTraceOrigin() + self:GetForward()*selfData.MeleeAttackDamageDistance, 0, "Melee damage distance", 3, Color(238, 119, 222))
-		for _, ent in ipairs(ents.FindInSphere(self:MeleeAttackTraceOrigin(), selfData.MeleeAttackDamageDistance)) do
+		//debugoverlay.Cross(self:MeleeAttackTraceOrigin() + self:GetForward()*my.MeleeAttackDamageDistance, 5, 3, Color(238, 119, 222))
+		//debugoverlay.EntityTextAtPosition(self:MeleeAttackTraceOrigin() + self:GetForward()*my.MeleeAttackDamageDistance, 0, "Melee damage distance", 3, Color(238, 119, 222))
+		for _, ent in ipairs(ents.FindInSphere(my.MeleeAttackTraceOrigin(self), my.MeleeAttackDamageDistance)) do
 			if ent == self or fGetClass(ent) == myClass or (ent.IsVJBaseBullseye and ent.VJ_Controlled) then continue end
 			if ent:IsPlayer() and (ent.VJ_Controlling or !ent:Alive() or VJ_CVAR_IGNOREPLAYERS) then continue end
-			if ((ent.VJ_ID_Living and self:Disposition(ent) != D_LI) or ent.VJ_ID_Attackable or ent.VJ_ID_Destructible) and self:MeleeAttackTraceDirection():Dot((Vector(fGetPos(ent).x, fGetPos(ent).y, 0) - Vector(myPos.x, myPos.y, 0)):GetNormalized()) > math_cos(math_rad(selfData.MeleeAttackDamageAngleRadius)) then
-				if isPropAttack and ent.VJ_ID_Living and VJ.GetNearestDistance(self, ent, true) > selfData.MeleeAttackDistance then continue end -- Since this attack initiated as prop attack, its melee distance may be off!
+			if ((ent.VJ_ID_Living and self:Disposition(ent) != D_LI) or ent.VJ_ID_Attackable or ent.VJ_ID_Destructible) and my.MeleeAttackTraceDirection(self):Dot((Vector(fGetPos(ent).x, fGetPos(ent).y, 0) - Vector(myPos.x, myPos.y, 0)):GetNormalized()) > math_cos(math_rad(my.MeleeAttackDamageAngleRadius)) then
+				if isPropAttack and ent.VJ_ID_Living and VJ.GetNearestDistance(self, ent, true) > my.MeleeAttackDistance then continue end -- Since this attack initiated as prop attack, its melee distance may be off!
 				local applyDmg = true
 				local isProp = ent.VJ_ID_Attackable
-				if self:OnMeleeAttackExecute("PreDamage", ent, isProp) == true then continue end
-				local dmgAmount = self:ScaleByDifficulty(selfData.MeleeAttackDamage)
+				if my.OnMeleeAttackExecute(self, "PreDamage", ent, isProp) == true then continue end
+				local dmgAmount = my.ScaleByDifficulty(self, my.MeleeAttackDamage)
 				-- Handle prop interaction
 				if isProp then
-					local propBehavior = selfData.PropInteraction
+					local propBehavior = my.PropInteraction
 					if propBehavior then
 						if (propBehavior == true or propBehavior == "OnlyDamage") and (ent:Health() > 0 or ent:GetInternalVariable("m_takedamage") == 2) then
 							hitRegistered = true
@@ -1981,7 +1978,7 @@ function ENT:ExecuteMeleeAttack(isPropAttack)
 							applyDmg = false
 						end
 						local phys = ent:GetPhysicsObject()
-						if IsValid(phys) and self:MaintainPropInteraction({ent}) then
+						if IsValid(phys) and my.MaintainPropInteraction(self, {ent}) then
 							phys:EnableMotion(true)
 							phys:Wake()
 							constraint.RemoveConstraints(ent, "Weld") //constraint.RemoveAll(ent)
@@ -1997,12 +1994,12 @@ function ENT:ExecuteMeleeAttack(isPropAttack)
 				end
 				if applyDmg then
 					-- Knockback | Ignore doors, trains, elevators as it will make them fly when activated
-					if selfData.HasMeleeAttackKnockBack and ent:GetMoveType() != MOVETYPE_PUSH and ent.MovementType != VJ_MOVETYPE_STATIONARY and (!ent.VJ_ID_Boss or ent.IsVJBaseSNPC_Tank) then
+					if my.HasMeleeAttackKnockBack and ent:GetMoveType() != MOVETYPE_PUSH and ent.MovementType != VJ_MOVETYPE_STATIONARY and (!ent.VJ_ID_Boss or ent.IsVJBaseSNPC_Tank) then
 						local isNextBot = ent:IsNextBot()
 						if !isNextBot then
 							ent:SetGroundEntity(NULL)
 						end
-						local vel = self:MeleeAttackKnockbackVelocity(ent)
+						local vel = my.MeleeAttackKnockbackVelocity(self, ent)
 						ent:SetVelocity(vel)
 						if isNextBot then
 							ent.loco:Approach(vel, 1)
@@ -2011,10 +2008,10 @@ function ENT:ExecuteMeleeAttack(isPropAttack)
 						end
 					end
 					-- Apply damage
-					if !selfData.DisableDefaultMeleeAttackDamageCode then
+					if !my.DisableDefaultMeleeAttackDamageCode then
 						local dmgInfo = DamageInfo()
 						dmgInfo:SetDamage(dmgAmount)
-						dmgInfo:SetDamageType(selfData.MeleeAttackDamageType)
+						dmgInfo:SetDamageType(my.MeleeAttackDamageType)
 						if ent.VJ_ID_Living then dmgInfo:SetDamageForce(self:GetForward() * ((dmgInfo:GetDamage() + 100) * 70)) end
 						dmgInfo:SetInflictor(self)
 						dmgInfo:SetAttacker(self)
@@ -2022,10 +2019,10 @@ function ENT:ExecuteMeleeAttack(isPropAttack)
 						ent:TakeDamageInfo(dmgInfo)
 					end
 					-- Apply bleeding damage
-					if selfData.MeleeAttackBleedEnemy and ent.VJ_ID_Living and (!ent.VJ_ID_Boss or selfData.VJ_ID_Boss) and math.random(1, selfData.MeleeAttackBleedEnemyChance) == 1 then
+					if my.MeleeAttackBleedEnemy and ent.VJ_ID_Living and (!ent.VJ_ID_Boss or my.VJ_ID_Boss) and math.random(1, my.MeleeAttackBleedEnemyChance) == 1 then
 						local timerName = "timer_melee_bleed" .. ent:EntIndex()
-						local bleedDmg = self:ScaleByDifficulty(selfData.MeleeAttackBleedEnemyDamage)
-						timer.Create(timerName, selfData.MeleeAttackBleedEnemyTime, selfData.MeleeAttackBleedEnemyReps, function()
+						local bleedDmg = my.ScaleByDifficulty(self, my.MeleeAttackBleedEnemyDamage)
+						timer.Create(timerName, my.MeleeAttackBleedEnemyTime, my.MeleeAttackBleedEnemyReps, function()
 							if IsValid(ent) and ent:Health() > 0 then
 								local dmgInfo = DamageInfo()
 								dmgInfo:SetDamage(bleedDmg)
@@ -2045,34 +2042,34 @@ function ENT:ExecuteMeleeAttack(isPropAttack)
 				if ent:IsPlayer() then
 					ent:ViewPunch(Angle(math.random(-1, 1) * dmgAmount, math.random(-1, 1) * dmgAmount, math.random(-1, 1) * dmgAmount))
 					-- Apply DSP
-					if selfData.MeleeAttackDSP and ((!selfData.MeleeAttackDSPLimit) or (dmgAmount >= selfData.MeleeAttackDSPLimit)) then
-						ent:SetDSP(selfData.MeleeAttackDSP, false)
+					if my.MeleeAttackDSP and ((!my.MeleeAttackDSPLimit) or (dmgAmount >= my.MeleeAttackDSPLimit)) then
+						ent:SetDSP(my.MeleeAttackDSP, false)
 					end
 					-- Speed modifier
-					if selfData.MeleeAttackPlayerSpeed then
-						self:DoMeleeAttackPlayerSpeed(ent, selfData.MeleeAttackPlayerSpeedWalk, selfData.MeleeAttackPlayerSpeedRun, selfData.MeleeAttackPlayerSpeedTime, {PlaySound = selfData.HasMeleeAttackPlayerSpeedSounds, SoundTable = selfData.SoundTbl_MeleeAttackPlayerSpeed, SoundLevel = selfData.MeleeAttackPlayerSpeedSoundLevel})
+					if my.MeleeAttackPlayerSpeed then
+						my.DoMeleeAttackPlayerSpeed(self, ent, my.MeleeAttackPlayerSpeedWalk, my.MeleeAttackPlayerSpeedRun, my.MeleeAttackPlayerSpeedTime, {PlaySound = my.HasMeleeAttackPlayerSpeedSounds, SoundTable = my.SoundTbl_MeleeAttackPlayerSpeed, SoundLevel = my.MeleeAttackPlayerSpeedSoundLevel})
 					end
 				end
 				if !isProp then -- Only for non-props...
 					hitRegistered = true
-					if selfData.MeleeAttackStopOnHit then break end
+					if my.MeleeAttackStopOnHit then break end
 				end
 			end
 		end
 	end
-	if selfData.AttackState < VJ.ATTACK_STATE_EXECUTED then
-		selfData.AttackState = VJ.ATTACK_STATE_EXECUTED
-		if selfData.TimeUntilMeleeAttackDamage then
+	if my.AttackState < VJ.ATTACK_STATE_EXECUTED then
+		my.AttackState = VJ.ATTACK_STATE_EXECUTED
+		if my.TimeUntilMeleeAttackDamage then
 			attackTimers[VJ.ATTACK_TYPE_MELEE](self)
 		end
 	end
 	if !skip then
 		if hitRegistered then
-			self:PlaySoundSystem("MeleeAttack")
-			selfData.AttackState = VJ.ATTACK_STATE_EXECUTED_HIT
+			my.PlaySoundSystem(self, "MeleeAttack")
+			my.AttackState = VJ.ATTACK_STATE_EXECUTED_HIT
 		else
-			self:OnMeleeAttackExecute("Miss")
-			self:PlaySoundSystem("MeleeAttackMiss")
+			my.OnMeleeAttackExecute(self, "Miss")
+			my.PlaySoundSystem(self, "MeleeAttackMiss")
 		end
 	end
 end
@@ -2116,23 +2113,23 @@ function ENT:DoMeleeAttackPlayerSpeed(ent, walkSpeed, runSpeed, speedTime, extra
 end
 
 function ENT:ExecuteRangeAttack()
-	local selfData = fGetTable(self)
-	if selfData.Dead or selfData.PauseAttacks or selfData.Flinching or selfData.AttackType == VJ.ATTACK_TYPE_MELEE then return end
+	local my = fGetTable(self)
+	if my.Dead or my.PauseAttacks or my.Flinching or my.AttackType == VJ.ATTACK_TYPE_MELEE then return end
 	local ene = fGetEnemy(self)
 	local eneValid = IsValid(ene)
 	if eneValid then
-		selfData.AttackType = VJ.ATTACK_TYPE_RANGE
+		my.AttackType = VJ.ATTACK_TYPE_RANGE
 		//self:PointAtEntity(ene)
 		-- Create projectile
-		if !self:OnRangeAttackExecute("Init", ene) then
-			local projectileClass = PICK(selfData.RangeAttackProjectiles) or PICK(selfData.RangeAttackEntityToSpawn)
+		if !my.OnRangeAttackExecute(self, "Init", ene) then
+			local projectileClass = PICK(my.RangeAttackProjectiles) or PICK(my.RangeAttackEntityToSpawn)
 			if projectileClass then
 				local projectile = ents.Create(projectileClass)
 				if IsValid(projectile) then
-					local spawnPos = self:RangeAttackProjPos(projectile)
+					local spawnPos = my.RangeAttackProjPos(self, projectile)
 					projectile:SetPos(spawnPos)
 					projectile:SetAngles((fGetPos(ene) - spawnPos):Angle())
-					self:OnRangeAttackExecute("PreSpawn", ene, projectile)
+					my.OnRangeAttackExecute(self, "PreSpawn", ene, projectile)
 					projectile:SetOwner(self)
 					projectile:SetPhysicsAttacker(self)
 					projectile:Spawn()
@@ -2141,49 +2138,49 @@ function ENT:ExecuteRangeAttack()
 					local phys = projectile:GetPhysicsObject()
 					if IsValid(phys) then
 						phys:Wake()
-						local vel = self:RangeAttackProjVel(projectile)
+						local vel = my.RangeAttackProjVel(self, projectile)
 						phys:SetVelocity(vel)
 						projectile:SetAngles(vel:Angle())
 					else
-						local vel = self:RangeAttackProjVel(projectile)
+						local vel = my.RangeAttackProjVel(self, projectile)
 						projectile:SetVelocity(vel)
 						projectile:SetAngles(vel:Angle())
 					end
-					self:OnRangeAttackExecute("PostSpawn", ene, projectile)
+					my.OnRangeAttackExecute(self, "PostSpawn", ene, projectile)
 				end
 			end
 		end
 	end
-	if selfData.AttackState < VJ.ATTACK_STATE_EXECUTED then
+	if my.AttackState < VJ.ATTACK_STATE_EXECUTED then
 		if eneValid then -- Play range attack only once, otherwise it will spam it for every projectile!
-			self:PlaySoundSystem("RangeAttack")
+			my.PlaySoundSystem(self, "RangeAttack")
 		end
-		selfData.AttackState = VJ.ATTACK_STATE_EXECUTED
-		if selfData.TimeUntilRangeAttackProjectileRelease then
+		my.AttackState = VJ.ATTACK_STATE_EXECUTED
+		if my.TimeUntilRangeAttackProjectileRelease then
 			attackTimers[VJ.ATTACK_TYPE_RANGE](self)
 		end
 	end
 end
 
 function ENT:ExecuteLeapAttack()
-	local selfData = fGetTable(self)
-	if selfData.Dead or selfData.PauseAttacks or selfData.Flinching or (selfData.LeapAttackStopOnHit and selfData.AttackState == VJ.ATTACK_STATE_EXECUTED_HIT) then return end
-	local skip = self:OnLeapAttackExecute("Init")
+	local my = fGetTable(self)
+	if my.Dead or my.PauseAttacks or my.Flinching or (my.LeapAttackStopOnHit and my.AttackState == VJ.ATTACK_STATE_EXECUTED_HIT) then return end
+	local skip = my.OnLeapAttackExecute(self, "Init")
 	local hitRegistered = false
 	if !skip then
 		local myClass = fGetClass(self)
-		for _, ent in ipairs(ents.FindInSphere(fGetPos(self), selfData.LeapAttackDamageDistance)) do
+		for _, ent in ipairs(ents.FindInSphere(fGetPos(self), my.LeapAttackDamageDistance)) do
 			if ent == self or fGetClass(ent) == myClass or (ent.IsVJBaseBullseye and ent.VJ_Controlled) then continue end
 			if ent:IsPlayer() and (ent.VJ_Controlling or !ent:Alive() or VJ_CVAR_IGNOREPLAYERS) then continue end
 			if (ent.VJ_ID_Living and self:Disposition(ent) != D_LI) or ent.VJ_ID_Attackable or ent.VJ_ID_Destructible then
-				if self:OnLeapAttackExecute("PreDamage", ent) == true then continue end
-				local dmgAmount = self:ScaleByDifficulty(selfData.LeapAttackDamage)
+				if my.OnLeapAttackExecute(self, "PreDamage", ent) == true then continue end
+				local dmgAmount = my.ScaleByDifficulty(self, my.LeapAttackDamage)
 				-- Damage
-				if !selfData.DisableDefaultLeapAttackDamageCode then
+				if !my.DisableDefaultLeapAttackDamageCode then
 					local dmgInfo = DamageInfo()
 					dmgInfo:SetDamage(dmgAmount)
 					dmgInfo:SetInflictor(self)
-					dmgInfo:SetDamageType(selfData.LeapAttackDamageType)
+					dmgInfo:SetDamageType(my.LeapAttackDamageType)
 					dmgInfo:SetAttacker(self)
 					if ent.VJ_ID_Living then dmgInfo:SetDamageForce(self:GetForward() * ((dmgInfo:GetDamage() + 100) * 70)) end
 					ent:TakeDamageInfo(dmgInfo)
@@ -2192,23 +2189,23 @@ function ENT:ExecuteLeapAttack()
 					ent:ViewPunch(Angle(math.random(-1, 1) * dmgAmount, math.random(-1, 1) * dmgAmount, math.random(-1, 1) * dmgAmount))
 				end
 				hitRegistered = true
-				if selfData.LeapAttackStopOnHit then break end
+				if my.LeapAttackStopOnHit then break end
 			end
 		end
 	end
-	if selfData.AttackState < VJ.ATTACK_STATE_EXECUTED then
-		selfData.AttackState = VJ.ATTACK_STATE_EXECUTED
-		if selfData.TimeUntilLeapAttackDamage then
+	if my.AttackState < VJ.ATTACK_STATE_EXECUTED then
+		my.AttackState = VJ.ATTACK_STATE_EXECUTED
+		if my.TimeUntilLeapAttackDamage then
 			attackTimers[VJ.ATTACK_TYPE_LEAP](self)
 		end
 	end
 	if !skip then
 		if hitRegistered then
-			self:PlaySoundSystem("LeapAttackDamage")
-			selfData.AttackState = VJ.ATTACK_STATE_EXECUTED_HIT
+			my.PlaySoundSystem(self, "LeapAttackDamage")
+			my.AttackState = VJ.ATTACK_STATE_EXECUTED_HIT
 		else
-			self:OnLeapAttackExecute("Miss")
-			self:PlaySoundSystem("LeapAttackDamageMiss")
+			my.OnLeapAttackExecute(self, "Miss")
+			my.PlaySoundSystem(self, "LeapAttackDamageMiss")
 		end
 	end
 end
@@ -2226,19 +2223,19 @@ end
 
 function ENT:StopAttacks(checkTimers)
 	if !self:Alive() then return end
-	local selfData = fGetTable(self)
-	if selfData.VJ_DEBUG and GetConVar("vj_npc_debug_attack"):GetInt() == 1 then VJ.DEBUG_Print(self, "StopAttacks", "Attack type = " .. selfData.AttackType) end
+	local my = fGetTable(self)
+	if my.VJ_DEBUG and GetConVar("vj_npc_debug_attack"):GetInt() == 1 then VJ.DEBUG_Print(self, "StopAttacks", "Attack type = " .. my.AttackType) end
 	
-	if checkTimers and attackTimers[selfData.AttackType] and selfData.AttackState < VJ.ATTACK_STATE_EXECUTED then
-		attackTimers[selfData.AttackType](self, true)
+	if checkTimers and attackTimers[my.AttackType] and my.AttackState < VJ.ATTACK_STATE_EXECUTED then
+		attackTimers[my.AttackType](self, true)
 	end
 	
-	selfData.AttackType = VJ.ATTACK_TYPE_NONE
-	selfData.AttackState = VJ.ATTACK_STATE_DONE
-	selfData.AttackSeed = 0
-	selfData.LeapAttackHasJumped = false
+	my.AttackType = VJ.ATTACK_TYPE_NONE
+	my.AttackState = VJ.ATTACK_STATE_DONE
+	my.AttackSeed = 0
+	my.LeapAttackHasJumped = false
 
-	self:MaintainAlertBehavior()
+	my.MaintainAlertBehavior(self)
 end
 
 local function math_angDif(diff)
@@ -2247,11 +2244,11 @@ local function math_angDif(diff)
 end
 --
 function ENT:UpdatePoseParamTracking(resetPoses)
-	local selfData = fGetTable(self)
-	if !selfData.HasPoseParameterLooking then return end
+	local my = fGetTable(self)
+	if !my.HasPoseParameterLooking then return end
 	//VJ.GetPoseParameters(self)
-	local names = selfData.PoseParameterLooking_Names
-	local funcCustom = selfData.OnUpdatePoseParamTracking
+	local names = my.PoseParameterLooking_Names
+	local funcCustom = my.OnUpdatePoseParamTracking
 	if !funcCustom and !names.pitch[1] and !names.yaw[1] and !names.roll[1] then
 		return -- This NPC has no pose parameters to track, skip!
 	end
@@ -2260,20 +2257,20 @@ function ENT:UpdatePoseParamTracking(resetPoses)
 	if !resetPoses and IsValid(ene) then
 		local myEyePos = self:EyePos()
 		local myAng = self:GetAngles()
-		local eneAng = self:GetAimPosition(ene, myEyePos)
+		local eneAng = my.GetAimPosition(self, ene, myEyePos)
 		eneAng:Sub(myEyePos)
 		eneAng = eneAng:Angle()
 		newPitch = math_angDif(eneAng.p - myAng.p)
-		if selfData.PoseParameterLooking_InvertPitch then newPitch = -newPitch end
+		if my.PoseParameterLooking_InvertPitch then newPitch = -newPitch end
 		newYaw = math_angDif(eneAng.y - myAng.y)
-		if selfData.PoseParameterLooking_InvertYaw then newYaw = -newYaw end
+		if my.PoseParameterLooking_InvertYaw then newYaw = -newYaw end
 		newRoll = math_angDif(eneAng.z - myAng.z)
-		if selfData.PoseParameterLooking_InvertRoll then newRoll = -newRoll end
-	elseif !selfData.PoseParameterLooking_CanReset then
+		if my.PoseParameterLooking_InvertRoll then newRoll = -newRoll end
+	elseif !my.PoseParameterLooking_CanReset then
 		return -- Should it reset its pose parameters if there is no enemies?
 	end
-	if funcCustom then funcCustom(self, newPitch, newYaw, newRoll); names = selfData.PoseParameterLooking_Names end
-	local speed = selfData.PoseParameterLooking_TurningSpeed
+	if funcCustom then funcCustom(self, newPitch, newYaw, newRoll); names = my.PoseParameterLooking_Names end
+	local speed = my.PoseParameterLooking_TurningSpeed
 	local namesPitch = names.pitch
 	local namesYaw = names.yaw
 	local namesRoll = names.roll
@@ -2303,16 +2300,16 @@ local schedule_yield_player = vj_ai_schedule.New("SCHEDULE_YIELD_PLAYER")
 local bitsDanger = bit.bor(SOUND_BULLET_IMPACT, SOUND_COMBAT, SOUND_WORLD, SOUND_DANGER) // SOUND_PLAYER, SOUND_PLAYER_VEHICLE
 --
 function ENT:SelectSchedule()
-	local selfData = fGetTable(self)
-	if selfData.VJ_Controlled or selfData.Dead then return end
+	local my = fGetTable(self)
+	if my.VJ_Controlled or my.Dead then return end
 	
 	local curTime = CurTime()
 	local eneValid = IsValid(fGetEnemy(self))
-	self:PlayIdleSound(eneValid)
+	my.PlayIdleSound(self, eneValid)
 	
 	-- Handle move away behavior
-	if fHasCondition(self, COND_PLAYER_PUSHING) and curTime > selfData.TakingCoverT and !self:IsBusy("Activities") then
-		self:PlaySoundSystem("YieldToPlayer")
+	if fHasCondition(self, COND_PLAYER_PUSHING) and curTime > my.TakingCoverT and !my.IsBusy(self, "Activities") then
+		my.PlaySoundSystem(self, "YieldToPlayer")
 		if eneValid then -- Face current enemy
 			schedule_yield_player.TurnData.Type = VJ.FACE_ENEMY_VISIBLE
 			schedule_yield_player.TurnData.Target = nil
@@ -2324,18 +2321,18 @@ function ENT:SelectSchedule()
 			schedule_yield_player.TurnData.Target = nil
 		end
 		self:StartSchedule(schedule_yield_player)
-		selfData.TakingCoverT = curTime + 2
+		my.TakingCoverT = curTime + 2
 	end
 	
 	if eneValid then -- Has enemy
-		self:MaintainAlertBehavior()
+		my.MaintainAlertBehavior(self)
 	else -- No enemy (Idle)
-		if !selfData.Alerted then
-			selfData.TakingCoverT = 0
+		if !my.Alerted then
+			my.TakingCoverT = 0
 		end
 		
 		-- Investigation: Conditions // fHasCondition(self, COND_HEAR_PLAYER)
-		if selfData.CanInvestigate and (fHasCondition(self, COND_HEAR_BULLET_IMPACT) or fHasCondition(self, COND_HEAR_COMBAT) or fHasCondition(self, COND_HEAR_WORLD) or fHasCondition(self, COND_HEAR_DANGER)) and selfData.NextInvestigationMove < curTime and selfData.TakingCoverT < curTime and !self:IsBusy() then
+		if my.CanInvestigate and (fHasCondition(self, COND_HEAR_BULLET_IMPACT) or fHasCondition(self, COND_HEAR_COMBAT) or fHasCondition(self, COND_HEAR_WORLD) or fHasCondition(self, COND_HEAR_DANGER)) and my.NextInvestigationMove < curTime and my.TakingCoverT < curTime and !my.IsBusy(self) then
 			local sdSrc = self:GetBestSoundHint(bitsDanger)
 			if sdSrc then
 				//PrintTable(sdSrc)
@@ -2357,41 +2354,41 @@ function ENT:SelectSchedule()
 				//	end
 				//end
 				if allowed then
-					self:DoReadyAlert()
+					my.DoReadyAlert(self)
 					self:StopMoving()
 					self:SetLastPosition(sdSrc.origin)
-					self:SCHEDULE_FACE("TASK_FACE_LASTPOSITION")
+					my.SCHEDULE_FACE(self, "TASK_FACE_LASTPOSITION")
 					-- Works but just faces the enemy that caused the hint instead of the sound's origin
 					//local sched = vj_ai_schedule.New("SCHEDULE_HEAR_SOUND")
 					//sched:EngTask("TASK_STORE_BESTSOUND_REACTORIGIN_IN_SAVEPOSITION", 0)
 					//sched:EngTask("TASK_STOP_MOVING", 0)
 					//sched:EngTask("TASK_FACE_SAVEPOSITION", 0)
 					//self:StartSchedule(sched)
-					self:OnInvestigate(sdOwner)
-					self:PlaySoundSystem("Investigate")
-					selfData.TakingCoverT = curTime + 1
+					my.OnInvestigate(self, sdOwner)
+					my.PlaySoundSystem(self, "Investigate")
+					my.TakingCoverT = curTime + 1
 				end
 			end
 		end
 		
-		self:MaintainIdleBehavior()
+		my.MaintainIdleBehavior(self)
 	end
 end
 
 function ENT:ResetEnemy(checkAllies, checkVis)
-	local selfData = fGetTable(self)
-	if selfData.Dead or (selfData.VJ_Controlled and selfData.VJ_Controller:GetBullseye() == fGetEnemy(self)) then selfData.EnemyData.Reset = false return false end
+	local my = fGetTable(self)
+	if my.Dead or (my.VJ_Controlled and my.VJ_Controller:GetBullseye() == fGetEnemy(self)) then my.EnemyData.Reset = false return false end
 	local ene = fGetEnemy(self)
 	local eneValid = IsValid(ene)
-	local eneData = selfData.EnemyData
+	local eneData = my.EnemyData
 	local curTime = CurTime()
 	if checkAllies then
-		local allies = self:Allies_Check(1000)
+		local allies = my.Allies_Check(self, 1000)
 		if allies then
 			for _, ally in ipairs(allies) do
 				local allyEne = fGetEnemy(ally)
-				if IsValid(allyEne) and (curTime - ally.EnemyData.VisibleTime) < selfData.EnemyTimeout and allyEne:Alive() and fGetPos(self):Distance(fGetPos(allyEne)) <= self:GetMaxLookDistance() and self:CheckRelationship(allyEne) == D_HT then
-					self:ForceSetEnemy(allyEne, false)
+				if IsValid(allyEne) and (curTime - ally.EnemyData.VisibleTime) < my.EnemyTimeout and allyEne:Alive() and fGetPos(self):Distance(fGetPos(allyEne)) <= self:GetMaxLookDistance() and my.CheckRelationship(self, allyEne) == D_HT then
+					my.ForceSetEnemy(self, allyEne, false)
 					eneData.VisibleTime = curTime -- Reset the time otherwise it will run "ResetEnemy" none-stop!
 					eneData.Reset = false
 					return false
@@ -2401,21 +2398,21 @@ function ENT:ResetEnemy(checkAllies, checkVis)
 	end
 	-- If there is more than one reachable enemy, do not reset the target
 	if checkVis and eneData.VisibleCount > (eneValid and 1 or 0) then
-		self:MaintainRelationships() -- Select a new enemy
+		my.MaintainRelationships(self) -- Select a new enemy
 		if eneData.VisibleCount > 0 then -- Make sure the reset enemy wasn't the only visible enemy, otherwise it will call "ResetEnemy" again!
 			eneData.Reset = false
 			return false
 		end
 	end
 	
-	if selfData.VJ_DEBUG and GetConVar("vj_npc_debug_resetenemy"):GetInt() == 1 then VJ.DEBUG_Print(self, "ResetEnemy", tostring(ene)) end
+	if my.VJ_DEBUG and GetConVar("vj_npc_debug_resetenemy"):GetInt() == 1 then VJ.DEBUG_Print(self, "ResetEnemy", tostring(ene)) end
 	eneData.Reset = true
 	self:SetNPCState(NPC_STATE_ALERT)
-	timer.Create("alert_reset" .. self:EntIndex(), math.Rand(selfData.AlertTimeout.a, selfData.AlertTimeout.b), 1, function() if !IsValid(fGetEnemy(self)) then selfData.Alerted = false self:SetNPCState(NPC_STATE_IDLE) end end)
-	self:OnResetEnemy()
+	timer.Create("alert_reset" .. self:EntIndex(), math.Rand(my.AlertTimeout.a, my.AlertTimeout.b), 1, function() if !IsValid(fGetEnemy(self)) then my.Alerted = false self:SetNPCState(NPC_STATE_IDLE) end end)
+	my.OnResetEnemy(self)
 	local moveToEnemy = false
 	if eneValid then
-		if !selfData.IsFollowing and !selfData.IsGuard and !selfData.IsVJBaseSNPC_Tank and !selfData.VJ_Controlled and selfData.LastHiddenZone_CanWander and !selfData.Weapon_UnarmedBehavior_Active and selfData.Behavior != VJ_BEHAVIOR_PASSIVE and selfData.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE and !self:IsBusy() and !self:Visible(ene) and self:GetEnemyLastKnownPos() != defPos then
+		if !my.IsFollowing and !my.IsGuard and !my.IsVJBaseSNPC_Tank and !my.VJ_Controlled and my.LastHiddenZone_CanWander and !my.Weapon_UnarmedBehavior_Active and my.Behavior != VJ_BEHAVIOR_PASSIVE and my.Behavior != VJ_BEHAVIOR_PASSIVE_NATURE and !my.IsBusy(self) and !self:Visible(ene) and self:GetEnemyLastKnownPos() != defPos then
 			moveToEnemy = self:GetEnemyLastKnownPos()
 		end
 		self:MarkEnemyAsEluded(ene)
@@ -2428,11 +2425,11 @@ function ENT:ResetEnemy(checkAllies, checkVis)
 		//print("Clear memory", ene)
 		self:ClearEnemyMemory(ene)
 	end
-	selfData.NextWanderTime = curTime + math.Rand(3, 5)
+	my.NextWanderTime = curTime + math.Rand(3, 5)
 	self:SetEnemy(NULL)
 	if moveToEnemy then
 		self:SetLastPosition(moveToEnemy)
-		self:SCHEDULE_GOTO_POSITION("TASK_WALK_PATH", function(schedule)
+		my.SCHEDULE_GOTO_POSITION(self, "TASK_WALK_PATH", function(schedule)
 			//if eneValid then schedule:EngTask("TASK_FORGET", ene) end
 			//schedule:EngTask("TASK_IGNORE_OLD_ENEMIES", 0)
 			schedule.ResetOnFail = true

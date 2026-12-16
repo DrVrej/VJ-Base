@@ -26,13 +26,13 @@ local fGetTable = metaEntity.GetTable
 	Stops the current NPC, similar to ground NPCs calling self:StopMoving()
 -----------------------------------------------------------]]
 function ENT:AA_StopMoving()
-	local selfData = fGetTable(self)
-	selfData.AA_CurrentMoveMaxSpeed = 0
-	selfData.AA_CurrentMoveTime = 0
-	selfData.AA_CurrentMoveType = 0
-	selfData.AA_CurrentMovePos = nil
-	selfData.AA_CurrentMovePosDir = nil
-	selfData.AA_CurrentMoveDist = -1
+	local my = fGetTable(self)
+	my.AA_CurrentMoveMaxSpeed = 0
+	my.AA_CurrentMoveTime = 0
+	my.AA_CurrentMoveType = 0
+	my.AA_CurrentMovePos = nil
+	my.AA_CurrentMovePosDir = nil
+	my.AA_CurrentMoveDist = -1
 	self:SetLocalVelocity(defPos)
 end
 
@@ -53,24 +53,24 @@ local vecEnd = Vector(0, 0, 40)
 --
 function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 	local destVec = isvector(dest) and dest
-	local selfData = fGetTable(self)
-	if selfData.Dead or (!destVec and !IsValid(dest)) then return end
+	local my = fGetTable(self)
+	if my.Dead or (!destVec and !IsValid(dest)) then return end
 	moveType = moveType or "Calm" -- "Calm" | "Alert"
 	extra = extra or {}
 		local addPos = extra.AddPos or defPos -- This will be added to the given entity's position
-	local moveSpeed = (moveType == "Calm" and selfData.Aerial_FlyingSpeed_Calm) or selfData.Aerial_FlyingSpeed_Alerted
-	local debug = selfData.VJ_DEBUG
+	local moveSpeed = (moveType == "Calm" and my.Aerial_FlyingSpeed_Calm) or my.Aerial_FlyingSpeed_Alerted
+	local debug = my.VJ_DEBUG
 	local myPos = self:GetPos()
 	local trFilter = {self, isentity(dest) and dest or NULL, "phys_bone_follower"} -- Pass in NULL when "dest" is not an entity otherwise filter will ignore everything after it!
 	
 	-- Initial checks for aquatic NPCs
-	if selfData.MovementType == VJ_MOVETYPE_AQUATIC then
-		moveSpeed = (moveType == "Calm" and selfData.Aquatic_SwimmingSpeed_Calm) or selfData.Aquatic_SwimmingSpeed_Alerted
+	if my.MovementType == VJ_MOVETYPE_AQUATIC then
+		moveSpeed = (moveType == "Calm" and my.Aquatic_SwimmingSpeed_Calm) or my.Aquatic_SwimmingSpeed_Alerted
 		if debug then
 			VJ.DEBUG_Print(self, "AA_MoveTo", "my WaterLevel: " .. self:WaterLevel() .. " | dest WaterLevel: " .. (destVec and "N/A" or dest:WaterLevel()))
 		end
 		-- NPC not fully in water, so forget the destination, instead wander OR go deeper into the war
-		if self:WaterLevel() <= 2 then self:MaintainIdleBehavior(1) return end
+		if self:WaterLevel() <= 2 then my.MaintainIdleBehavior(self, 1) return end
 		-- If the destination is a vector then make sure it's in the water
 		if destVec then
 			local tr_aquatic = util.TraceLine({
@@ -79,14 +79,14 @@ function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 				filter = trFilter,
 				mask = MASK_WATER
 			})
-			if !tr_aquatic.Hit then self:MaintainIdleBehavior(1) return end
+			if !tr_aquatic.Hit then my.MaintainIdleBehavior(self, 1) return end
 			//print(tr_aquatic.Hit)
 			//debugoverlay.Box(tr_aquatic.HitPos, Vector(-2, -2, -2), Vector(2, 2, 2), 5, VJ.COLOR_YELLOW)
 		-- If the destination is not a vector, then make sure it's reachable
 		else
 			if dest:WaterLevel() <= 1 then
 				-- Destination not in water, so forget the destination, instead wander OR go deeper into the war
-				if dest:WaterLevel() == 0 then self:MaintainIdleBehavior(1) return end
+				if dest:WaterLevel() == 0 then my.MaintainIdleBehavior(self, 1) return end
 				local destCenter = dest:GetPos() + dest:OBBCenter()
 				local trene = util.TraceLine({
 					start = destCenter,
@@ -117,9 +117,9 @@ function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 	-- Preform ground check if:
 		-- It's an aerial NPC AND it is not ignoring ground AND-
 		-- It's NOT a chase enemy OR it is but the NPC doesn't have a melee attack
-	if selfData.MovementType == VJ_MOVETYPE_AERIAL and extra.IgnoreGround != true and (!extra.ChaseEnemy or !selfData.HasMeleeAttack) then
-		local tr_check1 = util.TraceLine({start = startPos, endpos = startPos + Vector(0, 0, -selfData.AA_GroundLimit), filter = trFilter})
-		local tr_check2 = !tr_check1.Hit and util.TraceLine({start = trHitPos, endpos = trHitPos + Vector(0, 0, -selfData.AA_GroundLimit), filter = trFilter})
+	if my.MovementType == VJ_MOVETYPE_AERIAL and extra.IgnoreGround != true and (!extra.ChaseEnemy or !my.HasMeleeAttack) then
+		local tr_check1 = util.TraceLine({start = startPos, endpos = startPos + Vector(0, 0, -my.AA_GroundLimit), filter = trFilter})
+		local tr_check2 = !tr_check1.Hit and util.TraceLine({start = trHitPos, endpos = trHitPos + Vector(0, 0, -my.AA_GroundLimit), filter = trFilter})
 		if debug then
 			VJ.DEBUG_Print(self, "AA_MoveTo", "checking ground...")
 			debugoverlay.Box(startPos, Vector(-2, -2, -2), Vector(2, 2, 2), 5, Color(145, 255, 0))
@@ -129,7 +129,7 @@ function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 		if tr_check1.Hit or (tr_check2.Hit and !tr_check2.Entity:IsNPC()) then
 			if debug then VJ.DEBUG_Print(self, "AA_MoveTo", "Ground Hit!", tr_check1.HitPos:Distance(startPos)) end
 			//groundLimited = true
-			endPos.z = (tr_check1.Hit and myPos.z or endPos.z) + selfData.AA_GroundLimit
+			endPos.z = (tr_check1.Hit and myPos.z or endPos.z) + my.AA_GroundLimit
 			tr = util.TraceHull({
 				start = startPos,
 				endpos = endPos,
@@ -146,30 +146,30 @@ function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 		if tr.HitWorld then
 			if debug then VJ.DEBUG_Print(self, "AA_MoveTo", "hitworld") end
 			-- If we are already going to the last destination...
-			if selfData.AA_DoingLastChasePos then
+			if my.AA_DoingLastChasePos then
 				-- Its movement is finished, therefore it's not moving there anymore!
-				if selfData.AA_CurrentMoveTime < CurTime() then
-					selfData.AA_DoingLastChasePos = false
-					selfData.AA_LastChasePos = nil
+				if my.AA_CurrentMoveTime < CurTime() then
+					my.AA_DoingLastChasePos = false
+					my.AA_LastChasePos = nil
 				-- It's moving there, don't interrupt!
 				else
 					return
 				end
 			-- If we have a last destination then move there!
-			elseif selfData.AA_LastChasePos then
-				if debug then debugoverlay.Box(selfData.AA_LastChasePos, Vector(-2, -2, -2), Vector(2, 2, 2), 5, Color(0, 68, 255)) end
-				selfData.AA_DoingLastChasePos = true
+			elseif my.AA_LastChasePos then
+				if debug then debugoverlay.Box(my.AA_LastChasePos, Vector(-2, -2, -2), Vector(2, 2, 2), 5, Color(0, 68, 255)) end
+				my.AA_DoingLastChasePos = true
 				tr = util.TraceHull({
 					start = startPos,
-					endpos = selfData.AA_LastChasePos,
+					endpos = my.AA_LastChasePos,
 					filter = trFilter,
 					mins = self:OBBMins(),
 					maxs = self:OBBMaxs()
 				})
 			end
 		else
-			selfData.AA_DoingLastChasePos = false
-			selfData.AA_LastChasePos = trHitPos
+			my.AA_DoingLastChasePos = false
+			my.AA_LastChasePos = trHitPos
 		end
 	end
 	trHitPos = tr.HitPos
@@ -184,14 +184,14 @@ function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 		finalPos = endPos
 		-- Make sure the trace actually went somewhere...
 		if tr.Fraction > 0 then
-			selfData.AA_LastChasePos = endPos
+			my.AA_LastChasePos = endPos
 		end
 	end
 	if destVec then
 		finalPos = finalPos + addPos
 	else
 		-- If the enemy is a bit above water, try to go for its GetPos, which is usually at its feet
-		if selfData.MovementType == VJ_MOVETYPE_AQUATIC and dest:WaterLevel() < 3 then
+		if my.MovementType == VJ_MOVETYPE_AQUATIC and dest:WaterLevel() < 3 then
 			finalPos = dest:GetPos()
 		end
 		finalPos = finalPos + dest:GetForward() * addPos.x + dest:GetRight() * addPos.y + dest:GetUp() * addPos.z
@@ -213,47 +213,47 @@ function ENT:AA_MoveTo(dest, playAnim, moveType, extra)
 	end*/
 	
 	local currentSpeed = self:GetVelocity():Length()
-	selfData.AA_CurrentMoveMaxSpeed = moveSpeed
-	if selfData.AA_MoveAccelerate > 0 then moveSpeed = Lerp(FrameTime() * selfData.AA_MoveAccelerate, currentSpeed, moveSpeed) end
+	my.AA_CurrentMoveMaxSpeed = moveSpeed
+	if my.AA_MoveAccelerate > 0 then moveSpeed = Lerp(FrameTime() * my.AA_MoveAccelerate, currentSpeed, moveSpeed) end
 	
 	-- Set the velocity
 	local velPos = finalPos - startPos //+ self:GetUp() * velUp + self:GetForward()
 		velPos:Normalize()
 		velPos:Mul(moveSpeed)
-	local velTime = math.sqrt((finalPos.x - startPos.x)^2 + (finalPos.y - startPos.y)^2) / math.max((currentSpeed + selfData.AA_CurrentMoveMaxSpeed) * 0.5, 1) -- Use 2D distance for timing
-	if selfData.AA_MoveDecelerate > 1 then
-		velTime = velTime + (1 / selfData.AA_MoveDecelerate)
+	local velTime = math.sqrt((finalPos.x - startPos.x)^2 + (finalPos.y - startPos.y)^2) / math.max((currentSpeed + my.AA_CurrentMoveMaxSpeed) * 0.5, 1) -- Use 2D distance for timing
+	if my.AA_MoveDecelerate > 1 then
+		velTime = velTime + (1 / my.AA_MoveDecelerate)
 	end
 	local velTimeCur = CurTime() + velTime
 	if velTimeCur == velTimeCur then -- Check for NaN
-		selfData.AA_CurrentMoveTime = velTimeCur
-		//selfData.NextIdleTime = velTimeCur
+		my.AA_CurrentMoveTime = velTimeCur
+		//my.NextIdleTime = velTimeCur
 	end
-	if extra.FaceDest != false and selfData.CanTurnWhileMoving then
+	if extra.FaceDest != false and my.CanTurnWhileMoving then
 		if extra.FaceDestTarget then
-			self:SetTurnTarget(extra.ChaseEnemy and "Enemy" or dest, velTime)
+			my.SetTurnTarget(self, extra.ChaseEnemy and "Enemy" or dest, velTime)
 		else
 			-- Offset the arrival position so it does NOT turn 180 degrees back from where it traveled from
-			local offsetFacing = finalPos + (finalPos - self:GetPos()):GetNormalized() * (selfData.AA_CurrentMoveMaxSpeed / 50)
+			local offsetFacing = finalPos + (finalPos - self:GetPos()):GetNormalized() * (my.AA_CurrentMoveMaxSpeed / 50)
 			offsetFacing.z = finalPos.z
-			self:SetTurnTarget(offsetFacing, velTime)
+			my.SetTurnTarget(self, offsetFacing, velTime)
 		end
-		//selfData.AA_CurrentTurnAng = extra.ChaseEnemy and false or self:GetTurnAngle(self:GetTurnAngle((velPos):Angle()))
+		//my.AA_CurrentTurnAng = extra.ChaseEnemy and false or self:GetTurnAngle(self:GetTurnAngle((velPos):Angle()))
 	end
-	selfData.AA_CurrentMoveType = extra.ChaseEnemy and 3 or 2
-	selfData.AA_CurrentMovePos = finalPos
-	selfData.AA_CurrentMovePosDir = finalPos - startPos
-	selfData.AA_CurrentMoveDist = -1
+	my.AA_CurrentMoveType = extra.ChaseEnemy and 3 or 2
+	my.AA_CurrentMovePos = finalPos
+	my.AA_CurrentMovePosDir = finalPos - startPos
+	my.AA_CurrentMoveDist = -1
 	self:SetLocalVelocity(velPos)
 	
 	-- Animations
 	if playAnim != false then
-		if selfData.AA_CurrentMoveAnimType != moveType then
-			selfData.AA_CurrentMoveAnim = false
-			selfData.AA_CurrentMoveAnimType = moveType
+		if my.AA_CurrentMoveAnimType != moveType then
+			my.AA_CurrentMoveAnim = false
+			my.AA_CurrentMoveAnimType = moveType
 		end
 	else
-		selfData.AA_CurrentMoveAnim = -1
+		my.AA_CurrentMoveAnim = -1
 	end
 end
 
@@ -266,23 +266,23 @@ end
 			- IgnoreGround = If true, it will not do any ground checks | DEFAULT: false
 -----------------------------------------------------------]]
 function ENT:AA_IdleWander(playAnim, moveType, extra)
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	moveType = moveType or "Calm" -- "Calm" | "Alert"
-	local moveSpeed = (moveType == "Calm" and selfData.Aerial_FlyingSpeed_Calm) or selfData.Aerial_FlyingSpeed_Alerted
+	local moveSpeed = (moveType == "Calm" and my.Aerial_FlyingSpeed_Calm) or my.Aerial_FlyingSpeed_Alerted
 	local moveDown = false -- Used by aquatic NPCs only, forces them to move down
-	if selfData.MovementType == VJ_MOVETYPE_AQUATIC then
+	if my.MovementType == VJ_MOVETYPE_AQUATIC then
 		-- If NOT Completely submerged
 		if self:WaterLevel() < 3 then
-			self:AA_StopMoving()
+			my.AA_StopMoving(self)
 			moveDown = true
 			if self:WaterLevel() == 0 then
 				return
 			end
 		end
-		moveSpeed = (moveType == "Calm" and selfData.Aquatic_SwimmingSpeed_Calm) or selfData.Aquatic_SwimmingSpeed_Alerted
+		moveSpeed = (moveType == "Calm" and my.Aquatic_SwimmingSpeed_Calm) or my.Aquatic_SwimmingSpeed_Alerted
 	end
 	
-	local debug = selfData.VJ_DEBUG
+	local debug = my.VJ_DEBUG
 	extra = extra or {}
 	
 	-- Movement Calculations
@@ -292,7 +292,7 @@ function ENT:AA_IdleWander(playAnim, moveType, extra)
 	if moveDown then
 		tr_endpos = myPos + self:GetUp() * -(myMaxs + math.random(100, 150))
 	else
-		local dist = myMaxs + math.random(selfData.AA_MinWanderDist, selfData.AA_MinWanderDist + 150)
+		local dist = myMaxs + math.random(my.AA_MinWanderDist, my.AA_MinWanderDist + 150)
 		tr_endpos = myPos + self:GetForward() * (math.random(1, 2) == 1 and -dist or dist) + self:GetRight() * (math.random(1, 2) == 1 and -dist or dist) + self:GetUp() * (math.random(1, 2) == 1 and -dist or dist)
 	end
 	local trFilter = {self, "phys_bone_follower"}
@@ -300,8 +300,8 @@ function ENT:AA_IdleWander(playAnim, moveType, extra)
 	local finalPos = tr.HitPos
 	//PrintTable(tr)
 	-- If we aren't being forced to move down, then make sure we limit how close we get to the ground!
-	if extra.IgnoreGround != true and !moveDown and selfData.MovementType == VJ_MOVETYPE_AERIAL then
-		local tr_check = util.TraceLine({start = finalPos, endpos = finalPos + Vector(0, 0, -selfData.AA_GroundLimit), filter = trFilter})
+	if extra.IgnoreGround != true and !moveDown and my.MovementType == VJ_MOVETYPE_AERIAL then
+		local tr_check = util.TraceLine({start = finalPos, endpos = finalPos + Vector(0, 0, -my.AA_GroundLimit), filter = trFilter})
 		if debug then
 			VJ.DEBUG_Print(self, "AA_IdleWander", "checking ground...")
 			debugoverlay.Box(finalPos, Vector(-2, -2, -2), Vector(2, 2, 2), 5, VJ.COLOR_WHITE)
@@ -310,7 +310,7 @@ function ENT:AA_IdleWander(playAnim, moveType, extra)
 		-- If it hit the world, then we are too close to the ground, replace "tr" with a new position!
 		if tr_check.HitWorld then
 			if debug then VJ.DEBUG_Print(self, "AA_IdleWander", "Ground Hit!", tr_check.HitPos:Distance(finalPos)) end
-			tr_endpos.z = myPos.z + selfData.AA_GroundLimit
+			tr_endpos.z = myPos.z + my.AA_GroundLimit
 			tr = util.TraceLine({start = myPos, endpos = tr_endpos, filter = trFilter})
 			finalPos = tr.HitPos
 		end
@@ -323,41 +323,41 @@ function ENT:AA_IdleWander(playAnim, moveType, extra)
 	end
 	
 	local currentSpeed = self:GetVelocity():Length()
-	selfData.AA_CurrentMoveMaxSpeed = moveSpeed
-	if selfData.AA_MoveAccelerate > 0 then moveSpeed = Lerp(FrameTime() * selfData.AA_MoveAccelerate, currentSpeed, moveSpeed) end
+	my.AA_CurrentMoveMaxSpeed = moveSpeed
+	if my.AA_MoveAccelerate > 0 then moveSpeed = Lerp(FrameTime() * my.AA_MoveAccelerate, currentSpeed, moveSpeed) end
 	
 	-- Set the velocity
 	local velPos = finalPos - myPos
 		velPos:Normalize()
 		velPos:Mul(moveSpeed)
-	local velTime = math.sqrt((finalPos.x - myPos.x)^2 + (finalPos.y - myPos.y)^2) / math.max((currentSpeed + selfData.AA_CurrentMoveMaxSpeed) * 0.5, 1)
-	if selfData.AA_MoveDecelerate > 1 then
-		velTime = velTime + (1 / selfData.AA_MoveDecelerate)
+	local velTime = math.sqrt((finalPos.x - myPos.x)^2 + (finalPos.y - myPos.y)^2) / math.max((currentSpeed + my.AA_CurrentMoveMaxSpeed) * 0.5, 1)
+	if my.AA_MoveDecelerate > 1 then
+		velTime = velTime + (1 / my.AA_MoveDecelerate)
 	end
 	local velTimeCur = CurTime() + velTime
 	if velTimeCur == velTimeCur then -- Check for NaN
-		selfData.AA_CurrentMoveTime = velTimeCur
-		//selfData.NextIdleTime = velTimeCur
+		my.AA_CurrentMoveTime = velTimeCur
+		//my.NextIdleTime = velTimeCur
 	end
-	if extra.FaceDest != false and selfData.CanTurnWhileMoving then
-		self:SetTurnTarget(finalPos, velTime)
-		//selfData.AA_CurrentTurnAng = self:GetTurnAngle((finalPos - tr.StartPos):Angle())
+	if extra.FaceDest != false and my.CanTurnWhileMoving then
+		my.SetTurnTarget(self, finalPos, velTime)
+		//my.AA_CurrentTurnAng = self:GetTurnAngle((finalPos - tr.StartPos):Angle())
 		//self:SetLocalAngularVelocity(self:GetTurnAngle((finalPos-tr.StartPos):Angle()))
 	end
-	selfData.AA_CurrentMoveType = 1
-	selfData.AA_CurrentMovePos = finalPos
-	selfData.AA_CurrentMovePosDir = finalPos - myPos
-	selfData.AA_CurrentMoveDist = -1
+	my.AA_CurrentMoveType = 1
+	my.AA_CurrentMovePos = finalPos
+	my.AA_CurrentMovePosDir = finalPos - myPos
+	my.AA_CurrentMoveDist = -1
 	self:SetLocalVelocity(velPos)
 	
 	-- Animations
 	if playAnim != false then
-		if selfData.AA_CurrentMoveAnimType != moveType then
-			selfData.AA_CurrentMoveAnim = false
-			selfData.AA_CurrentMoveAnimType = moveType
+		if my.AA_CurrentMoveAnimType != moveType then
+			my.AA_CurrentMoveAnim = false
+			my.AA_CurrentMoveAnimType = moveType
 		end
 	else
-		selfData.AA_CurrentMoveAnim = -1
+		my.AA_CurrentMoveAnim = -1
 	end
 end
 
@@ -367,10 +367,11 @@ end
 		- moveType = Type of movement animation it should do | DEFAULT: "Alert"
 -----------------------------------------------------------]]
 function ENT:AA_ChaseEnemy(playAnim, moveType)
-	if self.Dead or (self.NextChaseTime > CurTime()) then return false end
+	local my = fGetTable(self)
+	if my.Dead or (my.NextChaseTime > CurTime()) then return false end
 	local ene = self:GetEnemy()
 	if !IsValid(ene) then return false end
-	self:AA_MoveTo(ene, playAnim != false, moveType or "Alert", {FaceDestTarget = true, ChaseEnemy = true})
+	my.AA_MoveTo(self, ene, playAnim != false, moveType or "Alert", {FaceDestTarget = true, ChaseEnemy = true})
 end
 
 --[[---------------------------------------------------------
@@ -382,20 +383,20 @@ local badACTs = {[ACT_WALK] = true, [ACT_WALK_AIM] = true, [ACT_RUN] = true, [AC
 function ENT:AA_MoveAnimation()
 	-- NOTE: Unique condition used for directional flying animations in TranslateActivity:
 		--  if "AA_CurrentMoveAnim" is current sequence AND current activity is not a sequence AND translated activity does not equal current sequence's activity
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	local curSeq = self:GetSequence()
 	local curACT = self:GetActivity()
 	local curTime = CurTime()
-	if ((curTime > selfData.AA_NextMoveAnimTime) or (curSeq != selfData.AA_CurrentMoveAnim or (curACT != ACT_DO_NOT_DISTURB and self:GetSequenceActivity(curSeq) != self:TranslateActivity(curACT)))) and !self:IsBusy("Activities") then
+	if ((curTime > my.AA_NextMoveAnimTime) or (curSeq != my.AA_CurrentMoveAnim or (curACT != ACT_DO_NOT_DISTURB and self:GetSequenceActivity(curSeq) != self:TranslateActivity(curACT)))) and !my.IsBusy(self, "Activities") then
 		local chosenAnim = false
-		if selfData.AA_CurrentMoveAnimType == "Calm" then
-			chosenAnim = (selfData.MovementType == VJ_MOVETYPE_AQUATIC and selfData.Aquatic_AnimTbl_Calm) or selfData.Aerial_AnimTbl_Calm
-		elseif selfData.AA_CurrentMoveAnimType == "Alert" then
-			chosenAnim = (selfData.MovementType == VJ_MOVETYPE_AQUATIC and selfData.Aquatic_AnimTbl_Alerted) or selfData.Aerial_AnimTbl_Alerted
+		if my.AA_CurrentMoveAnimType == "Calm" then
+			chosenAnim = (my.MovementType == VJ_MOVETYPE_AQUATIC and my.Aquatic_AnimTbl_Calm) or my.Aerial_AnimTbl_Calm
+		elseif my.AA_CurrentMoveAnimType == "Alert" then
+			chosenAnim = (my.MovementType == VJ_MOVETYPE_AQUATIC and my.Aquatic_AnimTbl_Alerted) or my.Aerial_AnimTbl_Alerted
 		end
 		chosenAnim = VJ.PICK(chosenAnim)
-		local _, animDur = self:PlayAnim(chosenAnim, false, 0, false, 0, {AlwaysUseSequence = badACTs[chosenAnim] or false})
-		selfData.AA_CurrentMoveAnim = self:GetActivity() == ACT_DO_NOT_DISTURB and self:GetSequence() or self:GetIdealSequence() -- In case we played a non-sequence
-		selfData.AA_NextMoveAnimTime = curTime + animDur -- animDur will always be accurate
+		local _, animDur = my.PlayAnim(self, chosenAnim, false, 0, false, 0, {AlwaysUseSequence = badACTs[chosenAnim] or false})
+		my.AA_CurrentMoveAnim = self:GetActivity() == ACT_DO_NOT_DISTURB and self:GetSequence() or self:GetIdealSequence() -- In case we played a non-sequence
+		my.AA_NextMoveAnimTime = curTime + animDur -- animDur will always be accurate
 	end
 end

@@ -219,25 +219,25 @@ function ENT:Tank_RunOver(ent)
 end
 
 function ENT:OnThink()
-	local selfData = fGetTable(self)
-	if selfData.Tank_OnThink(self) != true and vj_npc_reduce_vfx:GetInt() == 0 then
+	local my = fGetTable(self)
+	if my.Tank_OnThink(self) != true and vj_npc_reduce_vfx:GetInt() == 0 then
 		local curTime = CurTime()
-		if curTime > selfData.Tank_NextIdleParticles then
-			local fUpdateIdleParticle = selfData.Tank_UpdateIdleParticles; if fUpdateIdleParticle then fUpdateIdleParticle(self) end
-			selfData.Tank_NextIdleParticles = curTime + 0.1
+		if curTime > my.Tank_NextIdleParticles then
+			local fUpdateIdleParticle = my.Tank_UpdateIdleParticles; if fUpdateIdleParticle then fUpdateIdleParticle(self) end
+			my.Tank_NextIdleParticles = curTime + 0.1
 		end
 	
-		if curTime > selfData.Tank_NextLowHealthSpark and self:Health() < (self:GetMaxHealth() * 0.30) then
+		if curTime > my.Tank_NextLowHealthSpark and self:Health() < (self:GetMaxHealth() * 0.30) then
 			local spark = ents.Create("env_spark")
-			selfData.Spark1 = spark
+			my.Spark1 = spark
 			spark:SetKeyValue("Magnitude", "5")
 			spark:SetKeyValue("TrailLength", "2")
-			selfData.GetNearDeathSparkPositions(self)
+			my.GetNearDeathSparkPositions(self)
 			spark:Spawn()
 			spark:Activate()
 			spark:Fire("SparkOnce")
 			spark:Fire("kill", nil, 0.1)
-			selfData.Tank_NextLowHealthSpark = curTime + math.random(4, 6)
+			my.Tank_NextLowHealthSpark = curTime + math.random(4, 6)
 		end
 	end
 end
@@ -245,15 +245,15 @@ end
 local FACE_NONE = VJ.FACE_NONE
 --
 function ENT:OnThinkActive()
-	local selfData = fGetTable(self)
-	if selfData.Dead then return end
-	selfData.TurnData.Type = FACE_NONE -- This effectively makes it never face anything through Lua
-	local fOnThinkActive = selfData.Tank_OnThinkActive; if fOnThinkActive then fOnThinkActive(self) end
+	local my = fGetTable(self)
+	if my.Dead then return end
+	my.TurnData.Type = FACE_NONE -- This effectively makes it never face anything through Lua
+	local fOnThinkActive = my.Tank_OnThinkActive; if fOnThinkActive then fOnThinkActive(self) end
 	self:SelectSchedule()
 
-	local hasDebug = selfData.VJ_DEBUG
+	local hasDebug = my.VJ_DEBUG
 	local hasMoved = false
-	if selfData.Tank_Status == 0 or hasDebug then
+	if my.Tank_Status == 0 or hasDebug then
 		local myPos = self:GetPos()
 		local tr = util.TraceLine({start = myPos + self:GetUp() * 20, endpos = myPos + self:GetUp() * -50, filter = self})
 		if hasDebug then
@@ -261,38 +261,38 @@ function ENT:OnThinkActive()
 			debugoverlay.Cross(myPos + self:GetUp() * -50, 4, 2, VJ.COLOR_YELLOW, true)
 			debugoverlay.Cross(tr.HitPos, 4, 2, VJ.COLOR_RED, true)
 			debugoverlay.Line(tr.StartPos, tr.HitPos, 2, nil, true)
-			VJ.DEBUG_Print(self, false, "Tank Status = ", selfData.Tank_Status, " | Trace HitNormal = ", tr.HitNormal)
+			VJ.DEBUG_Print(self, false, "Tank Status = ", my.Tank_Status, " | Trace HitNormal = ", tr.HitNormal)
 		end
 		if tr.Hit then
 			local phys = self:GetPhysicsObject()
 			if IsValid(phys) and #phys:GetFrictionSnapshot() > 0 then
-				local eneData = selfData.EnemyData
+				local eneData = my.EnemyData
 				local ene = eneData.Target
 				if IsValid(ene) then
-					local plyControlled = selfData.VJ_Controlled
+					local plyControlled = my.VJ_Controlled
 					local enePos = ene:GetPos()
 					local angEne = (enePos - myPos):Angle()
-					local angYaw = (angEne.y - (self:GetAngles().y + selfData.Tank_AngleOffset) + 180) % 360 - 180 -- left(+) / right(-)
+					local angYaw = (angEne.y - (self:GetAngles().y + my.Tank_AngleOffset) + 180) % 360 - 180 -- left(+) / right(-)
 					local angPitch = (angEne.p + 180) % 360 - 180 -- up(-) / down(+)
-					local enemyIsHighUp = plyControlled or angPitch < -selfData.Tank_PitchLimit
+					local enemyIsHighUp = plyControlled or angPitch < -my.Tank_PitchLimit
 					-- If the enemy is very high up, then move away from it to help the gunner fire!
 					-- OR
 					-- If the enemy's height isn't very high AND the enemy is (within run over distance OR far away), then move towards the enemy!
-					if enemyIsHighUp or (angPitch > -selfData.Tank_PitchLimit and ((eneData.Distance < selfData.Tank_RanOverDistance) or (eneData.Distance > selfData.Tank_DriveTowardsDistance))) then
+					if enemyIsHighUp or (angPitch > -my.Tank_PitchLimit and ((eneData.Distance < my.Tank_RanOverDistance) or (eneData.Distance > my.Tank_DriveTowardsDistance))) then
 						-- Turning
 						local turnYaw;
 						if plyControlled then
-							local ply = selfData.VJ_Controller:GetPlayer()
+							local ply = my.VJ_Controller:GetPlayer()
 							local reverse = ply:KeyDown(IN_BACK) and -1 or 1 -- If we are reversing, then turn the opposite way to make it easier for the player to control
 							if ply:KeyDown(IN_MOVERIGHT) then
-								turnYaw = -selfData.Tank_TurningSpeed * reverse
+								turnYaw = -my.Tank_TurningSpeed * reverse
 							elseif ply:KeyDown(IN_MOVELEFT) then
-								turnYaw = selfData.Tank_TurningSpeed * reverse
+								turnYaw = my.Tank_TurningSpeed * reverse
 							end
-						elseif angYaw > selfData.Tank_YawLimit then
-							turnYaw = selfData.Tank_TurningSpeed
-						elseif angYaw < -selfData.Tank_YawLimit then
-							turnYaw = -selfData.Tank_TurningSpeed
+						elseif angYaw > my.Tank_YawLimit then
+							turnYaw = my.Tank_TurningSpeed
+						elseif angYaw < -my.Tank_YawLimit then
+							turnYaw = -my.Tank_TurningSpeed
 						end
 						if turnYaw then
 							local ang = self:GetLocalAngles()
@@ -302,10 +302,10 @@ function ENT:OnThinkActive()
 						end
 						
 						-- Movement : Have a little grace zone so it doesn't constantly switch between forward and backwards driving
-						if enemyIsHighUp or angPitch > (-selfData.Tank_PitchLimit + 1) then
-							local driveSpeed = selfData.Tank_DrivingSpeed
+						if enemyIsHighUp or angPitch > (-my.Tank_PitchLimit + 1) then
+							local driveSpeed = my.Tank_DrivingSpeed
 							local moveVel = self:GetForward()
-							moveVel:Rotate(Angle(0, selfData.Tank_AngleOffset, 0))
+							moveVel:Rotate(Angle(0, my.Tank_AngleOffset, 0))
 							
 							-- Increase speed based on how steep the slope is
 							local slopeFactor = tr.HitNormal.z
@@ -315,11 +315,11 @@ function ENT:OnThinkActive()
 							
 							if plyControlled then
 								-- Increase speed if the player is holding the sprint key
-								if selfData.VJ_Controller:GetPlayer():KeyDown(IN_SPEED) then
+								if my.VJ_Controller:GetPlayer():KeyDown(IN_SPEED) then
 									driveSpeed = driveSpeed * 1.8
 								end
 								-- Reverse if player is holding the back key
-								if selfData.VJ_Controller:GetPlayer():KeyDown(IN_BACK) then
+								if my.VJ_Controller:GetPlayer():KeyDown(IN_BACK) then
 									driveSpeed = -driveSpeed
 								end
 							else
@@ -340,15 +340,15 @@ function ENT:OnThinkActive()
 				
 				if hasMoved or phys:GetVelocity():Length() > 10 then
 					hasMoved = true
-					selfData.Tank_IsMoving = true
-					selfData.Tank_PlaySoundSystem(self, "Movement")
-					local fUpdateMoveParticles = selfData.Tank_UpdateMoveParticles; if fUpdateMoveParticles then fUpdateMoveParticles(self) end
+					my.Tank_IsMoving = true
+					my.Tank_PlaySoundSystem(self, "Movement")
+					local fUpdateMoveParticles = my.Tank_UpdateMoveParticles; if fUpdateMoveParticles then fUpdateMoveParticles(self) end
 					local curTime = CurTime()
-					if vj_npc_melee:GetInt() != 0 and selfData.Tank_NextRunOver < curTime then
+					if vj_npc_melee:GetInt() != 0 and my.Tank_NextRunOver < curTime then
 						for _, v in ipairs(ents.FindInSphere(myPos, 100)) do
-							selfData.Tank_RunOver(self, v)
+							my.Tank_RunOver(self, v)
 						end
-						selfData.Tank_NextRunOver = curTime + 0.2
+						my.Tank_NextRunOver = curTime + 0.2
 					end
 				end
 			end
@@ -356,37 +356,37 @@ function ENT:OnThinkActive()
 	end
 
 	if !hasMoved then -- Not moving
-		VJ.STOPSOUND(selfData.CurrentTankMovingSound)
-		VJ.STOPSOUND(selfData.CurrentTankTrackSound)
-		selfData.Tank_IsMoving = false
+		VJ.STOPSOUND(my.CurrentTankMovingSound)
+		VJ.STOPSOUND(my.CurrentTankTrackSound)
+		my.Tank_IsMoving = false
 	end
 end
 
 function ENT:SelectSchedule()
-	local selfData = fGetTable(self)
-	if selfData.Dead then return end
+	local my = fGetTable(self)
+	if my.Dead then return end
 
 	local eneValid = IsValid(self:GetEnemy())
-	selfData.PlayIdleSound(self, eneValid)
-	selfData.MaintainIdleBehavior(self)
+	my.PlayIdleSound(self, eneValid)
+	my.MaintainIdleBehavior(self)
 	
 	if eneValid then
-		if selfData.VJ_Controlled then
-			if selfData.VJ_Controller:GetPlayer():KeyDown(IN_FORWARD) or selfData.VJ_Controller:GetPlayer():KeyDown(IN_BACK) then
-				selfData.Tank_Status = 0
+		if my.VJ_Controlled then
+			if my.VJ_Controller:GetPlayer():KeyDown(IN_FORWARD) or my.VJ_Controller:GetPlayer():KeyDown(IN_BACK) then
+				my.Tank_Status = 0
 			else
-				selfData.Tank_Status = 1
+				my.Tank_Status = 1
 			end
 		else
-			local eneDist = selfData.EnemyData.Distance
-			if (eneDist < selfData.Tank_DriveTowardsDistance and eneDist > selfData.Tank_DriveAwayDistance) or selfData.IsGuard then -- If between this two numbers, stay still
-				selfData.Tank_Status = 1
+			local eneDist = my.EnemyData.Distance
+			if (eneDist < my.Tank_DriveTowardsDistance and eneDist > my.Tank_DriveAwayDistance) or my.IsGuard then -- If between this two numbers, stay still
+				my.Tank_Status = 1
 			else
-				selfData.Tank_Status = 0
+				my.Tank_Status = 0
 			end
 		end
 	else
-		selfData.Tank_Status = 1
+		my.Tank_Status = 1
 	end
 end
 
@@ -474,27 +474,27 @@ function ENT:CustomOnRemove()
 end
 
 function ENT:Tank_PlaySoundSystem(sdSet)
-	local selfData = fGetTable(self)
-	if !selfData.HasSounds or !sdSet then return end
+	local my = fGetTable(self)
+	if !my.HasSounds or !sdSet then return end
 	if sdSet == "Movement" then
-		if selfData.HasMoveSound then
+		if my.HasMoveSound then
 			-- Movement sound
-			local curMoveSD = selfData.CurrentTankMovingSound
+			local curMoveSD = my.CurrentTankMovingSound
 			if !curMoveSD or (curMoveSD and !curMoveSD:IsPlaying()) then
 				VJ.STOPSOUND(curMoveSD)
-				selfData.CurrentTankMovingSound = VJ.CreateSound(self, VJ.PICK(selfData.Tank_SoundTbl_DrivingEngine), 80, 100)
+				my.CurrentTankMovingSound = VJ.CreateSound(self, VJ.PICK(my.Tank_SoundTbl_DrivingEngine), 80, 100)
 			end
 			-- Track sound
-			local curTrackSD = selfData.CurrentTankTrackSound
+			local curTrackSD = my.CurrentTankTrackSound
 			if !curTrackSD or (curTrackSD and !curTrackSD:IsPlaying()) then
 				VJ.STOPSOUND(curTrackSD)
-				selfData.CurrentTankTrackSound = VJ.CreateSound(self, VJ.PICK(selfData.Tank_SoundTbl_Track), 70, 100)
+				my.CurrentTankTrackSound = VJ.CreateSound(self, VJ.PICK(my.Tank_SoundTbl_Track), 70, 100)
 			end
 		end
 	elseif sdSet == "RunOver" then
-		if selfData.HasRunOverSound and CurTime() > selfData.Tank_NextRunOverSound then
-			self:EmitSound(VJ.PICK(selfData.Tank_SoundTbl_RunOver), 80, math.random(80, 100))
-			selfData.Tank_NextRunOverSound = CurTime() + 0.2
+		if my.HasRunOverSound and CurTime() > my.Tank_NextRunOverSound then
+			self:EmitSound(VJ.PICK(my.Tank_SoundTbl_RunOver), 80, math.random(80, 100))
+			my.Tank_NextRunOverSound = CurTime() + 0.2
 		end
 	end
 end

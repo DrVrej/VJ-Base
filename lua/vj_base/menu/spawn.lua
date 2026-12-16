@@ -249,9 +249,10 @@ if CLIENT then
 		-- Sort the items by name, and group by category
 		local groupedWeps = {}
 		for _, v in pairs( list.Get( "VJBASE_SPAWNABLE_NPC_WEAPON" ) ) do
-			local cat = (v.category or ""):lower()
+			if ( !v.class ) then continue end
+			local cat = ( v.category or "" ):lower()
 			groupedWeps[ cat ] = groupedWeps[ cat ] or {}
-			groupedWeps[ cat ][ v.class ] = { title = language.GetPhrase( v.title ), icon = CustomIcons[ v.category or "" ] or "icon16/gun.png" }
+			groupedWeps[ cat ][ v.class ] = { title = language.GetPhrase( v.title or v.class ), icon = CustomIcons[ v.category or "" ] or "icon16/gun.png" }
 		end
 
 		for _, items in SortedPairs( groupedWeps ) do
@@ -281,8 +282,8 @@ local function InternalSpawnNPC( NPCData, ply, Position, Normal, Class, Equipmen
 	-- We don't want them spawning any entity they like!
 	if ( !NPCData ) then return NULL end
 
-	local isAdmin = ( IsValid( ply ) and ply:IsAdmin() ) or game.SinglePlayer()
-	if ( NPCData.AdminOnly and !isAdmin ) then return NULL end
+	local isAdmin = ( IsValid( ply ) && ply:IsAdmin() ) or game.SinglePlayer()
+	if ( NPCData.AdminOnly && !isAdmin ) then return NULL end
 
 	local bDropToFloor = false
 	local wasSpawnedOnCeiling = false
@@ -296,13 +297,13 @@ local function InternalSpawnNPC( NPCData, ply, Position, Normal, Class, Equipmen
 		local isOnFloor		= Vector( 0, 0,  1 ):Dot( Normal ) >= 0.95
 
 		-- Not on ceiling, and we can't be on floor
-		if ( !isOnCeiling and !NPCData.OnFloor ) then return NULL end
+		if ( !isOnCeiling && !NPCData.OnFloor ) then return NULL end
 
 		-- Not on floor, and we can't be on ceiling
-		if ( !isOnFloor and !NPCData.OnCeiling ) then return NULL end
+		if ( !isOnFloor && !NPCData.OnCeiling ) then return NULL end
 
 		-- We can be on either, and we are on neither
-		if ( !isOnFloor and !isOnCeiling ) then return NULL end
+		if ( !isOnFloor && !isOnCeiling ) then return NULL end
 
 		wasSpawnedOnCeiling = isOnCeiling
 		wasSpawnedOnFloor = isOnFloor
@@ -414,14 +415,20 @@ local function InternalSpawnNPC( NPCData, ply, Position, Normal, Class, Equipmen
 		if ( v == Equipment ) then valid = true break end
 	end
 
-	if ( Equipment and Equipment != "none" and valid ) then
+	-- Check if this player is allowed to spawn this weapon normally
+	if ( valid && Equipment && Equipment != "none" && !isAdmin ) then
+		local swep = list.GetEntry( "Weapon", Equipment )
+		if ( swep && swep.AdminOnly ) then valid = false end
+	end
+
+	if ( Equipment && Equipment != "none" && valid ) then
 		NPC:SetKeyValue( "additionalequipment", Equipment )
 		NPC.Equipment = Equipment
 	end
 
-	if ( wasSpawnedOnCeiling and isfunction( NPCData.OnCeiling ) ) then
+	if ( wasSpawnedOnCeiling && isfunction( NPCData.OnCeiling ) ) then
 		NPCData.OnCeiling( NPC )
-	elseif ( wasSpawnedOnFloor and isfunction( NPCData.OnFloor ) ) then
+	elseif ( wasSpawnedOnFloor && isfunction( NPCData.OnFloor ) ) then
 		NPCData.OnFloor( NPC )
 	end
 
@@ -442,7 +449,7 @@ local function InternalSpawnNPC( NPCData, ply, Position, Normal, Class, Equipmen
 	-- For those NPCs that set their model/skin in Spawn function
 	-- We have to keep the call above for NPCs that want a model set by Spawn() time
 	-- BAD: They may adversly affect entity collision bounds
-	if ( NPCModel and NPC:GetModel():lower() != NPCModel:lower() ) then
+	if ( NPCModel && NPC:GetModel():lower() != NPCModel:lower() ) then
 		NPC:SetModel( NPCModel )
 	end
 	if ( NPCData.Skin ) then
@@ -474,12 +481,12 @@ VJ.CreateDupe_NPC = function( ply, class, equipment, spawnflags, data )
 	-- Match the behavior of Spawn_NPC above - class should be the one in the list, NOT the entity class!
 	if ( data.NPCName ) then class = data.NPCName end
 
-	if ( IsValid( ply ) and !gamemode.Call( "PlayerSpawnNPC", ply, class, equipment ) ) then return NULL end
+	if ( IsValid( ply ) && !gamemode.Call( "PlayerSpawnNPC", ply, class, equipment ) ) then return NULL end
 
 	local NPCData = list.GetEntry( "NPC", class )
 
 	local normal = Vector( 0, 0, 1 )
-	if ( NPCData and NPCData.OnCeiling and ( NPCData.OnFloor and data._wasSpawnedOnCeiling or !NPCData.OnFloor ) ) then
+	if ( NPCData && NPCData.OnCeiling && ( NPCData.OnFloor && data._wasSpawnedOnCeiling or !NPCData.OnFloor ) ) then
 		normal = Vector( 0, 0, -1 )
 	end
 
@@ -490,7 +497,7 @@ VJ.CreateDupe_NPC = function( ply, class, equipment, spawnflags, data )
 
 		duplicator.DoGeneric( ent, data )
 
-		if ( NPCData and !NPCData.OnCeiling and !NPCData.NoDrop ) then
+		if ( NPCData && !NPCData.OnCeiling && !NPCData.NoDrop ) then
 			ent:SetPos( pos )
 		end
 

@@ -185,12 +185,12 @@ function ENT:Initialize()
 end
 
 function ENT:Think()
-	local selfData = fGetTable(self)
-	if selfData.Dead then VJ.STOPSOUND(selfData.CurrentIdleSound) return end
+	local my = fGetTable(self)
+	if my.Dead then VJ.STOPSOUND(my.CurrentIdleSound) return end
 	//self:SetAngles(self:GetVelocity():Angle())
 	self:NextThink(CurTime())
-	local fOnThink = selfData.OnThink; if fOnThink then fOnThink(self) end
-	self:PlaySound("Idle")
+	local fOnThink = my.OnThink; if fOnThink then fOnThink(self) end
+	my.PlaySound(self, "Idle")
 	return true
 end
 
@@ -205,18 +205,18 @@ function ENT:DealDamage(data, phys)
 	local hitEnts = false -- Entities that have been damaged (direct or radius)
 	local dmgPos = (data and data.HitPos) or self:GetPos()
 	if IsValid(dataEnt) and ((dataEnt.IsVJBaseBullseye and dataEnt.VJ_Controlled) or dataEnt.VJ_Controlling) then return end -- Don't damage bulleyes used by the NPC controller OR entities that are controlling others (Usually players)
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	
-	if selfData.DoesRadiusDamage then
+	if my.DoesRadiusDamage then
 		local attackEnt = ownerValid and owner or self -- The entity that will be set as the attacker
 		-- If the projectile is picked up (ex: grenade picked up by a human NPC), then the damage position is the parent's position
-		if selfData.VJ_ST_Grabbed then
+		if my.VJ_ST_Grabbed then
 			local parent = self:GetParent()
 			if IsValid(parent) and parent:IsNPC() then
 				dmgPos = parent:GetPos()
 			end
 		end
-		hitEnts = VJ.ApplyRadiusDamage(attackEnt, self, dmgPos, selfData.RadiusDamageRadius, selfData.RadiusDamage, selfData.RadiusDamageType, ownerValid and !owner:IsPlayer(), selfData.RadiusDamageUseRealisticRadius, {DisableVisibilityCheck=selfData.RadiusDamageDisableVisibilityCheck, Force=selfData.RadiusDamageForce, UpForce=selfData.RadiusDamageForce_Up, DamageAttacker=owner:IsPlayer()})
+		hitEnts = VJ.ApplyRadiusDamage(attackEnt, self, dmgPos, my.RadiusDamageRadius, my.RadiusDamage, my.RadiusDamageType, ownerValid and !owner:IsPlayer(), my.RadiusDamageUseRealisticRadius, {DisableVisibilityCheck=my.RadiusDamageDisableVisibilityCheck, Force=my.RadiusDamageForce, UpForce=my.RadiusDamageForce_Up, DamageAttacker=owner:IsPlayer()})
 	end
 	
 	-- Accepts one of the 4 cases:
@@ -224,7 +224,7 @@ function ENT:DealDamage(data, phys)
 		-- Entity is not NPC/player
 		-- Entity is NPC and not same class and (owner is a player OR not an ally NPC -- Players can still damage NPCs while NPCs can't damage other friendly NPCs)
 		-- Entity is player and alive and (owner is player OR (ignore players is off and no target is off) -- Players can still damage each other while NPCs can't when ignore players is on)
-		if selfData.DoesDirectDamage and IsValid(dataEnt) and (!ownerValid or (!dataEnt:IsNPC() and !dataEnt:IsPlayer()) or (dataEnt:IsNPC() and dataEnt:GetClass() != owner:GetClass() and (owner:IsPlayer() or (owner:IsNPC() and owner:Disposition(dataEnt) != D_LI))) or (dataEnt:IsPlayer() and dataEnt:Alive() and (owner:IsPlayer() or (!VJ_CVAR_IGNOREPLAYERS and !dataEnt:IsFlagSet(FL_NOTARGET))))) then
+		if my.DoesDirectDamage and IsValid(dataEnt) and (!ownerValid or (!dataEnt:IsNPC() and !dataEnt:IsPlayer()) or (dataEnt:IsNPC() and dataEnt:GetClass() != owner:GetClass() and (owner:IsPlayer() or (owner:IsNPC() and owner:Disposition(dataEnt) != D_LI))) or (dataEnt:IsPlayer() and dataEnt:Alive() and (owner:IsPlayer() or (!VJ_CVAR_IGNOREPLAYERS and !dataEnt:IsFlagSet(FL_NOTARGET))))) then
 		local attacker = ownerValid and owner or self
 		if hitEnts then
 			hitEnts[#hitEnts + 1] = dataEnt
@@ -232,8 +232,8 @@ function ENT:DealDamage(data, phys)
 			hitEnts = {dataEnt}
 		end
 		local dmgInfo = DamageInfo()
-		dmgInfo:SetDamage(selfData.DirectDamage)
-		dmgInfo:SetDamageType(selfData.DirectDamageType)
+		dmgInfo:SetDamage(my.DirectDamage)
+		dmgInfo:SetDamageType(my.DirectDamageType)
 		dmgInfo:SetAttacker(attacker)
 		dmgInfo:SetInflictor(self)
 		dmgInfo:SetDamagePosition(dmgPos)
@@ -241,7 +241,7 @@ function ENT:DealDamage(data, phys)
 		dataEnt:TakeDamageInfo(dmgInfo)
 	end
 	
-	self:OnDealDamage(data, phys, hitEnts)
+	my.OnDealDamage(self, data, phys, hitEnts)
 end
 
 function ENT:StartTouch(ent)
@@ -301,27 +301,27 @@ function ENT:StartTouch(ent)
 end
 
 function ENT:PhysicsCollide(data, phys)
-	local selfData = fGetTable(self)
-	if selfData.Dead then return end
+	local my = fGetTable(self)
+	if my.Dead then return end
 	
-	if !self:OnCollision(data, phys) then
-		local colBehavior = selfData.CollisionBehavior
+	if !my.OnCollision(self, data, phys) then
+		local colBehavior = my.CollisionBehavior
 		if !colBehavior then return end
 		if colBehavior == PROJ_COLLISION_REMOVE then
-			selfData.Dead = true
-			self:DealDamage(data, phys)
-			self:PlaySound("OnCollide")
-			local decals = PICK(selfData.CollisionDecal)
+			my.Dead = true
+			my.DealDamage(self, data, phys)
+			my.PlaySound(self, "OnCollide")
+			local decals = PICK(my.CollisionDecal)
 			if decals then
 				util.Decal(decals, data.HitPos + data.HitNormal * -15, data.HitPos - data.HitNormal * -2)
 			end
-			if selfData.ShakeWorldOnDeath then util.ScreenShake(data.HitPos, selfData.ShakeWorldOnDeathAmplitude or 16, selfData.ShakeWorldOnDeathFrequency or 200, selfData.ShakeWorldOnDeathDuration or 1, selfData.ShakeWorldOnDeathRadius or 3000) end -- !!!!!!!!!!!!!! DO NOT USE !!!!!!!!!!!!!! [Backwards Compatibility!]
-			self:Destroy(data, phys) -- Remove the entity
+			if my.ShakeWorldOnDeath then util.ScreenShake(data.HitPos, my.ShakeWorldOnDeathAmplitude or 16, my.ShakeWorldOnDeathFrequency or 200, my.ShakeWorldOnDeathDuration or 1, my.ShakeWorldOnDeathRadius or 3000) end -- !!!!!!!!!!!!!! DO NOT USE !!!!!!!!!!!!!! [Backwards Compatibility!]
+			my.Destroy(self, data, phys) -- Remove the entity
 		elseif colBehavior == PROJ_COLLISION_PERSIST then
-			if CurTime() < selfData.NextPersistCollisionT then return end
-			self:DealDamage(data, phys)
-			self:PlaySound("OnCollide")
-			local decals = PICK(selfData.CollisionDecal)
+			if CurTime() < my.NextPersistCollisionT then return end
+			my.DealDamage(self, data, phys)
+			my.PlaySound(self, "OnCollide")
+			local decals = PICK(my.CollisionDecal)
 			if decals then
 				util.Decal(decals, data.HitPos + data.HitNormal * -15, data.HitPos - data.HitNormal * -2)
 			end
@@ -331,7 +331,7 @@ function ENT:PhysicsCollide(data, phys)
 					self:OnCollisionPersist(data, phys)
 				end
 			end)
-			selfData.NextPersistCollisionT = CurTime() + 1 -- Add a delay so we don't spam it!
+			my.NextPersistCollisionT = CurTime() + 1 -- Add a delay so we don't spam it!
 		end
 	end
 end
@@ -376,27 +376,27 @@ end
 
 function ENT:PlaySound(sdSet)
 	if !sdSet then return end
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	if sdSet == "Startup" then
-		if selfData.HasStartupSounds and math.random(1, selfData.StartupSoundChance) == 1 then
-			VJ.EmitSound(self, selfData.SoundTbl_Startup, selfData.StartupSoundLevel, math.random(selfData.StartupSoundPitch.a, selfData.StartupSoundPitch.b))
+		if my.HasStartupSounds and math.random(1, my.StartupSoundChance) == 1 then
+			VJ.EmitSound(self, my.SoundTbl_Startup, my.StartupSoundLevel, math.random(my.StartupSoundPitch.a, my.StartupSoundPitch.b))
 		end
 	elseif sdSet == "Idle" then
-		local curIdleSD = selfData.CurrentIdleSound
-		if selfData.HasIdleSounds and CurTime() > selfData.NextIdleSoundT and (!curIdleSD or !curIdleSD:IsPlaying()) then
-			if math.random(1, selfData.IdleSoundChance) == 1 then
-				VJ.STOPSOUND(selfData.CurrentIdleSound)
-				selfData.CurrentIdleSound = VJ.CreateSound(self, selfData.SoundTbl_Idle, selfData.IdleSoundLevel, math.random(selfData.IdleSoundPitch.a, selfData.IdleSoundPitch.b))
+		local curIdleSD = my.CurrentIdleSound
+		if my.HasIdleSounds and CurTime() > my.NextIdleSoundT and (!curIdleSD or !curIdleSD:IsPlaying()) then
+			if math.random(1, my.IdleSoundChance) == 1 then
+				VJ.STOPSOUND(my.CurrentIdleSound)
+				my.CurrentIdleSound = VJ.CreateSound(self, my.SoundTbl_Idle, my.IdleSoundLevel, math.random(my.IdleSoundPitch.a, my.IdleSoundPitch.b))
 			end
-			selfData.NextIdleSoundT = CurTime() + math.Rand(selfData.NextSoundTime_Idle.a, selfData.NextSoundTime_Idle.b)
+			my.NextIdleSoundT = CurTime() + math.Rand(my.NextSoundTime_Idle.a, my.NextSoundTime_Idle.b)
 		end
 	elseif sdSet == "OnCollide" then
-		if selfData.HasOnCollideSounds and math.random(1, selfData.OnCollideSoundChance) == 1 then
-			VJ.EmitSound(self, selfData.SoundTbl_OnCollide, selfData.OnCollideSoundLevel, math.random(selfData.OnCollideSoundPitch.a, selfData.OnCollideSoundPitch.b))
+		if my.HasOnCollideSounds and math.random(1, my.OnCollideSoundChance) == 1 then
+			VJ.EmitSound(self, my.SoundTbl_OnCollide, my.OnCollideSoundLevel, math.random(my.OnCollideSoundPitch.a, my.OnCollideSoundPitch.b))
 		end
 	elseif sdSet == "OnRemove" then
-		if selfData.HasOnRemoveSounds and math.random(1, selfData.OnRemoveSoundChance) == 1 then
-			VJ.EmitSound(self, selfData.SoundTbl_OnRemove, selfData.OnRemoveSoundLevel, math.random(selfData.OnRemoveSoundPitch.a, selfData.OnRemoveSoundPitch.b))
+		if my.HasOnRemoveSounds and math.random(1, my.OnRemoveSoundChance) == 1 then
+			VJ.EmitSound(self, my.SoundTbl_OnRemove, my.OnRemoveSoundLevel, math.random(my.OnRemoveSoundPitch.a, my.OnRemoveSoundPitch.b))
 		end
 	end
 end

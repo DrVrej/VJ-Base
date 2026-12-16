@@ -526,10 +526,10 @@ function SWEP:GetBulletPos()
 	local owner = fGetOwner(self)
 	if !IsValid(owner) then return fGetPos(self) end -- Fail safe
 	if owner:IsPlayer() then return owner:GetShootPos() end -- Players always use "GetShootPos"!
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	
 	-- Custom Position
-	local fOnGetBulletPos = selfData.OnGetBulletPos
+	local fOnGetBulletPos = my.OnGetBulletPos
 	if fOnGetBulletPos then
 		local customPos = fOnGetBulletPos(self)
 		if customPos then
@@ -538,7 +538,7 @@ function SWEP:GetBulletPos()
 	end
 	
 	-- Attachment
-	local bulletAttach = selfData.NPC_BulletSpawnAttachment
+	local bulletAttach = my.NPC_BulletSpawnAttachment
 	if bulletAttach then
 		local attachID = self:LookupAttachment(bulletAttach)
 		if attachID != 0 and attachID != -1 then
@@ -547,7 +547,7 @@ function SWEP:GetBulletPos()
 	end
 	
 	-- Check if we have a common attachment
-	local comAttach = selfData.ComAttachmentID
+	local comAttach = my.ComAttachmentID
 	if comAttach then
 		return fGetAttachment(self, comAttach).Pos
 	end
@@ -564,25 +564,25 @@ function SWEP:GetBulletPos()
 end
 
 function SWEP:Think() -- NOTE: This only runs for players!
-	local selfData = fGetTable(self)
-	local fOnThink = selfData.OnThink; if fOnThink then fOnThink(self) end
+	local my = fGetTable(self)
+	local fOnThink = my.OnThink; if fOnThink then fOnThink(self) end
 	if !SERVER then return end
 	local owner = fGetOwner(self)
 	if !IsValid(owner) then return end
 	local curTime = CurTime()
-	self:MaintainWorldModel(selfData, owner)
+	my.MaintainWorldModel(self, my, owner)
 	-- Idle Animation
-	if curTime > selfData.PLY_AnimLockTime then
-		if curTime > selfData.PLY_NextIdleAnimT then
-			local anim = VJ.PICK(selfData.AnimTbl_Idle)
+	if curTime > my.PLY_AnimLockTime then
+		if curTime > my.PLY_NextIdleAnimT then
+			local anim = VJ.PICK(my.AnimTbl_Idle)
 			if anim then
 				owner:SetAnimation(PLAYER_IDLE)
 				self:SendWeaponAnim(anim)
-				selfData.PLY_NextIdleAnimT = curTime + VJ.AnimDuration(owner:GetViewModel(), anim)
+				my.PLY_NextIdleAnimT = curTime + VJ.AnimDuration(owner:GetViewModel(), anim)
 			end
 		end
 	else
-		selfData.PLY_NextIdleAnimT = 0
+		my.PLY_NextIdleAnimT = 0
 	end
 end
 
@@ -591,43 +591,43 @@ function SWEP:NPC_Think()
 	local owner = fGetOwner(self)
 	if !IsValid(owner) or !owner:IsNPC() or fGetActiveWeapon(owner) != self then hook.Remove("Think", self) return end
 	
-	local selfData = fGetTable(self)
-	selfData.MaintainWorldModel(self, selfData, owner)
-	local fOnThink = selfData.OnThink; if fOnThink then fOnThink(self) end
+	local my = fGetTable(self)
+	my.MaintainWorldModel(self, my, owner)
+	local fOnThink = my.OnThink; if fOnThink then fOnThink(self) end
 	
-	if !selfData.IsMeleeWeapon and selfData.NPC_NextPrimaryFire and CurTime() > selfData.NPC_NextPrimaryFireT and selfData.NPC_CanFire(self, selfData, owner) then
-		selfData.NPCShoot_Primary(self, selfData, owner)
+	if !my.IsMeleeWeapon and my.NPC_NextPrimaryFire and CurTime() > my.NPC_NextPrimaryFireT and my.NPC_CanFire(self, my, owner) then
+		my.NPCShoot_Primary(self, my, owner)
 	end
 end
 
-function SWEP:NPC_CanFire(selfData, owner)
-	selfData = selfData or fGetTable(self)
+function SWEP:NPC_CanFire(my, owner)
+	my = my or fGetTable(self)
 	owner = owner or fGetOwner(self)
 	local ownerData = fGetTable(owner)
 	local ene = owner:GetEnemy()
 	local isVJHuman = ownerData.IsVJBaseSNPC_Human
-	if (isVJHuman and IsValid(ene) and !ownerData.CanFireWeapon(owner, true, true)) or (selfData.NPC_StandingOnly and owner:IsMoving()) then
+	if (isVJHuman and IsValid(ene) and !ownerData.CanFireWeapon(owner, true, true)) or (my.NPC_StandingOnly and owner:IsMoving()) then
 		return false
 	end
 	if !isVJHuman or ownerData.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE or ((ownerData.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_STAND or (ownerData.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE and ownerData.Weapon_BreakableAimPos)) and VJ.IsCurrentAnim(owner, ownerData.WeaponAttackAnim)) then
-		if selfData.IsMeleeWeapon then return true end
+		if my.IsMeleeWeapon then return true end
 		local isControlled = ownerData.VJ_Controlled
 		-- For VJ Humans only, ammo check
 		if isVJHuman and ownerData.Weapon_CanReload and self:Clip1() <= 0 then -- No ammo!
 			if isControlled then ownerData.VJ_Controller:GetPlayer():PrintMessage(HUD_PRINTCENTER, "Press R to reload!") end
-			if selfData.HasDryFireSound and CurTime() > selfData.NPC_NextDrySoundT then
-				local sdTbl = VJ.PICK(selfData.DryFireSound)
+			if my.HasDryFireSound and CurTime() > my.NPC_NextDrySoundT then
+				local sdTbl = VJ.PICK(my.DryFireSound)
 				if sdTbl then
-					owner:EmitSound(sdTbl, 80, math.random(selfData.DryFireSoundPitch.a, selfData.DryFireSoundPitch.b), 1, CHAN_AUTO, 0, 0, VJ_RecipientFilter)
+					owner:EmitSound(sdTbl, 80, math.random(my.DryFireSoundPitch.a, my.DryFireSoundPitch.b), 1, CHAN_AUTO, 0, 0, VJ_RecipientFilter)
 				end
-				if selfData.NPC_NextPrimaryFire != false then
-					selfData.NPC_NextDrySoundT = CurTime() + selfData.NPC_NextPrimaryFire
+				if my.NPC_NextPrimaryFire != false then
+					my.NPC_NextDrySoundT = CurTime() + my.NPC_NextPrimaryFire
 				end
 			end
 			return false
 		end
 		-- Check to make sure the enemy is within the firing cone!
-		if IsValid(ene) and (!isControlled or owner.VJ_Controller:GetPlayer():KeyDown(IN_ATTACK2)) then
+		if IsValid(ene) and (!isControlled or ownerData.VJ_Controller:GetPlayer():KeyDown(IN_ATTACK2)) then
 			local spawnPos = fGetPos(self) //self:GetBulletPos() -- Because "GetBulletPos" is VERY costly sadly =(
 			local aimDir = ownerData.IsVJBaseSNPC and ownerData.GetAimPosition(owner, ene, spawnPos, 0) or ene:BodyTarget(spawnPos)
 			aimDir:Sub(spawnPos)
@@ -639,13 +639,13 @@ function SWEP:NPC_CanFire(selfData, owner)
 			//print(sightDir:Dot(aimDir))
 			//debugoverlay.Line(spawnPos, spawnPos + aimDir * 10000, 2, VJ.COLOR_RED, true) -- Direction to enemy
 			//debugoverlay.Line(spawnPos, spawnPos + sightDir * 10000, 2, VJ.COLOR_GREEN, true) -- Aim direction
-			return sightDir:Dot(aimDir) > selfData.NPC_FiringCone
+			return sightDir:Dot(aimDir) > my.NPC_FiringCone
 		end
 	end
 	return false
 end
 
-function SWEP:NPCShoot_Primary(selfData, owner)
+function SWEP:NPCShoot_Primary(my, owner)
 	owner = owner or fGetOwner(self)
 	if !IsValid(owner) then return end
 	local ene = owner:GetEnemy()
@@ -654,44 +654,46 @@ function SWEP:NPCShoot_Primary(selfData, owner)
 	if ownerData.IsVJBaseSNPC then
 		ownerData.UpdatePoseParamTracking(owner)
 	end
-	selfData = selfData or fGetTable(self)
+	my = my or fGetTable(self)
 	
 	-- Secondary Fire
-	if selfData.NPC_HasSecondaryFire and ownerData.Weapon_CanSecondaryFire and CurTime() > selfData.NPC_SecondaryFireNextT and fGetPos(ene):Distance(fGetPos(owner)) <= selfData.NPC_SecondaryFireDistance then
-		if math.random(1, selfData.NPC_SecondaryFireChance) == 1 then
+	if my.NPC_HasSecondaryFire and ownerData.Weapon_CanSecondaryFire and CurTime() > my.NPC_SecondaryFireNextT and fGetPos(ene):Distance(fGetPos(owner)) <= my.NPC_SecondaryFireDistance then
+		if math.random(1, my.NPC_SecondaryFireChance) == 1 then
 			local anim, animDur, animType = ownerData.PlayAnim(owner, ownerData.AnimTbl_WeaponAttackSecondary, true, false, true)
 			if animType != VJ.ANIM_TYPE_GESTURE then
 				animDur = animDur - 0.5
 			end
-			local fireTime = anim == ACT_INVALID and 0 or owner.Weapon_SecondaryFireTime or animDur
-			selfData.NPC_SecondaryFireNextT = CurTime() + fireTime + 0.5 -- Prevent attempting to fire again
-			selfData.NPC_SecondaryFire_BeforeTimer(self, ene, fireTime)
+			local fireTime = anim == ACT_INVALID and 0 or ownerData.Weapon_SecondaryFireTime or animDur
+			my.NPC_SecondaryFireNextT = CurTime() + fireTime + 0.5 -- Prevent attempting to fire again
+			my.NPC_SecondaryFire_BeforeTimer(self, ene, fireTime)
 			timer.Simple(fireTime, function()
 				if IsValid(self) and IsValid(owner) and fGetOwner(self) == owner and fGetActiveWeapon(owner) == self and IsValid(owner:GetEnemy()) and (anim == ACT_INVALID or animType == VJ.ANIM_TYPE_GESTURE or VJ.IsCurrentAnim(owner, anim)) then -- ONLY check for cur anim IF it even had one!
-					self:NPC_SecondaryFire()
-					local fireSd = VJ.PICK(self.NPC_SecondaryFireSound)
+					local my2 = fGetTable(self)
+					my2.NPC_SecondaryFire(self)
+					local fireSd = VJ.PICK(my2.NPC_SecondaryFireSound)
 					if fireSd then
-						self:EmitSound(fireSd, self.NPC_SecondaryFireSoundLevel, math.random(90, 110), 1, CHAN_WEAPON, 0, 0, VJ_RecipientFilter)
+						self:EmitSound(fireSd, my2.NPC_SecondaryFireSoundLevel, math.random(90, 110), 1, CHAN_WEAPON, 0, 0, VJ_RecipientFilter)
 					end
-					self.NPC_SecondaryFireNextT = CurTime() + math.Rand(self.NPC_SecondaryFireNext.a, self.NPC_SecondaryFireNext.b)
+					my2.NPC_SecondaryFireNextT = CurTime() + math.Rand(my2.NPC_SecondaryFireNext.a, my2.NPC_SecondaryFireNext.b)
 				end
 			end)
 			return
 		else
-			selfData.NPC_SecondaryFireNextT = CurTime() + math.Rand(selfData.NPC_SecondaryFireNext.a, selfData.NPC_SecondaryFireNext.b)
+			my.NPC_SecondaryFireNextT = CurTime() + math.Rand(my.NPC_SecondaryFireNext.a, my.NPC_SecondaryFireNext.b)
 		end
 	end
 	
 	-- Primary Fire
-	timer.Simple(selfData.NPC_TimeUntilFire, function()
+	timer.Simple(my.NPC_TimeUntilFire, function()
 		if !IsValid(self) then return end
 		local curTime = CurTime()
-		if curTime > self.NPC_NextPrimaryFireT and IsValid(owner) and fGetOwner(self) == owner and fGetActiveWeapon(owner) == self and self:NPC_CanFire() then
+		local my2 = fGetTable(self)
+		if curTime > my2.NPC_NextPrimaryFireT and IsValid(owner) and fGetOwner(self) == owner and fGetActiveWeapon(owner) == self and my2.NPC_CanFire(self) then
 			self:PrimaryAttack()
 			owner.WeaponLastShotTime = curTime
-			if self.NPC_NextPrimaryFire != false then -- Support for animation events
-				self.NPC_NextPrimaryFireT = curTime + self.NPC_NextPrimaryFire
-				for _, tv in ipairs(self.NPC_TimeUntilFireExtraTimers) do
+			if my2.NPC_NextPrimaryFire != false then -- Support for animation events
+				my2.NPC_NextPrimaryFireT = curTime + my2.NPC_NextPrimaryFire
+				for _, tv in ipairs(my2.NPC_TimeUntilFireExtraTimers) do
 					timer.Simple(tv, function()
 						if IsValid(self) and IsValid(owner) and fGetOwner(self) == owner and fGetActiveWeapon(owner) == self and self:NPC_CanFire() then
 							self:PrimaryAttack()
@@ -705,48 +707,48 @@ end
 
 function SWEP:PrimaryAttack()
 	//if !IsFirstTimePredicted() then return end
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	local owner = fGetOwner(self)
 	local ownerData = fGetTable(owner)
 
 	local curTime = CurTime()
-	self:SetNextPrimaryFire(curTime + selfData.Primary.Delay)
+	self:SetNextPrimaryFire(curTime + my.Primary.Delay)
 
 	local isNPC = owner:IsNPC()
 	local isPly = owner:IsPlayer()
 	
-	if selfData.Reloading or self:GetNextSecondaryFire() > curTime then return end // owner:KeyDown(IN_RELOAD)
+	if my.Reloading or self:GetNextSecondaryFire() > curTime then return end // owner:KeyDown(IN_RELOAD)
 	if isNPC and !ownerData.VJ_Controlled and !IsValid(owner:GetEnemy()) then return end -- If the NPC owner isn't being controlled and doesn't have an enemy, then return
-	if !selfData.IsMeleeWeapon and ((isPly and !selfData.Primary.AllowInWater and owner:WaterLevel() == 3) or (self:Clip1() <= 0)) then
-		if SERVER and selfData.HasDryFireSound then
-			local dryFireSound = VJ.PICK(selfData.DryFireSound)
+	if !my.IsMeleeWeapon and ((isPly and !my.Primary.AllowInWater and owner:WaterLevel() == 3) or (self:Clip1() <= 0)) then
+		if SERVER and my.HasDryFireSound then
+			local dryFireSound = VJ.PICK(my.DryFireSound)
 			if dryFireSound then
-				owner:EmitSound(dryFireSound, selfData.DryFireSoundLevel, math.random(selfData.DryFireSoundPitch.a, selfData.DryFireSoundPitch.b))
+				owner:EmitSound(dryFireSound, my.DryFireSoundLevel, math.random(my.DryFireSoundPitch.a, my.DryFireSoundPitch.b))
 			end
 		end
 		return
 	end
-	if !selfData.CanPrimaryAttack(self) then return end
-	if selfData.OnPrimaryAttack(self, "Init") == true then return end
+	if !my.CanPrimaryAttack(self) then return end
+	if my.OnPrimaryAttack(self, "Init") == true then return end
 	
-	if isNPC and ownerData.IsVJBaseSNPC and selfData.NPC_ExtraFireSound then
-		timer.Simple(selfData.NPC_ExtraFireSoundTime, function()
+	if isNPC and ownerData.IsVJBaseSNPC and my.NPC_ExtraFireSound then
+		timer.Simple(my.NPC_ExtraFireSoundTime, function()
 			if IsValid(self) and IsValid(owner) then
-				VJ.EmitSound(owner, selfData.NPC_ExtraFireSound, selfData.NPC_ExtraFireSoundLevel, math.Rand(selfData.NPC_ExtraFireSoundPitch.a, selfData.NPC_ExtraFireSoundPitch.b))
+				VJ.EmitSound(owner, my.NPC_ExtraFireSound, my.NPC_ExtraFireSoundLevel, math.Rand(my.NPC_ExtraFireSoundPitch.a, my.NPC_ExtraFireSoundPitch.b))
 			end
 		end)
 	end
 	
 	-- Firing Sounds
-	local fireSd = VJ.PICK(selfData.Primary.Sound)
+	local fireSd = VJ.PICK(my.Primary.Sound)
 	if fireSd then
-		self:EmitSound(fireSd, selfData.Primary.SoundLevel, math.random(selfData.Primary.SoundPitch.a, selfData.Primary.SoundPitch.b), selfData.Primary.SoundVolume, CHAN_WEAPON, 0, 0, VJ_RecipientFilter)
+		self:EmitSound(fireSd, my.Primary.SoundLevel, math.random(my.Primary.SoundPitch.a, my.Primary.SoundPitch.b), my.Primary.SoundVolume, CHAN_WEAPON, 0, 0, VJ_RecipientFilter)
 	end
-	if selfData.Primary.HasDistantSound then
-		local fireFarSd = VJ.PICK(selfData.Primary.DistantSound)
+	if my.Primary.HasDistantSound then
+		local fireFarSd = VJ.PICK(my.Primary.DistantSound)
 		if fireFarSd then
 			-- Use "CHAN_AUTO" instead of "CHAN_WEAPON" otherwise it will override primary firing sound because it's also "CHAN_WEAPON"
-			self:EmitSound(fireFarSd, selfData.Primary.DistantSoundLevel, math.random(selfData.Primary.DistantSoundPitch.a, selfData.Primary.DistantSoundPitch.b), selfData.Primary.DistantSoundVolume, CHAN_AUTO, 0, 0, VJ_RecipientFilter)
+			self:EmitSound(fireFarSd, my.Primary.DistantSoundLevel, math.random(my.Primary.DistantSoundPitch.a, my.Primary.DistantSoundPitch.b), my.Primary.DistantSoundVolume, CHAN_AUTO, 0, 0, VJ_RecipientFilter)
 		end
 	end
 	
@@ -756,124 +758,124 @@ function SWEP:PrimaryAttack()
 	end
 	
 	-- MELEE WEAPON
-	if selfData.IsMeleeWeapon then
+	if my.IsMeleeWeapon then
 		local meleeHit = false
 		local ownersPos = fGetPos(owner)
-		for _, ent in ipairs(ents.FindInSphere(ownersPos, selfData.MeleeWeaponDistance + 20)) do
+		for _, ent in ipairs(ents.FindInSphere(ownersPos, my.MeleeWeaponDistance + 20)) do
 			local entData = fGetTable(ent)
 			if ent == self or ent == owner or (entData.IsVJBaseBullseye and entData.VJ_Controlled) then continue end
 			if isNPC and ((ent:IsPlayer() and (entData.VJ_Controlling or !ent:Alive() or VJ_CVAR_IGNOREPLAYERS)) or (ent:GetClass() == owner:GetClass())) then continue end -- Only check these if owner is an NPC
 			if isPly or (isNPC and ((entData.VJ_ID_Living and owner:Disposition(ent) != D_LI) or entData.VJ_ID_Attackable or entData.VJ_ID_Destructible) and owner:GetForward():Dot((Vector(fGetPos(ent).x, fGetPos(ent).y, 0) - Vector(ownersPos.x, ownersPos.y, 0)):GetNormalized()) > math.cos(math.rad(ownerData.MeleeAttackDamageAngleRadius))) then
 				local dmginfo = DamageInfo()
-				local dmgAmount = isNPC and ownerData.ScaleByDifficulty(owner, selfData.Primary.Damage) or selfData.Primary.Damage
+				local dmgAmount = isNPC and ownerData.ScaleByDifficulty(owner, my.Primary.Damage) or my.Primary.Damage
 				dmginfo:SetDamage(dmgAmount)
-				if ent.VJ_ID_Living then dmginfo:SetDamageForce(owner:GetForward() * ((dmgAmount + 100) * 70)) end
+				if entData.VJ_ID_Living then dmginfo:SetDamageForce(owner:GetForward() * ((dmgAmount + 100) * 70)) end
 				dmginfo:SetAttacker(owner)
 				dmginfo:SetInflictor(self)
-				dmginfo:SetDamageType(selfData.MeleeWeaponDamageType)
+				dmginfo:SetDamageType(my.MeleeWeaponDamageType)
 				VJ.DamageSpecialEnts(owner, ent, dmginfo)
 				ent:TakeDamageInfo(dmginfo, owner)
 				if ent:IsPlayer() then
 					ent:ViewPunch(Angle(math.random(-1, 1) * dmgAmount, math.random(-1, 1) * dmgAmount, math.random(-1, 1) * dmgAmount))
 				end
-				selfData.OnPrimaryAttack(self, "MeleeHit", ent)
+				my.OnPrimaryAttack(self, "MeleeHit", ent)
 				meleeHit = true
 			end
 		end
 		if meleeHit then
-			local meleeSd = VJ.PICK(selfData.MeleeWeaponSound_Hit)
+			local meleeSd = VJ.PICK(my.MeleeWeaponSound_Hit)
 			if meleeSd then
 				self:EmitSound(meleeSd, 70, math.random(90, 100), 1, CHAN_AUTO, 0, 0, VJ_RecipientFilter)
 			end
 		else
-			if owner.IsVJBaseSNPC then owner:OnMeleeAttackExecute("Miss") end
-			local meleeSd = VJ.PICK(selfData.MeleeWeaponSound_Miss)
+			if ownerData.IsVJBaseSNPC then ownerData.OnMeleeAttackExecute(owner, "Miss") end
+			local meleeSd = VJ.PICK(my.MeleeWeaponSound_Miss)
 			if meleeSd then
 				self:EmitSound(meleeSd, 70, math.random(90, 100), 1, CHAN_AUTO, 0, 0, VJ_RecipientFilter)
 			end
 		end
 	-- REGULAR BULLET WEAPON
-	elseif !selfData.Primary.DisableBulletCode then
+	elseif !my.Primary.DisableBulletCode then
 		local bullet = {}
-			bullet.Num = selfData.Primary.NumberOfShots
-			bullet.Tracer = selfData.Primary.Tracer
-			bullet.TracerName = selfData.Primary.TracerType
-			bullet.Force = selfData.Primary.Force
-			bullet.AmmoType = selfData.Primary.Ammo
+			bullet.Num = my.Primary.NumberOfShots
+			bullet.Tracer = my.Primary.Tracer
+			bullet.TracerName = my.Primary.TracerType
+			bullet.Force = my.Primary.Force
+			bullet.AmmoType = my.Primary.Ammo
 			bullet.Attacker = owner
 			bullet.Inflictor = self -- Sets both the GetInflictor and GetWeapon for the damage info
 			bullet.Callback = function(attacker, tr, dmginfo)
-				return selfData.OnPrimaryAttack_BulletCallback(self, attacker, tr, dmginfo)
+				return my.OnPrimaryAttack_BulletCallback(self, attacker, tr, dmginfo)
 			end
 
 			-- Bullet spawn position & spread & damage
 			if isPly then
-				local spread = (selfData.Primary.Cone / 60) / 4
+				local spread = (my.Primary.Cone / 60) / 4
 				bullet.Spread = Vector(spread, spread, 0)
 				bullet.Src = owner:GetShootPos()
 				bullet.Dir = owner:GetAimVector()
-				local plyDmg = selfData.Primary.PlayerDamage
+				local plyDmg = my.Primary.PlayerDamage
 				if plyDmg == "Same" then
-					bullet.Damage = selfData.Primary.Damage
+					bullet.Damage = my.Primary.Damage
 				elseif plyDmg == "Double" then
-					bullet.Damage = selfData.Primary.Damage * 2
+					bullet.Damage = my.Primary.Damage * 2
 				elseif isnumber(plyDmg) then
 					bullet.Damage = plyDmg
 				end
 			elseif owner.IsVJBaseSNPC then
 				local ene = owner:GetEnemy()
-				local spawnPos = selfData.GetBulletPos(self)
+				local spawnPos = my.GetBulletPos(self)
 				local aimPos = ownerData.GetAimPosition(owner, ene, spawnPos, 0)
-				local spread = ownerData.GetAimSpread(owner, ene, aimPos, selfData.NPC_CustomSpread or 1) // owner:GetPos():Distance(owner.VJ_Controller:GetPlayer():GetEyeTrace().HitPos) -- Was used when NPC was being controlled
+				local spread = ownerData.GetAimSpread(owner, ene, aimPos, my.NPC_CustomSpread or 1) // owner:GetPos():Distance(owner.VJ_Controller:GetPlayer():GetEyeTrace().HitPos) -- Was used when NPC was being controlled
 				bullet.Spread = Vector(spread, spread, 0)
 				bullet.Dir = aimPos - spawnPos
 					bullet.Dir:Normalize()
 				bullet.Src = spawnPos
-				bullet.Damage = ownerData.ScaleByDifficulty(owner, selfData.Primary.Damage)
+				bullet.Damage = ownerData.ScaleByDifficulty(owner, my.Primary.Damage)
 			else
-				local spawnPos = selfData.GetBulletPos(self)
+				local spawnPos = my.GetBulletPos(self)
 				bullet.Spread = Vector(0.05, 0.05, 0)
 				bullet.Dir = owner:GetEnemy():BodyTarget(spawnPos) - spawnPos
 					bullet.Dir:Normalize()
 				bullet.Src = spawnPos
-				bullet.Damage = selfData.Primary.Damage
+				bullet.Damage = my.Primary.Damage
 			end
 		owner:FireBullets(bullet)
 	end
 	
-	if !selfData.IsMeleeWeapon then -- Melee weapons shouldn't consume ammo!
+	if !my.IsMeleeWeapon then -- Melee weapons shouldn't consume ammo!
 		if isPly then -- "TakePrimaryAmmo" calls "Ammo1" and "RemoveAmmo" which do NOT exist in NPCs!
-			selfData.TakePrimaryAmmo(self, selfData.Primary.TakeAmmo)
+			my.TakePrimaryAmmo(self, my.Primary.TakeAmmo)
 		else
-			self:SetClip1(self:Clip1() - selfData.Primary.TakeAmmo)
+			self:SetClip1(self:Clip1() - my.Primary.TakeAmmo)
 		end
 	end
 	
-	selfData.PrimaryAttackEffects(self, owner)
+	my.PrimaryAttackEffects(self, owner)
 	if isPly then
-		owner:ViewPunch(Angle(-selfData.Primary.Recoil, 0, 0))
-		local anim = VJ.PICK(selfData.AnimTbl_PrimaryFire)
+		owner:ViewPunch(Angle(-my.Primary.Recoil, 0, 0))
+		local anim = VJ.PICK(my.AnimTbl_PrimaryFire)
 		if anim then
 			owner:SetAnimation(PLAYER_ATTACK1)
 			self:SendWeaponAnim(anim)
-			selfData.PLY_AnimLockTime = curTime + VJ.AnimDuration(owner:GetViewModel(), anim)
+			my.PLY_AnimLockTime = curTime + VJ.AnimDuration(owner:GetViewModel(), anim)
 		end
 	end
-	selfData.OnPrimaryAttack(self, "PostFire")
+	my.OnPrimaryAttack(self, "PostFire")
 end
 
 function SWEP:PrimaryAttackEffects(owner)
-	local selfData = fGetTable(self)
-	if selfData.IsMeleeWeapon then return end
+	local my = fGetTable(self)
+	if my.IsMeleeWeapon then return end
 	owner = owner or fGetOwner(self)
-	if selfData.CustomOnPrimaryAttackEffects and selfData.CustomOnPrimaryAttackEffects(self, owner) == false then return end -- !!!!!!!!!!!!!! DO NOT USE !!!!!!!!!!!!!! [Backwards Compatibility!]
+	if my.CustomOnPrimaryAttackEffects and my.CustomOnPrimaryAttackEffects(self, owner) == false then return end -- !!!!!!!!!!!!!! DO NOT USE !!!!!!!!!!!!!! [Backwards Compatibility!]
 	
 	if vj_wep_muzzleflash:GetInt() == 1 then
 		owner:MuzzleFlash()
 		
 		-- MUZZLE FLASH
-		if selfData.PrimaryEffects_MuzzleFlash then
-			local muzzleAttach = selfData.PrimaryEffects_MuzzleAttachment
+		if my.PrimaryEffects_MuzzleFlash then
+			local muzzleAttach = my.PrimaryEffects_MuzzleAttachment
 			if !isnumber(muzzleAttach) then muzzleAttach = self:LookupAttachment(muzzleAttach) end
 			-- Players
 			if owner:IsPlayer() and owner:GetViewModel() then
@@ -884,8 +886,8 @@ function SWEP:PrimaryAttackEffects(owner)
 				util.Effect("VJ_MuzzleFlash_Player", muzzleFlashEffect)
 			-- NPCs
 			else
-				local particles = selfData.PrimaryEffects_MuzzleParticles
-				if selfData.PrimaryEffects_MuzzleParticlesAsOne and istable(particles) then -- Combine all of the particles in the table!
+				local particles = my.PrimaryEffects_MuzzleParticles
+				if my.PrimaryEffects_MuzzleParticlesAsOne and istable(particles) then -- Combine all of the particles in the table!
 					for _, v in ipairs(particles) do
 						ParticleEffectAttach(v, PATTACH_POINT_FOLLOW, self, muzzleAttach)
 					end
@@ -899,16 +901,16 @@ function SWEP:PrimaryAttackEffects(owner)
 		end
 		
 		-- MUZZLE DYNAMIC LIGHT
-		if SERVER and selfData.PrimaryEffects_SpawnDynamicLight and vj_wep_muzzleflash_light:GetInt() == 1 then
+		if SERVER and my.PrimaryEffects_SpawnDynamicLight and vj_wep_muzzleflash_light:GetInt() == 1 then
 			local muzzleLight = ents.Create("light_dynamic")
-			muzzleLight:SetKeyValue("brightness", selfData.PrimaryEffects_DynamicLightBrightness)
-			muzzleLight:SetKeyValue("distance", selfData.PrimaryEffects_DynamicLightDistance)
+			muzzleLight:SetKeyValue("brightness", my.PrimaryEffects_DynamicLightBrightness)
+			muzzleLight:SetKeyValue("distance", my.PrimaryEffects_DynamicLightDistance)
 			if owner:IsPlayer() then
 				muzzleLight:SetPos(owner:GetShootPos() + metaEntity.GetForward(self) * 40 + metaEntity.GetUp(self) * -10)
 			else
-				muzzleLight:SetPos(selfData.GetBulletPos(self))
+				muzzleLight:SetPos(my.GetBulletPos(self))
 			end
-			muzzleLight:SetColor(selfData.PrimaryEffects_DynamicLightColor)
+			muzzleLight:SetColor(my.PrimaryEffects_DynamicLightColor)
 			muzzleLight:Spawn()
 			muzzleLight:Activate()
 			muzzleLight:Fire("TurnOn")
@@ -918,14 +920,14 @@ function SWEP:PrimaryAttackEffects(owner)
 	end
 
 	-- SHELL CASING
-	if !owner:IsPlayer() and selfData.PrimaryEffects_SpawnShells and vj_wep_shells:GetInt() == 1 then
-		local shellAttach = selfData.PrimaryEffects_ShellAttachment
+	if !owner:IsPlayer() and my.PrimaryEffects_SpawnShells and vj_wep_shells:GetInt() == 1 then
+		local shellAttach = my.PrimaryEffects_ShellAttachment
 		shellAttach = fGetAttachment(self, isnumber(shellAttach) and shellAttach or self:LookupAttachment(shellAttach))
 		local effectData = EffectData()
 		effectData:SetEntity(self)
 		effectData:SetOrigin(shellAttach and shellAttach.Pos or owner:GetShootPos())
 		effectData:SetAngles(shellAttach and shellAttach.Ang or metaEntity.GetAngles(self))
-		util.Effect(selfData.PrimaryEffects_ShellType, effectData, true, true)
+		util.Effect(my.PrimaryEffects_ShellType, effectData, true, true)
 	end
 end
 
@@ -1054,10 +1056,10 @@ function SWEP:GetWorldModelOffset(data, owner)
 	return LocalToWorld(data.Pos, data.Ang, fGetBonePosition(owner, boneID))
 end
 
-function SWEP:MaintainWorldModel(selfData, owner)
-	local offsetData = selfData.WorldModelOffsetParams
+function SWEP:MaintainWorldModel(my, owner)
+	local offsetData = my.WorldModelOffsetParams
 	if !offsetData.Enabled then return end
-	local wepPos, wepAng = selfData.GetWorldModelOffset(self, offsetData, owner)
+	local wepPos, wepAng = my.GetWorldModelOffset(self, offsetData, owner)
 	if wepPos then
 		metaEntity.SetPos(self, wepPos)
 		metaEntity.SetAngles(self, wepAng)
@@ -1073,14 +1075,14 @@ end
 
 if CLIENT then
 	function SWEP:DrawWorldModel()
-		local selfData = fGetTable(self)
-		local drawMdl = selfData.OnDrawWorldModel(self) and self:GetDrawWorldModel()
-		local offsetData = selfData.WorldModelOffsetParams
+		local my = fGetTable(self)
+		local drawMdl = my.OnDrawWorldModel(self) and self:GetDrawWorldModel()
+		local offsetData = my.WorldModelOffsetParams
 		if offsetData.Enabled then
 			local owner = fGetOwner(self)
 			if IsValid(owner) then
 				if owner:IsPlayer() and owner:InVehicle() then return end
-				local wepPos, wepAng = selfData.GetWorldModelOffset(self, offsetData, owner)
+				local wepPos, wepAng = my.GetWorldModelOffset(self, offsetData, owner)
 				if wepPos then
 					self:SetRenderOrigin(wepPos)
 					self:SetRenderAngles(wepAng)

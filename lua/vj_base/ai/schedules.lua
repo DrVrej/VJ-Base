@@ -106,11 +106,11 @@ function ENT:SCHEDULE_IDLE_WANDER()
 end
 
 function ENT:SCHEDULE_IDLE_STAND()
-	local selfData = fGetTable(self)
-	if self:IsMoving() or selfData.NextIdleTime > CurTime() then return end
+	local my = fGetTable(self)
+	if self:IsMoving() or my.NextIdleTime > CurTime() then return end
 	local navType = self:GetNavType(); if navType == NAV_JUMP or navType == NAV_CLIMB then return end
-	local moveType = selfData.MovementType; if (moveType == VJ_MOVETYPE_AERIAL or moveType == VJ_MOVETYPE_AQUATIC) and (selfData.AA_CurrentMovePos or self:IsBusy("Activities")) then return end // self:GetVelocity():Length() > 0
-	self:MaintainIdleAnimation(self:GetIdealActivity() != ACT_IDLE)
+	local moveType = my.MovementType; if (moveType == VJ_MOVETYPE_AERIAL or moveType == VJ_MOVETYPE_AQUATIC) and (my.AA_CurrentMovePos or my.IsBusy(self, "Activities")) then return end // self:GetVelocity():Length() > 0
+	my.MaintainIdleAnimation(self, self:GetIdealActivity() != ACT_IDLE)
 	return true
 end
 
@@ -162,21 +162,21 @@ function ENT:TASK_VJ_PLAY_SEQUENCE(taskStatus, data)
 end
 
 function ENT:RunAI() -- Called from the engine every 0.1 seconds
-	if self:GetState() == VJ_STATE_FREEZE or self:IsEFlagSet(EFL_IS_BEING_LIFTED_BY_BARNACLE) then self:MaintainActivity() return end
-	local selfData = fGetTable(self)
-	if self:IsRunningBehavior() or selfData.bDoingEngineSchedule then return true end -- true = Run "MaintainSchedule" in engine
+	local my = fGetTable(self)
+	if my.GetState(self) == VJ_STATE_FREEZE or self:IsEFlagSet(EFL_IS_BEING_LIFTED_BY_BARNACLE) then self:MaintainActivity() return end
+	if self:IsRunningBehavior() or my.bDoingEngineSchedule then return true end -- true = Run "MaintainSchedule" in engine
 	//self:SetArrivalActivity(ACT_COWER)
 	//self:SetArrivalSpeed(1000)
 	local isMoving = self:IsMoving()
 	
 	-- Apply walk frames to both activities and sequences
 	-- Parts of it replicate TASK_PLAY_SEQUENCE - https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/ai_basenpc_schedule.cpp#L3312
-	if !isMoving and self:GetSequenceMoveDist(self:GetSequence()) > 0 and !self:IsSequenceFinished() and ((self:GetSequence() == self:GetIdealSequence()) or (self:GetActivity() == ACT_DO_NOT_DISTURB)) and selfData.MovementType != VJ_MOVETYPE_AERIAL and selfData.MovementType != VJ_MOVETYPE_AQUATIC then
+	if !isMoving and self:GetSequenceMoveDist(self:GetSequence()) > 0 and !self:IsSequenceFinished() and ((self:GetSequence() == self:GetIdealSequence()) or (self:GetActivity() == ACT_DO_NOT_DISTURB)) and my.MovementType != VJ_MOVETYPE_AERIAL and my.MovementType != VJ_MOVETYPE_AQUATIC then
 		self:AutoMovement(self:GetAnimTimeInterval())
 	end
 	
 	-- If we are currently running a schedule then run it otherwise call "SelectSchedule" to decide what to do next
-	local curSchedule = selfData.CurrentSchedule
+	local curSchedule = my.CurrentSchedule
 	if curSchedule then
 		-- Handle movement animations
 			-- 1. Make sure the movement activity is the current activity
@@ -199,31 +199,31 @@ function ENT:RunAI() -- Called from the engine every 0.1 seconds
 		end
 		
 		self:DoSchedule(curSchedule)
-		local activeSchedule = selfData.CurrentSchedule -- Prevent chained schedules from being interrupted by the previous schedule, such as turning animations started by OnFinish (otherwise they break)
-		if !activeSchedule or (activeSchedule == curSchedule and (curSchedule.CanBeInterrupted or self:IsScheduleFinished(curSchedule) or (curSchedule.HasMovement and !self:IsMoving()))) then
+		local activeSchedule = my.CurrentSchedule -- Prevent chained schedules from being interrupted by the previous schedule, such as turning animations started by OnFinish (otherwise they break)
+		if !activeSchedule or (activeSchedule == curSchedule and (curSchedule.CanBeInterrupted or my.IsScheduleFinished(self, curSchedule) or (curSchedule.HasMovement and !self:IsMoving()))) then
 			self:SelectSchedule()
 		end
 	else
 		self:SelectSchedule()
 	end
 	
-	//if !selfData.VJ_PlayingSequence then -- No longer needed for sequences as it is handled by ACT_DO_NOT_DISTURB
+	//if !my.VJ_PlayingSequence then -- No longer needed for sequences as it is handled by ACT_DO_NOT_DISTURB
 	self:MaintainActivity()
 	//end
 	
 	-- Handle turning / facing
-	local turnData = selfData.TurnData
+	local turnData = my.TurnData
 	local ene = self:GetEnemy()
 	local eneValid = IsValid(ene)
 	
-	if eneValid and !selfData.Dead then
+	if eneValid and !my.Dead then
 		-- Handle "ConstantlyFaceEnemy" behavior
-		if selfData.ConstantlyFaceEnemy and self:MaintainConstantlyFaceEnemy() then
+		if my.ConstantlyFaceEnemy and my.MaintainConstantlyFaceEnemy(self) then
 			return
 		end
 		-- Face enemy for stationary types OR attacks
-		if (selfData.MovementType == VJ_MOVETYPE_STATIONARY and selfData.CanTurnWhileStationary) or (selfData.AttackType and ((selfData.MeleeAttackAnimationFaceEnemy and !selfData.MeleeAttack_IsPropAttack and selfData.AttackType == VJ.ATTACK_TYPE_MELEE) or (selfData.GrenadeAttackAnimationFaceEnemy and selfData.AttackType == VJ.ATTACK_TYPE_GRENADE and selfData.EnemyData.Visible) or (selfData.RangeAttackAnimationFaceEnemy and selfData.AttackType == VJ.ATTACK_TYPE_RANGE) or ((selfData.LeapAttackAnimationFaceEnemy == true or (selfData.LeapAttackAnimationFaceEnemy == 2 and !selfData.LeapAttackHasJumped)) and selfData.AttackType == VJ.ATTACK_TYPE_LEAP))) then
-			self:SetTurnTarget("Enemy")
+		if (my.MovementType == VJ_MOVETYPE_STATIONARY and my.CanTurnWhileStationary) or (my.AttackType and ((my.MeleeAttackAnimationFaceEnemy and !my.MeleeAttack_IsPropAttack and my.AttackType == VJ.ATTACK_TYPE_MELEE) or (my.GrenadeAttackAnimationFaceEnemy and my.AttackType == VJ.ATTACK_TYPE_GRENADE and my.EnemyData.Visible) or (my.RangeAttackAnimationFaceEnemy and my.AttackType == VJ.ATTACK_TYPE_RANGE) or ((my.LeapAttackAnimationFaceEnemy == true or (my.LeapAttackAnimationFaceEnemy == 2 and !my.LeapAttackHasJumped)) and my.AttackType == VJ.ATTACK_TYPE_LEAP))) then
+			my.SetTurnTarget(self, "Enemy")
 			return
 		end
 	end
@@ -231,13 +231,13 @@ function ENT:RunAI() -- Called from the engine every 0.1 seconds
 	if turnData.Type then
 		-- If StopOnFace flag is set AND (Something has requested to take over by checking "ideal yaw != last set yaw") OR (we are facing ideal) then finish it!
 		if turnData.StopOnFace and (self:GetIdealYaw() != turnData.LastYaw or self:IsFacingIdealYaw()) then
-			self:ResetTurnTarget()
+			my.ResetTurnTarget(self)
 		else
 			turnData.LastYaw = 0 -- To make sure the turning maintain works correctly
 			local turnTarget = turnData.Target
 			if turnData.Type == VJ.FACE_POSITION or (turnData.Type == VJ.FACE_POSITION_VISIBLE and self:VisibleVec(turnTarget)) then
-				local resultAng = self:GetTurnAngle((turnTarget - fGetPos(self)):Angle())
-				if selfData.TurningUseAllAxis then
+				local resultAng = my.GetTurnAngle(self, (turnTarget - fGetPos(self)):Angle())
+				if my.TurningUseAllAxis then
 					local myAng = self:GetAngles()
 					self:SetAngles(LerpAngle(FrameTime() * self:GetMaxYawSpeed(), myAng, Angle(resultAng.p, myAng.y, resultAng.r)))
 				end
@@ -245,33 +245,33 @@ function ENT:RunAI() -- Called from the engine every 0.1 seconds
 				turnData.LastYaw = resultAng.y
 			elseif IsValid(turnTarget) and (turnData.Type == VJ.FACE_ENTITY or (turnData.Type == VJ.FACE_ENTITY_VISIBLE and self:Visible(turnTarget))) then
 				local resultAng;
-				if selfData.TurningUseAllAxis then
+				if my.TurningUseAllAxis then
 					local myAng = self:GetAngles()
 					local dir = fGetPos(turnTarget)
 					dir:Add(turnTarget:OBBCenter())
 					dir:Sub(fGetPos(self))
-					resultAng = self:GetTurnAngle(dir:Angle())
+					resultAng = my.GetTurnAngle(self, dir:Angle())
 					self:SetAngles(LerpAngle(FrameTime() * self:GetMaxYawSpeed(), myAng, Angle(resultAng.p, myAng.y, resultAng.r)))
 				else
 					local dir = fGetPos(turnTarget)
 					dir:Sub(fGetPos(self))
-					resultAng = self:GetTurnAngle(dir:Angle())
+					resultAng = my.GetTurnAngle(self, dir:Angle())
 				end
 				self:SetIdealYawAndUpdate(resultAng.y)
 				turnData.LastYaw = resultAng.y
-			elseif eneValid and !selfData.Dead and (turnData.Type == VJ.FACE_ENEMY or (turnData.Type == VJ.FACE_ENEMY_VISIBLE and selfData.EnemyData.Visible)) then
+			elseif eneValid and !my.Dead and (turnData.Type == VJ.FACE_ENEMY or (turnData.Type == VJ.FACE_ENEMY_VISIBLE and my.EnemyData.Visible)) then
 				local resultAng;
-				if selfData.TurningUseAllAxis then
+				if my.TurningUseAllAxis then
 					local myAng = self:GetAngles()
 					local dir = fGetPos(ene)
 					dir:Add(ene:OBBCenter())
 					dir:Sub(fGetPos(self))
-					resultAng = self:GetTurnAngle(dir:Angle())
+					resultAng = my.GetTurnAngle(self, dir:Angle())
 					self:SetAngles(LerpAngle(FrameTime() * self:GetMaxYawSpeed(), myAng, Angle(resultAng.p, myAng.y, resultAng.r)))
 				else
 					local dir = fGetPos(ene)
 					dir:Sub(fGetPos(self))
-					resultAng = self:GetTurnAngle(dir:Angle())
+					resultAng = my.GetTurnAngle(self, dir:Angle())
 				end
 				self:SetIdealYawAndUpdate(resultAng.y)
 				turnData.LastYaw = resultAng.y
@@ -355,17 +355,17 @@ end
 
 function ENT:StartSchedule(schedule)
 	//VJ.DEBUG_Print(self, "StartSchedule", schedule.Name)
-	local selfData = fGetTable(self)
-	if selfData.MovementType == VJ_MOVETYPE_STATIONARY and schedule.HasMovement then return end -- It's stationary therefore it should not move!
-	if !schedule.IsPlayAnim and self:GetState() >= VJ_STATE_ONLY_ANIMATION then return end -- Certain states should ONLY do animation schedules!
-	local curSchedule = selfData.CurrentSchedule
+	local my = fGetTable(self)
+	if my.MovementType == VJ_MOVETYPE_STATIONARY and schedule.HasMovement then return end -- It's stationary therefore it should not move!
+	if !schedule.IsPlayAnim and my.GetState(self) >= VJ_STATE_ONLY_ANIMATION then return end -- Certain states should ONLY do animation schedules!
+	local curSchedule = my.CurrentSchedule
 	if curSchedule then
 		-- If it's the same task AND it's opening a door OR doing a move wait then cancel the new schedule!
 		if schedule.Name == curSchedule.Name and (IsValid(self:GetInternalVariable("m_hOpeningDoor")) or self:GetMoveDelay() > 0) then
 			return
 		end
 		-- Clean up any schedule it may have been doing
-		if !selfData.Dead then
+		if !my.Dead then
 			self:ScheduleFinished(curSchedule)
 		end
 	end
@@ -375,11 +375,11 @@ function ENT:StartSchedule(schedule)
 	-- Handle facing data sent by schedule's "TurnData"
 		-- Type = Type of facing it should do | Target = The vector/ent to face (Not required for enemy facing!)
 	local schedTurnData = schedule.TurnData
-	if schedTurnData and selfData.CanTurnWhileMoving then
+	if schedTurnData and my.CanTurnWhileMoving then
 		local faceType = schedTurnData.Type
 		if faceType then
-			self:ResetTurnTarget()
-			local selfTurnData = selfData.TurnData
+			my.ResetTurnTarget(self)
+			local selfTurnData = my.TurnData
 			selfTurnData.Type = faceType
 			selfTurnData.Target = schedTurnData.Target
 			selfTurnData.IsSchedule = true
@@ -395,20 +395,20 @@ function ENT:StartSchedule(schedule)
 	
 	-- Clear certain systems that should be notified that we have moved
 	if schedule.HasMovement then
-		selfData.LastHiddenZoneT = 0
-		if !schedule.CanShootWhenMoving or selfData.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_STAND or selfData.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE then // selfData.WeaponAttackState and selfData.WeaponAttackState >= VJ.WEP_ATTACK_STATE_FIRE
-			selfData.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
+		my.LastHiddenZoneT = 0
+		if !schedule.CanShootWhenMoving or my.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_STAND or my.WeaponAttackState == VJ.WEP_ATTACK_STATE_FIRE_BREAKABLE then // my.WeaponAttackState and my.WeaponAttackState >= VJ.WEP_ATTACK_STATE_FIRE
+			my.WeaponAttackState = VJ.WEP_ATTACK_STATE_NONE
 		end
 		-- Movements shouldn't interrupt gestures
-		if selfData.LastAnimType != VJ.ANIM_TYPE_GESTURE then
-			selfData.LastAnimSeed = 0
+		if my.LastAnimType != VJ.ANIM_TYPE_GESTURE then
+			my.LastAnimSeed = 0
 		end
 	end
 	
-	//if selfData.VJ_DEBUG then PrintTable(schedule) end
-	selfData.CurrentSchedule = schedule
-	selfData.CurrentScheduleName = schedule.Name
-	selfData.CurrentTaskID = 1
+	//if my.VJ_DEBUG then PrintTable(schedule) end
+	my.CurrentSchedule = schedule
+	my.CurrentScheduleName = schedule.Name
+	my.CurrentTaskID = 1
 	self:SetTask(schedule:GetTask(1))
 end
 
@@ -419,14 +419,14 @@ function ENT:DoSchedule(schedule)
 end
 
 function ENT:StopCurrentSchedule()
-	local selfData = fGetTable(self)
-	local schedule = selfData.CurrentSchedule
+	local my = fGetTable(self)
+	local schedule = my.CurrentSchedule
 	//VJ.DEBUG_Print(self, "StopCurrentSchedule", schedule)
 	if schedule then
 		timer.Remove("attack_pause_reset" .. self:EntIndex())
-		selfData.NextIdleTime = 0
-		selfData.NextChaseTime = 0
-		selfData.AnimLockTime = 0
+		my.NextIdleTime = 0
+		my.NextChaseTime = 0
+		my.AnimLockTime = 0
 		self:ClearSchedule()
 		self:ClearGoal()
 		self:ScheduleFinished(schedule)
@@ -436,7 +436,7 @@ end
 
 function ENT:ScheduleFinished(schedule)
 	//VJ.DEBUG_Print(self, "ScheduleFinished", schedule)
-	local selfData = fGetTable(self)
+	local my = fGetTable(self)
 	local runFinish = false
 	if schedule then
 		-- Handle "RunCode_OnFinish"
@@ -449,26 +449,26 @@ function ENT:ScheduleFinished(schedule)
 			self:ClearCondition(COND_TASK_FAILED)
 		end
 		-- Reset facing data if its based on a schedule!
-		if selfData.TurnData.IsSchedule then
-			self:ResetTurnTarget()
+		if my.TurnData.IsSchedule then
+			my.ResetTurnTarget(self)
 		end
 		-- Clear ignored conditions from this schedule
 		if schedule.IgnoreConditions then
 			self:RemoveIgnoreConditions(schedule.IgnoreConditions)
 		end
 	end
-	selfData.CurrentSchedule = nil
-	selfData.CurrentScheduleName = nil
-	selfData.CurrentTask = nil
-	selfData.CurrentTaskID = nil
+	my.CurrentSchedule = nil
+	my.CurrentScheduleName = nil
+	my.CurrentTask = nil
+	my.CurrentTaskID = nil
 	if runFinish then runFinish() end
 end
 
 function ENT:SetTask(task)
-	local selfData = fGetTable(self)
-	selfData.CurrentTask = task
-	selfData.CurrentTaskComplete = false
-	selfData.TaskStartTime = CurTime()
+	local my = fGetTable(self)
+	my.CurrentTask = task
+	my.CurrentTaskComplete = false
+	my.TaskStartTime = CurTime()
 	self:StartTask(task)
 end
 
@@ -507,8 +507,8 @@ end
 		- boolean, true = Schedule is finished
 -----------------------------------------------------------]]
 function ENT:IsScheduleFinished(schedule)
-	local selfData = fGetTable(self)
-	return selfData.CurrentTaskComplete and (!selfData.CurrentTaskID or selfData.CurrentTaskID >= schedule:NumTasks())
+	local my = fGetTable(self)
+	return my.CurrentTaskComplete and (!my.CurrentTaskID or my.CurrentTaskID >= schedule:NumTasks())
 end
 
 function ENT:StartTask(task)

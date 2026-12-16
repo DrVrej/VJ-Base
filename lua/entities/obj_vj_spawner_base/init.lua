@@ -198,26 +198,26 @@ end
 
 function ENT:Think()
 	local curTime = CurTime()
-	local selfData = fGetTable(self)
-	local fOnThink = selfData.OnThink; if fOnThink then fOnThink(self) end
+	local my = fGetTable(self)
+	local fOnThink = my.OnThink; if fOnThink then fOnThink(self) end
 	
 	-- Idle sound
-	local sdTbl = selfData.SoundTbl_Idle
-	if sdTbl and curTime > selfData.NextIdleSoundT then
-		if math.random(1, selfData.IdleSoundChance) == 1 then
-			VJ.STOPSOUND(selfData.CurrentIdleSound)
-			selfData.CurrentIdleSound = VJ.CreateSound(self, sdTbl, selfData.IdleSoundLevel, math.random(selfData.IdleSoundPitch.a, selfData.IdleSoundPitch.b))
+	local sdTbl = my.SoundTbl_Idle
+	if sdTbl and curTime > my.NextIdleSoundT then
+		if math.random(1, my.IdleSoundChance) == 1 then
+			VJ.STOPSOUND(my.CurrentIdleSound)
+			my.CurrentIdleSound = VJ.CreateSound(self, sdTbl, my.IdleSoundLevel, math.random(my.IdleSoundPitch.a, my.IdleSoundPitch.b))
 		end
-		selfData.NextIdleSoundT = curTime + math.Rand(selfData.IdleSoundCooldown.a, selfData.IdleSoundCooldown.b)
+		my.NextIdleSoundT = curTime + math.Rand(my.IdleSoundCooldown.a, my.IdleSoundCooldown.b)
 	end
 	
 	-- Handle queued entities in case we were paused when they were supposed to spawn
-	if !selfData.PauseSpawning then
-		local queue = selfData.CurrentQueue
+	if !my.PauseSpawning then
+		local queue = my.CurrentQueue
 		if queue then
-			selfData.CurrentQueue = nil
+			my.CurrentQueue = nil
 			for _, backData in ipairs(queue) do
-				self:SpawnEntity(backData.spawnKey, backData.spawnTbl, backData.initSpawn)
+				my.SpawnEntity(self, backData.spawnKey, backData.spawnTbl, backData.initSpawn)
 			end
 		end
 	end
