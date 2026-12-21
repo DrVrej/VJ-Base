@@ -38,6 +38,8 @@ local entInfos = {
 	monster_barney = {relClass = "CLASS_PLAYER_ALLY"},
 	monster_scientist = {relClass = "CLASS_PLAYER_ALLY", func = function(ent) ent.VJ_ID_Civilian = true end},
 	monster_sitting_scientist = {relClass = "CLASS_PLAYER_ALLY", func = function(ent) ent.VJ_ID_Civilian = true end},
+	npc_human_security = {relClass = "CLASS_PLAYER_ALLY"}, -- BM
+	npc_human_scientist = {relClass = "CLASS_PLAYER_ALLY", func = function(ent) ent.VJ_ID_Civilian = true end}, -- BM
 	
 	-- Combine
 	npc_breen = {relClass = "CLASS_COMBINE"},
@@ -96,6 +98,14 @@ local entInfos = {
 	monster_bigmomma = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Boss = true end},
 	monster_headcrab = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Headcrab = true end},
 	monster_babycrab = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Headcrab = true end},
+	npc_zombie_security = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Undead = true end}, -- BM
+	npc_zombie_scientist = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Undead = true end}, -- BM
+	npc_zombie_hev = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Undead = true end}, -- BM
+	npc_zombie_grunt = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Undead = true end}, -- BM
+	npc_zombie_scientist_torso = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Undead = true end}, -- BM
+	npc_zombie_security_torso = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Undead = true end}, -- BM
+	npc_zombie_hev_torso = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Undead = true end}, -- BM
+	npc_zombie_grunt_torso = {relClass = "CLASS_ZOMBIE", func = function(ent) ent.VJ_ID_Undead = true end}, -- BM
 	
 	-- Antlions
 	npc_antlion = {relClass = "CLASS_ANTLION"},
@@ -121,6 +131,10 @@ local entInfos = {
 	monster_sentry = {relClass = "CLASS_UNITED_STATES", func = function(ent) ent.VJ_ID_Turret = true end},
 	monster_apache = {relClass = "CLASS_UNITED_STATES", func = function(ent) ent.VJ_ID_Vehicle = true ent.VJ_ID_Aircraft = true ent.VJ_ID_Boss = true ent.MovementType = VJ_MOVETYPE_AERIAL end},
 	monster_osprey = {relClass = "CLASS_UNITED_STATES", func = function(ent) ent.VJ_ID_Vehicle = true ent.VJ_ID_Aircraft = true ent.VJ_ID_Boss = true ent.MovementType = VJ_MOVETYPE_AERIAL end},
+	npc_human_grunt = {relClass = "CLASS_UNITED_STATES"}, -- BM
+	npc_human_commander = {relClass = "CLASS_UNITED_STATES"}, -- BM
+	npc_human_medic = {relClass = "CLASS_UNITED_STATES"}, -- BM
+	npc_human_grenadier = {relClass = "CLASS_UNITED_STATES"}, -- BM
 	
 	-- Black Ops
 	monster_human_assassin = {relClass = "CLASS_BLACKOPS"},
